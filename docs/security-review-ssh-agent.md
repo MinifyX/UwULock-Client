@@ -2,7 +2,7 @@
 
 A review of the SSH agent alone, done on 3 December 2026 on the branch
 `feat/ssh-agent` before it was merged: `uwulock-core::ssh_agent`,
-`apps/desktop/src-tauri/src/ssh_agent/` and the dialog and settings
+`crates/uwulock-app/src/ssh_agent/` (the desktop app only wraps its commands) and the dialog and settings
 ([ssh-agent.md](ssh-agent.md)). It was done by a separate review pass, not by
 the global `security-reviewer`; the review before the next feature release
 still covers this code with everything else since the last tag.

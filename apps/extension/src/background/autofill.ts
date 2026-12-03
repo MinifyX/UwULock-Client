@@ -9,7 +9,8 @@
  * address matches one of its addresses (Bitwarden's match detection, see shared/uri.ts). So a
  * login for `bank.example` never reaches an iframe from `ads.example` on the bank's page. Only
  * when somebody explicitly picks an item in the popup for a page it doesn't match, the top
- * frame may have it — never an iframe. Plain http pages ask first.
+ * frame may have it — never an iframe. Plain http pages are filled too; the menu and the popup
+ * warn about them.
  *
  * Cards and addresses have no address to match. They are listed to, and filled into, only the
  * page itself and frames from the same origin as it and as every frame in between — never an
@@ -158,9 +159,27 @@ function strings(value: unknown): string[] | null {
  * where the browser has it, so the answer is from that very document.
  */
 export async function frameDocument(sender: Sender): Promise<CheckedFrame | null> {
-  const url = sender.url;
   const tabId = sender.tab?.id;
-  if (!url || tabId === undefined || sender.frameId === undefined) return null;
+  if (tabId === undefined || sender.frameId === undefined) return null;
+  // Chromium: that very document (verified on Chromium); Firefox: by frame.
+  const target =
+    !isFirefox && typeof sender.documentId === 'string'
+      ? { documentId: sender.documentId }
+      : { frameId: sender.frameId };
+  const reply = await ext.tabs
+    .sendMessage(tabId, { type: FRAME_DOCUMENT }, target)
+    .catch(() => null);
+  return checkedFrame(sender, reply);
+}
+
+/**
+ * The sender's document as its content script reported it (`frameDocument` above, or sent along
+ * with a message), checked against what the browser says about the sender: the report can only
+ * turn a frame down, never let one in that the sender's address and origin wouldn't.
+ */
+export function checkedFrame(sender: Sender, report: unknown): CheckedFrame | null {
+  const url = sender.url;
+  if (!url || sender.tab?.id === undefined || sender.frameId === undefined) return null;
   let origin: string;
   try {
     origin = new URL(url).origin;
@@ -169,14 +188,7 @@ export async function frameDocument(sender: Sender): Promise<CheckedFrame | null
   }
   if (origin === 'null') return null;
   if (sender.origin !== undefined && sender.origin !== origin) return null;
-  // Chromium: that very document (verified on Chromium); Firefox: by frame.
-  const target =
-    !isFirefox && typeof sender.documentId === 'string'
-      ? { documentId: sender.documentId }
-      : { frameId: sender.frameId };
-  const reply = (await ext.tabs
-    .sendMessage(tabId, { type: FRAME_DOCUMENT }, target)
-    .catch(() => null)) as Partial<FrameDocument> | null | undefined;
+  const reply = report as Partial<FrameDocument> | null | undefined;
   if (!reply || typeof reply !== 'object' || reply.origin !== origin) return null;
   return {
     origin,
@@ -308,6 +320,8 @@ type Offer = {
    * go to every frame of the tab, each judged on its own address.)
    */
   frameId?: number;
+  /** Nobody picked the item (the shortcut): every frame must match it without equivalent domains. */
+  strict?: boolean;
 };
 
 const OFFER_LIFETIME = 15_000;
@@ -372,11 +386,13 @@ export type OfferOptions = {
   menu?: { frameId: number; session: string };
   /** For one frame only: the second step of a login whose first step was just filled there. */
   frameId?: number;
+  /** See `Offer.strict`. */
+  strict?: boolean;
 };
 
 /** Ask every frame of a tab to claim an item's values; each is judged on its own address. */
 export async function offer(tabId: number, itemId: string, options: OfferOptions = {}) {
-  const { explicit = false, reprompted = false, menu } = options;
+  const { explicit = false, reprompted = false, menu, strict = false } = options;
   const frameId = menu?.frameId ?? options.frameId;
   const entry = vault.autofillIndex().find((e) => e.id === itemId);
   if (!entry) throw { kind: 'not-found', message: "This item isn't in the vault any more." };
@@ -389,6 +405,7 @@ export async function offer(tabId: number, itemId: string, options: OfferOptions
     created: Date.now(),
     explicit,
     reprompted,
+    strict,
     ...(frameId !== undefined ? { frameId } : {}),
   });
   const message: BackgroundMessage = {
@@ -435,7 +452,10 @@ export async function fill(
   if (!frame) return refuse('refused');
 
   if (entry.kind === 'login') {
-    const matches = await loginMatches(entry, url, { topFrame: sender.frameId === 0 });
+    const matches = await loginMatches(entry, url, {
+      topFrame: sender.frameId === 0,
+      strict: fromOffer.strict,
+    });
     // An item picked for a page it doesn't match goes to that page itself, not into its frames.
     if (!matches && !(fromOffer.explicit && sender.frameId === 0)) return refuse('no-match');
   } else if (!(await sameOriginAsTop(sender, frame))) {
@@ -468,7 +488,7 @@ export async function copyTotp(sender: Sender, itemId: string) {
   const tabId = sender.tab?.id;
   if (tabId === undefined) return;
   const last = lastFill.get(tabId);
-  if (!last || last.itemId !== itemId || Date.now() - last.at > 30_000) return;
+  if (!last || last.itemId !== itemId || !samePlace(last, sender, 30_000)) return;
   if (!(await settings()).copyTotp) return;
   const code = await vault.reveal(itemId, 'totp').catch(() => null);
   if (code) await clipboard.copy(code);
@@ -530,7 +550,7 @@ export async function fillBest(tab: chrome.tabs.Tab) {
   const best = (await matchingLogins(url, { topFrame: true, strict: true }))[0];
   // An item with the re-prompt asks for the master password in the popup first.
   if (best?.reprompt) await session.openPopup();
-  else if (best) await offer(tab.id, best.id);
+  else if (best) await offer(tab.id, best.id, { strict: true });
 }
 
 // ── The popup's view of the tab ───────────────────────────
@@ -618,6 +638,8 @@ type Sent = {
   password: string;
   /** For a change of password: the one it was. */
   previous: string | null;
+  /** A new password alone, without the one it was: a reset page. */
+  reset?: boolean;
   at: number;
 };
 
@@ -625,6 +647,8 @@ type Prompted = Sent & {
   action: 'save' | 'update';
   itemId: string | null;
   itemName: string | null;
+  /** A matching item has the re-prompt and couldn't be compared: a new one keeps it. */
+  reprompt?: boolean;
 };
 
 const prompts = new Map<string, Prompted>();
@@ -651,11 +675,15 @@ async function decide(sent: Sent): Promise<Prompted | null> {
 async function decideIn(sent: Sent): Promise<Prompted | null> {
   const candidates = await matchingLogins(sent.url, { topFrame: sent.frameId === 0 });
   const wanted = sent.username?.trim().toLowerCase() ?? '';
+  // A new password without a username (a reset page): the site's only login is the one it's for.
+  const only = !!sent.reset && wanted === '' && candidates.length === 1;
+  let reprompt = false;
   for (const entry of candidates) {
     let values: FillValues;
     try {
       values = await callJson<FillValues>((core) => core.fillValues(entry.id, Date.now() / 1000));
     } catch {
+      reprompt ||= entry.reprompt;
       continue;
     }
     if (values.kind !== 'login') continue;
@@ -668,11 +696,11 @@ async function decideIn(sent: Sent): Promise<Prompted | null> {
       if (sameUser && values.password === sent.password) return null;
       continue;
     }
-    if (!sameUser) continue;
+    if (!sameUser && !only) continue;
     if (values.password === sent.password) return null;
     return { ...sent, action: 'update', itemId: entry.id, itemName: entry.name };
   }
-  return { ...sent, action: 'save', itemId: null, itemName: null };
+  return { ...sent, action: 'save', itemId: null, itemName: null, reprompt };
 }
 
 function promptOf(prompted: Prompted): SavePrompt {
@@ -690,6 +718,8 @@ export async function submitted(
   username: string | null,
   password: string | null,
   newPassword: string | null,
+  /** The content script's `frameDocument()`, read when it was sent: the page may have gone since. */
+  frame?: unknown,
 ) {
   forgetOld();
   const url = sender.url ?? '';
@@ -701,7 +731,7 @@ export async function submitted(
   const host = hostnameOf(url);
   if (!host || config.neverSave.includes(host)) return;
   // Nothing typed into a sandboxed document is the site's login.
-  if (!(await frameDocument(sender))) return;
+  if (!(frame === undefined ? await frameDocument(sender) : checkedFrame(sender, frame))) return;
   const typed = username?.trim() || null;
   if (!password && !newPassword) {
     // The first step of a login in two: remember who, for the password on the next page.
@@ -722,6 +752,7 @@ export async function submitted(
     username: typed ?? (seen && seen.host === host ? seen.username : null),
     password: (newPassword ?? password)!,
     previous: newPassword ? password : null,
+    reset: !!newPassword && !password,
     at: Date.now(),
   };
   if (!open) {
@@ -782,7 +813,7 @@ async function act(sent: Prompted, answer: SaveAnswer): Promise<void> {
     name: sent.host,
     notes: null,
     favorite: false,
-    reprompt: false,
+    reprompt: !!sent.reprompt,
     folderId: null,
     login: {
       username: sent.username ?? '',

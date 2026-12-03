@@ -396,6 +396,7 @@ const health = {
   twofaSource: null,
   twofaFailed: false,
   ignored: [],
+  excluded: [],
   cards: [
     { finding: findings[0], problems: [{ kind: 'breached', count: 3, sources: ['hibp'] }] },
     {
@@ -711,6 +712,13 @@ const handlers: Record<string, (args: Record<string, unknown>) => unknown> = {
     sshStatus = { ...sshStatus, config: { ...sshStatus.config, written: true } };
     return sshStatus;
   },
+  mello_link: () => ({
+    enabled: false,
+    running: false,
+    url: 'http://127.0.0.1:8748',
+    token: null,
+    problem: null,
+  }),
   sends: () => sends,
   send_options: () => ({ emails: true, domains: [], defaultDomainId: null }),
   file_requests: () => requests,

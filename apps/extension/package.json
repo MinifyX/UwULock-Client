@@ -1,6 +1,6 @@
 {
   "name": "@uwulock/extension",
-  "version": "0.7.0-beta.1",
+  "version": "0.7.0-beta.7",
   "private": true,
   "type": "module",
   "license": "GPL-3.0-only",
@@ -13,7 +13,7 @@
     "e2e": "node e2e/run.mjs"
   },
   "dependencies": {
-    "@uwusuite/design": "https://github.com/MinifyX/UwUSuite-Design/releases/download/v1.8.1/uwusuite-design-1.8.1.tgz",
+    "@uwusuite/design": "https://github.com/MinifyX/UwUSuite-Design/releases/download/v1.16.0/uwusuite-design-1.16.0.tgz",
     "lucide-react": "^1.52.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
@@ -31,7 +31,7 @@
     "playwright-core": "1.63.0",
     "tailwindcss": "^4.3.3",
     "typescript": "^5.5.4",
-    "vite": "^5.4.0",
-    "vitest": "^2.1.0"
+    "vite": "^6.4.5",
+    "vitest": "^4.1.11"
   }
 }

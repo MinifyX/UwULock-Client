@@ -15,7 +15,7 @@ confirmed in UwULock.
 ```
 
 Code: `crates/uwulock-core/src/ssh_agent.rs` (protocol, signing) and
-`apps/desktop/src-tauri/src/ssh_agent/` (socket, keys, asking, setup); the
+`crates/uwulock-app/src/ssh_agent/` (socket, keys, asking, setup; the desktop app only wraps its commands); the
 page's side is `SshAgentRequestDialog` and `SshAgentSettings`.
 
 ## Goals and non-goals

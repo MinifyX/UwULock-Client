@@ -1,6 +1,6 @@
 {
   "name": "@uwulock/desktop",
-  "version": "0.7.0-beta.1",
+  "version": "0.7.0-beta.7",
   "private": true,
   "type": "module",
   "license": "GPL-3.0-only",
@@ -15,7 +15,7 @@
   },
   "dependencies": {
     "@tauri-apps/api": "^2.0.0",
-    "@uwusuite/design": "https://github.com/MinifyX/UwUSuite-Design/releases/download/v1.8.1/uwusuite-design-1.8.1.tgz",
+    "@uwusuite/design": "https://github.com/MinifyX/UwUSuite-Design/releases/download/v1.16.0/uwusuite-design-1.16.0.tgz",
     "lucide-react": "^1.52.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
@@ -31,6 +31,6 @@
     "jsdom": "^25.0.1",
     "tailwindcss": "^4.3.3",
     "typescript": "^5.5.4",
-    "vite": "^5.4.0"
+    "vite": "^6.4.5"
   }
 }

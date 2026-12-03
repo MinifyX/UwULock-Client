@@ -77,7 +77,8 @@ release checks the download (see the [install guide](install.md)). What it sends
   the item's values, and only if the item's address matches **that frame's own address** — a login
   never reaches an iframe of another site. Picking an item in the popup for a page it doesn't
   match fills the page itself, never its frames. Cards and addresses reach only the page itself
-  and frames of its own origin. Plain `http://` pages ask before filling.
+  and frames of its own origin. Plain `http://` pages are filled
+  too, and the menu and the popup warn that they are not encrypted.
 - An item with the master-password re-prompt asks for the master password every time it is
   filled, as Bitwarden does: in the popup, and the page's menu, the context menu and the
   shortcut open the popup for it. Seeing or copying its values in the popup asks once until the
@@ -240,8 +241,8 @@ release image (or `UWULOCK_SERVER_BIN=<binary>`); Chromium needs its system libr
 `mcr.microsoft.com/playwright` image).
 
 `dist/safari` is what the Apple builds put into their Safari app extension (`UwULockSafari.appex`,
-native part in `apps/desktop/src-tauri/apple/SafariExtension`): `scripts/macos-safari.sh` for the
-Mac (setup and Mac App Store build), `scripts/ios-build.sh` for iPhone and iPad. Its bundle id is
+native part in `apps/apple/SafariExtension`): a build phase of the Xcode project copies it in
+(`UWULOCK_SAFARI_EXTENSION` points to a prebuilt copy, `scripts/apple-build.sh`). Its bundle id is
 the app's with `.safari`: `app.uwulock.safari` in the store apps, `app.uwulock.desktop.safari` in
 the disk image's. CI builds the extension once per run (`extension.yml`, `package-only`) and the
 Apple jobs pick up its `extension-safari` artifact (`scripts/wait-artifact.sh`).
