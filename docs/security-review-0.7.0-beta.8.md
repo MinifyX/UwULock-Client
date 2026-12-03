@@ -1,11 +1,21 @@
-# Security review, SSH agent (December 2026)
+# Security review, 0.7.0-beta.8 (December 2026)
 
-A review of the SSH agent alone, done on 3 December 2026 on the branch
-`feat/ssh-agent` before it was merged: `uwulock-core::ssh_agent`,
-`crates/uwulock-app/src/ssh_agent/` (the desktop app only wraps its commands) and the dialog and settings
-([ssh-agent.md](ssh-agent.md)). It was done by a separate review pass, not by
-the global `security-reviewer`; the review before the next feature release
-still covers this code with everything else since the last tag.
+The review before 0.7.0-beta.8, done on 3 December 2026 over everything new
+since `v0.7.0-beta.7`: the SSH agent (`uwulock-core::ssh_agent`,
+`crates/uwulock-app/src/ssh_agent/`, the desktop app's command wrappers, the
+dialog and settings; [ssh-agent.md](ssh-agent.md)) — nothing else changed on
+`main` since that tag. It was done by a separate review pass over the branch
+`feat/ssh-agent`, not by the global `security-reviewer`, which wasn't
+available in this session. After `main`'s move of the app logic into
+`uwulock-app` the agent was ported over unchanged apart from `App`/`Host`
+taking the place of Tauri's handle; that port was checked by hand.
+
+Compared with [security-review-2026-09.md](security-review-2026-09.md): its
+Medium finding (the Linux updater unpacking into the shared `/tmp`) has a
+parallel here, and the agent avoids it: the socket lives in
+`$XDG_RUNTIME_DIR` (or the data folder) in a 0700 folder, never in `/tmp`, and
+a socket file that answers is never replaced. Nothing else there touches the
+agent.
 
 Severity as in 0.4 and 0.5: **High** is a secret leaving the device. **Medium**
 needs a hostile party (another user, another program) but is real. **Low** is
