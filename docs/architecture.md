@@ -360,6 +360,18 @@ rules, Windows' request signatures, WebAuthn JSON, the Apple extension's
 sealed list) are in `crates/uwulock-authenticator`. Design and threat model:
 [passkeys.md](passkeys.md).
 
+## The SSH agent
+
+`uwulock-app::ssh_agent` is an ssh-agent for `ssh`, `git` and whatever runs
+them: a Unix socket in `$XDG_RUNTIME_DIR` (Linux) or the data folder (macOS),
+a named pipe on Windows. It offers the SSH keys of the open account — the
+vault's SSH key items and UwUSSH's key records — and signs only after the
+person said yes in `SshAgentRequestDialog`, or under a 15-minute grant for that
+key, that server and that one calling app. The protocol (framing,
+`session-bind`, what a signature is for, signing) is
+`uwulock-core::ssh_agent`; the private key never reaches the page or the
+caller. Design and threat model: [ssh-agent.md](ssh-agent.md).
+
 ## Suite parts
 
 Taken from UwURDP unchanged or nearly: the installer (`apps/setup`), the

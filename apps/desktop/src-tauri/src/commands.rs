@@ -1037,3 +1037,48 @@ pub(crate) mod system {
         app.open_web_vault()
     }
 }
+
+pub(crate) mod ssh_agent {
+    #[allow(unused_imports)]
+    use super::{app, App, AppHandle, State};
+    use uwulock_app::ssh_agent::{AgentStatus, Answer, RequestView, Settings};
+    use uwulock_app::Result;
+
+    #[tauri::command]
+    pub(crate) fn ssh_agent_request(app: State<'_, App>) -> Option<RequestView> {
+        app.ssh_agent_request()
+    }
+
+    #[tauri::command]
+    pub(crate) async fn ssh_agent_answer(
+        handle: AppHandle,
+        id: u64,
+        answer: Answer,
+        password: Option<String>,
+    ) -> Result<()> {
+        app(&handle).ssh_agent_answer(id, answer, password).await
+    }
+
+    #[tauri::command]
+    pub(crate) async fn ssh_agent_status(handle: AppHandle) -> AgentStatus {
+        app(&handle).ssh_agent_status().await
+    }
+
+    #[tauri::command]
+    pub(crate) fn set_ssh_agent(app: State<'_, App>, settings: Settings) -> Result<AgentStatus> {
+        app.set_ssh_agent(settings)
+    }
+
+    #[tauri::command]
+    pub(crate) fn ssh_agent_revoke(app: State<'_, App>, id: Option<u64>) -> AgentStatus {
+        app.ssh_agent_revoke(id)
+    }
+
+    #[tauri::command]
+    pub(crate) async fn ssh_agent_write_config(
+        handle: AppHandle,
+        include: bool,
+    ) -> Result<AgentStatus> {
+        app(&handle).ssh_agent_write_config(include).await
+    }
+}

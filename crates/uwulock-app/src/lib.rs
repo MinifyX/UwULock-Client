@@ -26,6 +26,8 @@
 //! - [`autofill`] — UwULock as the system's AutoFill provider (iOS, macOS,
 //!   Android), and what Apple Passwords hands over (iOS 26)
 //! - [`passkeys`] — the vault's passkeys for the system
+//! - [`ssh_agent`] — an ssh-agent for `ssh`, `git` and Claude Code with the
+//!   vault's SSH keys, every signature confirmed
 //! - [`safari`] — the Safari extension the Apple builds carry: switched on?
 //! - [`mello`] — counts for Mello (MelloAI-Desktop) on loopback, opt-in
 //! - [`sends`], [`wifi`] — Sends; Wi-Fi networks handed to the phone
@@ -53,6 +55,7 @@ pub mod runtime;
 pub mod safari;
 pub mod sends;
 pub mod session_lock;
+pub mod ssh_agent;
 pub mod suite;
 pub mod system;
 pub mod vault;
@@ -70,6 +73,7 @@ pub use vault::{Failure, Result, VaultState};
 
 use moving::MoveState;
 use passkeys::Provider;
+use ssh_agent::Agent;
 
 type Listener = Arc<dyn Fn(&serde_json::Value) + Send + Sync>;
 
@@ -86,6 +90,7 @@ struct Inner {
     host: Arc<dyn Host>,
     vault: VaultState,
     passkeys: Provider,
+    ssh_agent: Agent,
     mello: mello::Link,
     listeners: RwLock<Vec<(ListenerId, String, Listener)>>,
     next_listener: AtomicU64,
@@ -96,6 +101,7 @@ impl App {
     /// [`App::start`].
     pub fn new(storage: Storage, host: Arc<dyn Host>) -> App {
         let passkeys = Provider::new(storage.dir());
+        let ssh_agent = Agent::new(storage.dir());
         let mello = mello::Link::new(storage.dir());
         let vault = VaultState::new(storage);
         vault.attach(host.clone());
@@ -103,6 +109,7 @@ impl App {
             host,
             vault,
             passkeys,
+            ssh_agent,
             mello,
             listeners: RwLock::new(Vec::new()),
             next_listener: AtomicU64::new(1),
@@ -120,6 +127,7 @@ impl App {
         extras::start(self);
         session_lock::start(self);
         passkeys::start(self);
+        ssh_agent::start(self);
         mello::start(self);
         #[cfg(desktop)]
         hello::probe(self);
@@ -139,6 +147,10 @@ impl App {
 
     pub fn passkeys(&self) -> &Provider {
         &self.0.passkeys
+    }
+
+    pub(crate) fn ssh_agent(&self) -> &Agent {
+        &self.0.ssh_agent
     }
 
     pub(crate) fn mello(&self) -> &mello::Link {

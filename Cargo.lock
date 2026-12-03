@@ -4868,6 +4868,7 @@ checksum = "3b86f5297f0f04d08cabaa0f6bff7cb6aec4d9c3b49d87990d63da9d9156a8c3"
 dependencies = [
  "bcrypt-pbkdf",
  "ed25519-dalek",
+ "num-bigint-dig",
  "p256",
  "p384",
  "p521",
@@ -5337,7 +5338,7 @@ dependencies = [
 
 [[package]]
 name = "tauri-plugin-uwulock-mobile"
-version = "0.7.0-beta.7"
+version = "0.7.0-beta.8"
 dependencies = [
  "base64 0.22.1",
  "serde",
@@ -6186,7 +6187,7 @@ dependencies = [
 
 [[package]]
 name = "uwulock-app"
-version = "0.7.0-beta.7"
+version = "0.7.0-beta.8"
 dependencies = [
  "base64 0.22.1",
  "libc",
@@ -6208,7 +6209,7 @@ dependencies = [
 
 [[package]]
 name = "uwulock-authenticator"
-version = "0.7.0-beta.7"
+version = "0.7.0-beta.8"
 dependencies = [
  "aes-gcm",
  "base64 0.22.1",
@@ -6226,7 +6227,7 @@ dependencies = [
 
 [[package]]
 name = "uwulock-bitwarden"
-version = "0.7.0-beta.7"
+version = "0.7.0-beta.8"
 dependencies = [
  "base64 0.22.1",
  "futures-util",
@@ -6252,7 +6253,7 @@ dependencies = [
 
 [[package]]
 name = "uwulock-core"
-version = "0.7.0-beta.7"
+version = "0.7.0-beta.8"
 dependencies = [
  "aes",
  "argon2",
@@ -6282,7 +6283,7 @@ dependencies = [
 
 [[package]]
 name = "uwulock-desktop"
-version = "0.7.0-beta.7"
+version = "0.7.0-beta.8"
 dependencies = [
  "arboard",
  "base64 0.22.1",
@@ -6320,7 +6321,7 @@ dependencies = [
 
 [[package]]
 name = "uwulock-ffi"
-version = "0.7.0-beta.7"
+version = "0.7.0-beta.8"
 dependencies = [
  "parking_lot",
  "serde",
@@ -6336,7 +6337,7 @@ dependencies = [
 
 [[package]]
 name = "uwulock-setup"
-version = "0.7.0-beta.7"
+version = "0.7.0-beta.8"
 dependencies = [
  "libc",
  "semver",
@@ -6354,7 +6355,7 @@ dependencies = [
 
 [[package]]
 name = "uwulock-uhid-broker"
-version = "0.7.0-beta.7"
+version = "0.7.0-beta.8"
 dependencies = [
  "libc",
  "uwulock-authenticator",
@@ -6362,7 +6363,7 @@ dependencies = [
 
 [[package]]
 name = "uwulock-wasm"
-version = "0.7.0-beta.7"
+version = "0.7.0-beta.8"
 dependencies = [
  "base64 0.22.1",
  "getrandom 0.2.17",

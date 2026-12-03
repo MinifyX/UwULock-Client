@@ -16,6 +16,7 @@ import phone from './phone.json';
 import phoneExtras from './phone-extras.json';
 import phoneSettings from './phone-settings.json';
 import settings from './settings.json';
+import sshAgent from './ssh-agent.json';
 import suite from './suite.json';
 import vault from './vault.json';
 import wifi from './wifi.json';
@@ -34,6 +35,7 @@ export const EN: Readonly<Record<string, string>> = {
   ...phoneExtras,
   ...phoneSettings,
   ...settings,
+  ...sshAgent,
   ...suite,
   ...vault,
   ...wifi,

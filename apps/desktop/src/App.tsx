@@ -20,6 +20,7 @@ import { LockScreen } from './components/LockScreen';
 import { LoginScreen } from './components/LoginScreen';
 import { NyuStage, playNyu } from './components/nyu/stage';
 import { PasskeyRequestDialog } from './components/PasskeyRequestDialog';
+import { SshAgentRequestDialog } from './components/SshAgentRequestDialog';
 import { SettingsDialog, type SettingsSection } from './components/SettingsDialog';
 import { TitleBar } from './components/TitleBar';
 import { TravelBadge, TravelDialog, travelLabel, useTravel } from './components/TravelBadge';
@@ -368,6 +369,7 @@ export function App() {
         )}
 
         {status && status.state !== 'logged-out' && <PasskeyRequestDialog />}
+        {status && status.state !== 'logged-out' && <SshAgentRequestDialog />}
 
         {settingsOpen && status && (
           <SettingsDialog

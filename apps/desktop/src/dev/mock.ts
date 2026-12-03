@@ -578,6 +578,70 @@ const COLORS = [
   '#0d7a8a',
 ];
 
+let sshRequest: unknown = new URLSearchParams(location.search).has('ssh')
+  ? {
+      id: 1,
+      kind: 'sign',
+      locked: false,
+      client: 'Claude Code',
+      chain: ['ssh', 'bash', 'claude', 'konsole'],
+      keyName: 'Homelab',
+      fingerprint: 'SHA256:q3Xh0bS8rM2pT7nVwYk1Zc5dLf9gHa4eJu6iOo0pQrs',
+      source: 'vault',
+      verify: false,
+      target: 'login',
+      user: 'root',
+      server: { name: 'server1', address: '10.0.0.5', port: 22 },
+      hostFingerprint: 'SHA256:Hk2bQ9vX1mZr7sT4nYw3Lc8dPf6gJa5eKu0iRo1pTqs',
+      hostVerified: true,
+      namespace: null,
+      forwarded: false,
+      canGrant: true,
+      waiting: 1,
+    }
+  : null;
+
+let sshStatus = {
+  settings: { enabled: true, forwarding: false, environment: false, hidden: [] as string[] },
+  platform: 'unix',
+  active: true,
+  address: '/run/user/1000/uwulock/agent.sock',
+  problem: null,
+  keys: [
+    {
+      name: 'Homelab',
+      fingerprint: 'SHA256:q3Xh0bS8rM2pT7nVwYk1Zc5dLf9gHa4eJu6iOo0pQrs',
+      source: 'vault',
+      offered: true,
+    },
+    {
+      name: 'GitHub',
+      fingerprint: 'SHA256:Zt8aR3uW6pN1kY9vX2mQc4dLf7gHb5eJs0iOo3pTrs',
+      source: 'uwussh',
+      offered: true,
+    },
+  ],
+  locked: false,
+  grants: [
+    {
+      id: 7,
+      keyName: 'Homelab',
+      target: 'root@server1 (10.0.0.5)',
+      client: 'Claude Code',
+      minutesLeft: 12,
+    },
+  ],
+  shell: 'export SSH_AUTH_SOCK="/run/user/1000/uwulock/agent.sock"',
+  environmentTarget: '~/.config/environment.d/50-uwulock-ssh.conf',
+  config: {
+    path: '~/.ssh/uwulock/config',
+    hosts: 4,
+    written: false,
+    included: false,
+    includeLine: 'Include ~/.ssh/uwulock/config',
+  },
+};
+
 const handlers: Record<string, (args: Record<string, unknown>) => unknown> = {
   vault_status: () => status(),
   vault_items: () => items,
@@ -623,7 +687,31 @@ const handlers: Record<string, (args: Record<string, unknown>) => unknown> = {
   health_email_opt_in: () => health.emailOptIn,
   update_status: () => null,
   distribution: () => 'direct',
-  passkey_provider_status: () => ({ warning: null }),
+  passkey_provider_status: () => ({
+    settings: { securityKey: false, windowsPlugin: false, appleExtension: false },
+    platform: 'none',
+    active: false,
+    problem: null,
+    warning: null,
+  }),
+  // The SSH agent's dialog shows with `?ssh` in the address.
+  ssh_agent_request: () => sshRequest,
+  ssh_agent_answer: () => {
+    sshRequest = null;
+  },
+  ssh_agent_status: () => sshStatus,
+  set_ssh_agent: ({ settings }) => {
+    sshStatus = { ...sshStatus, settings: settings as typeof sshStatus.settings };
+    return sshStatus;
+  },
+  ssh_agent_revoke: () => {
+    sshStatus = { ...sshStatus, grants: [] };
+    return sshStatus;
+  },
+  ssh_agent_write_config: () => {
+    sshStatus = { ...sshStatus, config: { ...sshStatus.config, written: true } };
+    return sshStatus;
+  },
   mello_link: () => ({
     enabled: false,
     running: false,
