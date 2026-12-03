@@ -17,6 +17,8 @@
 //!   envelope of what somebody uploads
 //! - [`suite`] — the suite vault: UwUSSH's and UwURDP's records, sealed and
 //!   opened for an editor; new SSH keys
+//! - [`ssh_agent`] — the ssh-agent protocol UwULock's agent speaks: listing
+//!   keys, signing, `session-bind`; what a signature is for
 //! - [`health`] — the password check: weak, reused, breached, sites with a
 //!   breach or with two-step login; the cards of the review, the ignore list
 //! - [`import`] — moving in from a file: Bitwarden's JSON and CSV exports
@@ -40,6 +42,7 @@ pub mod health;
 pub mod import;
 pub mod passkey;
 pub mod send;
+pub mod ssh_agent;
 pub mod suite;
 pub mod totp;
 pub mod vault;

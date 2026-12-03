@@ -22,6 +22,7 @@
 @import './extras.css' layer(components);
 @import './wifi.css' layer(components);
 @import './passkeys.css' layer(components);
+@import './ssh-agent.css' layer(components);
 @import './moving.css' layer(components);
 @import './importing.css' layer(components);
 @import './health.css' layer(components);

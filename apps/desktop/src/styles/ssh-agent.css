@@ -1,0 +1,38 @@
+/* UwULock's SSH agent: the request dialog (SshAgentRequestDialog) and its settings. */
+
+/* Key and who asks, as two short label–value lines. */
+.ssh-request-facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--uwu-space-1) var(--uwu-space-3);
+  margin: 0;
+}
+
+.ssh-request-facts dt {
+  font-size: var(--uwu-text-meta);
+  color: var(--uwu-muted);
+}
+
+.ssh-request-facts dd {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.ssh-request-facts small {
+  color: var(--uwu-muted);
+}
+
+.ssh-request-facts code,
+.ssh-agent-line {
+  font-size: var(--uwu-text-meta);
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+.ssh-agent-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--uwu-space-2);
+  justify-content: flex-end;
+}

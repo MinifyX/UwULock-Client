@@ -31,8 +31,8 @@ use crate::extras::{
     uwu_failure, with, Ctx,
 };
 use crate::vault::{Failure, Result, VaultState};
-pub(crate) use plan::Op;
-use plan::{identity_of, rdp_file, Refusal, SpaceState};
+pub(crate) use plan::{identity_of, Op, SpaceState};
+use plan::{rdp_file, Refusal};
 
 /// The spaces opened in this unlock. Gone on lock.
 #[derive(Default)]
@@ -92,6 +92,43 @@ fn need_suite(state: &VaultState) -> Result<()> {
             ))
         }
     })
+}
+
+// ── For the SSH agent ──────────────────────────────────────
+
+/// Runs `f` on UwUSSH's space of an open account, if it is loaded in this
+/// unlock. The SSH agent reads keys, hosts and known hosts through this.
+pub(crate) fn with_ssh_space<T>(
+    state: &VaultState,
+    account_id: &str,
+    f: impl FnOnce(&SpaceState) -> T,
+) -> Option<T> {
+    let guard = state.unlocked.read();
+    let unlocked = guard.get(account_id)?;
+    unlocked.suite.spaces.get(&Space::Ssh).map(f)
+}
+
+/// Loads UwUSSH's space for the SSH agent when the server offers it and this
+/// unlock hasn't yet; otherwise nothing. Errors are only logged: the agent
+/// still offers the vault's own SSH keys.
+pub(crate) async fn load_ssh_space(app: &AppHandle, state: &VaultState) {
+    let Ok((account_id, _)) = state.active_account() else {
+        return;
+    };
+    if need_suite(state).is_err() || with_ssh_space(state, &account_id, |_| ()).is_some() {
+        return;
+    }
+    let result = async {
+        let ctx = ctx(state).await?;
+        pull(app, state, &ctx, Space::Ssh).await
+    }
+    .await;
+    if let Err(error) = result {
+        tracing::debug!(
+            error = error.message(),
+            "the SSH agent couldn't load UwUSSH's keys"
+        );
+    }
 }
 
 fn now_ms() -> u64 {

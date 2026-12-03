@@ -54,9 +54,10 @@ Still to come:
 - UwUSSH takes SSH keys from UwULock, UwURDP takes logins, UwUMail account
   passwords — through a local, authenticated channel, one confirmation per
   use
-- An SSH agent of UwULock's own: `ssh`, `git` and Claude Code use the vault's
-  SSH keys through `SSH_AUTH_SOCK`, every signature confirmed, the private key
-  never leaves the app ([ssh-agent.md](ssh-agent.md))
+- [x] An SSH agent of UwULock's own: `ssh`, `git` and Claude Code use the
+      vault's SSH keys (and UwUSSH's) through `SSH_AUTH_SOCK`, every signature
+      confirmed or under a short grant, the private key never leaves the app;
+      an ssh config from UwUSSH's hosts ([ssh-agent.md](ssh-agent.md))
 - Autotype into other windows (Ctrl+Alt+A), a quick-search window from the
   tray
 - Import from Bitwarden JSON, KeePass, browser CSV; encrypted export

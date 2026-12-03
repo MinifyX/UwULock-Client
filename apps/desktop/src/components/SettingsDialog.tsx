@@ -37,6 +37,7 @@ import { Modal } from './Modal';
 import { ImportSetting } from './ImportDialog';
 import { MoveSetting } from './MoveDialog';
 import { PasskeySettings } from './PasskeySettings';
+import { SshAgentSettings } from './SshAgentSettings';
 
 export type SettingsSection = 'appearance' | 'security' | 'account' | 'updates' | 'about';
 
@@ -290,6 +291,7 @@ function Security({ status, onClose }: { status: Status; onClose: () => void }) 
         </Row>
       )}
       <PasskeySettings Row={Row} Toggle={Toggle} />
+      {!isMobile() && <SshAgentSettings Row={Row} Toggle={Toggle} />}
       <Row
         label={t('Jetzt sperren')}
         description={

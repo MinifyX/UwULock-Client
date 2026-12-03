@@ -40,7 +40,8 @@ url = "2"
 serde_json.workspace = true
 tauri = { version = "2", features = [] }
 tauri-plugin-opener = "2"
-tokio = { workspace = true }
+# `net` and `io-util`: the SSH agent's socket and named pipe (ssh_agent).
+tokio = { workspace = true, features = ["net", "io-util"] }
 tracing.workspace = true
 uuid.workspace = true
 zeroize.workspace = true
@@ -74,9 +75,12 @@ reqwest = { version = "0.12", default-features = false, features = ["rustls-tls-
 [target.'cfg(windows)'.dependencies]
 windows-sys = { workspace = true, features = [
   "Win32_Foundation",
+  "Win32_Security",
+  "Win32_Security_Authorization",
   "Win32_Security_Cryptography",
   "Win32_System_Diagnostics_ToolHelp",
   "Win32_System_LibraryLoader",
+  "Win32_System_Pipes",
   "Win32_System_Registry",
   "Win32_System_StationsAndDesktops",
   "Win32_System_Threading",

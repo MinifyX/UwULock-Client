@@ -46,6 +46,7 @@ mod phone;
 mod safari;
 mod sends;
 mod session_lock;
+mod ssh_agent;
 mod suite;
 mod system;
 #[cfg(self_update)]
@@ -106,6 +107,7 @@ pub fn run() {
             let storage = account::Storage::new(dir)?;
             tracing::info!(path = %storage.dir().display(), "data folder");
             app.manage(passkeys::Provider::new(storage.dir()));
+            app.manage(ssh_agent::Agent::new(storage.dir()));
             let vault = vault::VaultState::new(storage);
             app.manage(vault.moves.clone());
             app.manage(vault);
@@ -114,6 +116,7 @@ pub fn run() {
             extras::start(app.handle());
             session_lock::start(app.handle());
             passkeys::start(app.handle());
+            ssh_agent::start(app.handle());
             // On a phone the plugin answers once the page is there (`vault_status`).
             #[cfg(desktop)]
             hello::probe(app.handle());
@@ -248,6 +251,12 @@ pub fn run() {
             autofill::autofill_log_clear,
             passkeys::passkey_provider_status,
             passkeys::set_passkey_provider,
+            ssh_agent::ssh_agent_request,
+            ssh_agent::ssh_agent_answer,
+            ssh_agent::ssh_agent_status,
+            ssh_agent::set_ssh_agent,
+            ssh_agent::ssh_agent_revoke,
+            ssh_agent::ssh_agent_write_config,
             safari::safari_extension_status,
             safari::safari_extension_open,
         ])

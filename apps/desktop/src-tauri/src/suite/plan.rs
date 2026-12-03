@@ -545,6 +545,17 @@ impl SpaceState {
         self.records.get(id).filter(|s| s.live())
     }
 
+    /// Every live record of `kind` with its JSON, by id: for the SSH agent.
+    pub(crate) fn live_of<'a>(
+        &'a self,
+        kind: &'a str,
+    ) -> impl Iterator<Item = (&'a str, &'a Value)> {
+        self.records
+            .iter()
+            .filter(move |(_, s)| s.live() && s.env.kind == kind)
+            .filter_map(|(id, s)| Some((id.as_str(), s.json.as_ref()?)))
+    }
+
     /// A live record of `kind`, with its JSON.
     fn live_json(&self, id: &str, kind: &str) -> Option<&Value> {
         self.live(id)

@@ -45,6 +45,11 @@ ssh-key = { version = "0.6", default-features = false, features = [
   "ecdsa",
   "ed25519",
   "encryption",
+  # The SSH agent (ssh_agent): signing with and checking every usual key type.
+  "p256",
+  "p384",
+  "p521",
+  "rsa",
 ] }
 
 # In a browser, randomness comes from crypto.getRandomValues (rand 0.8 reaches
