@@ -12,8 +12,10 @@ base, two packages, both on every
 | Chrome, Edge, Brave, Vivaldi, Opera (Chromium 116 or newer)    | `UwULock-extension-chromium.zip` |
 | Firefox 140 or newer (Developer Edition, Nightly, LibreWolf …) | `UwULock-extension-firefox.xpi`  |
 
-The extension is not in the Chrome Web Store or on addons.mozilla.org, and it doesn't update
-itself: install the newer file from the next release the same way. `SHA256SUMS.txt` on the
+The easiest way is the store: [Chrome Web Store](https://chromewebstore.google.com/search/UwULock) (also for Edge, Brave, Vivaldi, Opera)
+and [addons.mozilla.org](https://addons.mozilla.org/firefox/addon/uwulock/). Store installs update themselves; a new release reaches
+the stores once their review is done. The release files below are for trying a beta early, and
+they don't update themselves: install the newer file from the next release the same way. `SHA256SUMS.txt` on the
 release checks the download (see the [install guide](install.md)). What it sends, and to whom:
 [privacy policy](../PRIVACY.md).
 
@@ -120,12 +122,13 @@ release checks the download (see the [install guide](install.md)). What it sends
    asks once whether UwULock may reach your server: allow it.
 
 Chromium may remind you now and then that developer-mode extensions are active; that's the
-price of not being in the Web Store. To update, unpack the new zip over the old folder and
+price of not installing from the Web Store. To update, unpack the new zip over the old folder and
 click the reload arrow on the extension's card.
 
 ## Install in Firefox
 
-Firefox only installs add-ons that Mozilla signed — and this `.xpi` is **not signed**. So,
+The [addons.mozilla.org](https://addons.mozilla.org/firefox/addon/uwulock/) version is signed and installs in every Firefox. Firefox only
+installs add-ons that Mozilla signed — and the release `.xpi` is **not signed**. So,
 honestly:
 
 - **Firefox Developer Edition, Nightly, LibreWolf** (and other builds that allow it): open
@@ -256,8 +259,12 @@ Bitwarden, bitwarden.com oder bitwarden.eu** in Chrome, Edge, Brave, Vivaldi, Op
 Firefox. Beide Pakete liegen bei jedem
 [Release](https://github.com/MinifyX/UwULock-Client/releases) (ab 0.3.0-beta.1):
 `UwULock-extension-chromium.zip` für Chromium-Browser (ab Version 116),
-`UwULock-extension-firefox.xpi` für Firefox (ab 140). Die Erweiterung steht in keinem Store und
-aktualisiert sich nicht selbst: Die neuere Datei aus dem nächsten Release installierst du genauso.
+`UwULock-extension-firefox.xpi` für Firefox (ab 140). Am einfachsten geht es über
+den Store: [Chrome Web Store](https://chromewebstore.google.com/search/UwULock) (auch für Edge, Brave, Vivaldi, Opera) und
+[addons.mozilla.org](https://addons.mozilla.org/firefox/addon/uwulock/). Aus dem Store aktualisiert sie sich selbst; ein neues Release kommt
+dort an, sobald die Prüfung durch ist. Die Release-Dateien sind zum frühen Ausprobieren einer
+Beta und aktualisieren sich nicht selbst: Die neuere Datei aus dem nächsten Release installierst du
+genauso.
 Was sie an wen sendet: [Datenschutzerklärung](../PRIVACY.md#datenschutzerklärung--uwulock-browser-erweiterung).
 
 Sie meldet dich an (mit zweistufiger Anmeldung), entsperrt mit Master-Passwort oder PIN, zeigt
@@ -297,7 +304,8 @@ auf den Neu-laden-Pfeil klicken.
 
 ## In Firefox installieren
 
-Firefox installiert nur Add-ons, die Mozilla signiert hat – und diese `.xpi` ist **nicht
+Die Version von [addons.mozilla.org](https://addons.mozilla.org/firefox/addon/uwulock/) ist signiert und läuft in jedem Firefox. Firefox
+installiert nur Add-ons, die Mozilla signiert hat – und die `.xpi` aus dem Release ist **nicht
 signiert**. Ehrlich gesagt heißt das:
 
 - **Firefox Developer Edition, Nightly, LibreWolf** (und andere Builds, die es erlauben): in
