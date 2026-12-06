@@ -1,11 +1,12 @@
-import { Button, SettingRow } from '@uwusuite/design';
-import { useRef, useState, type FormEvent } from 'react';
+import { Button, SettingRow, UploadButton } from '@uwusuite/design';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { N_, t, useLanguage } from '../lib/i18n';
 import { SOURCES, sourceLabel, summarize, type Parsed, type Source } from '../lib/import/index.ts';
 import { checkFileSize } from '../lib/import/limits.ts';
 import { importErrorText, skippedText, type ImportOutcome } from '../lib/import/run.ts';
 import { ItemType } from '../lib/import/types.ts';
 import { IMPORT_ACCEPT, useImportFlow, type ImportFlow } from '../lib/importFlow';
+import { useUploadFlash } from '../lib/uploadStatus';
 import { Modal } from './Modal';
 import { PasswordInput } from './PasswordInput';
 
@@ -131,8 +132,12 @@ export function ImportDialog({ onClose, initial }: { onClose: () => void; initia
 
 function PickView({ flow, onCancel }: { flow: ImportFlow; onCancel: () => void }) {
   useLanguage();
-  const input = useRef<HTMLInputElement>(null);
   const reading = flow.step.name === 'reading';
+  const [name, setName] = useState<string>();
+  const [flash, setFlash] = useUploadFlash();
+  useEffect(() => {
+    if (flow.error) setFlash('error');
+  }, [flow.error, setFlash]);
   return (
     <div className="form">
       <p className="dialog-lead">
@@ -155,14 +160,15 @@ function PickView({ flow, onCancel }: { flow: ImportFlow; onCancel: () => void }
           ))}
         </select>
       </label>
-      <input
-        ref={input}
-        type="file"
+      <UploadButton
+        className="justify-self-start"
         accept={IMPORT_ACCEPT}
-        hidden
-        onChange={(e) => {
-          const file = e.target.files?.[0];
-          e.target.value = '';
+        status={reading ? 'uploading' : flash}
+        fileName={name}
+        error={flow.error ?? undefined}
+        onFiles={([file]) => {
+          if (!file) return;
+          setName(file.name);
           void flow.pick(file);
         }}
       />
@@ -179,10 +185,6 @@ function PickView({ flow, onCancel }: { flow: ImportFlow; onCancel: () => void }
       <div className="form-actions">
         <Button variant="ghost" onClick={onCancel}>
           {t('Abbrechen')}
-        </Button>
-        <span className="spacer" />
-        <Button variant="primary" onClick={() => input.current?.click()} disabled={reading}>
-          {reading ? t('Liest …') : t('Datei wählen …')}
         </Button>
       </div>
     </div>
