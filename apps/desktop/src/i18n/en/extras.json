@@ -277,5 +277,16 @@
   "Dieser Server bietet keine Köder-Einträge an.": "This server doesn't offer bait items.",
   "Tipp auf + für einen neuen.": "Tap + for a new one.",
   "Den Link legst du irgendwo als Köder aus. Öffnet ihn jemand, merkt es der Server.": "Place the link somewhere as bait. If someone opens it, the server notices.",
-  "Ein Login für diesen Server mit einer Köder-Mailadresse. Probiert ihn jemand aus, merkt es der Server.": "A login for this server with a bait mail address. If someone tries it, the server notices."
+  "Ein Login für diesen Server mit einer Köder-Mailadresse. Probiert ihn jemand aus, merkt es der Server.": "A login for this server with a bait mail address. If someone tries it, the server notices.",
+  "Link geöffnet": "Link opened",
+  "Anmeldung abgeschickt": "Sign-in submitted",
+  "Anmeldeversuch": "Sign-in attempt",
+  "als {name}": "as {name}",
+  "Adresse gesperrt": "address blocked",
+  "nicht gesperrt (deine Adresse)": "not blocked (your address)",
+  "{used} von {limit} Ködern benutzt": "{used} of {limit} bait items used",
+  "Treffer": "Hits",
+  "Treffer auf {email}": "Hits on {email}",
+  "Noch keine Treffer.": "No hits yet.",
+  "Alle Köder sind vergeben. Lösch erst einen.": "All bait items are in use. Delete one first."
 }

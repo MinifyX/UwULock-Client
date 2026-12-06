@@ -25,7 +25,7 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use uwulock_bitwarden::api::{parse_sync, PasswordLogin, TwoFactorAnswer};
 use uwulock_bitwarden::crypto::{self, decrypt_user_key};
 use uwulock_bitwarden::delta::UwuState;
-use uwulock_bitwarden::uwu::{Canary, Info};
+use uwulock_bitwarden::uwu::{Canary, Info, UwuError};
 use uwulock_bitwarden::vault::{Field, FieldKind, Item, ItemKind, LoginUri, Secret, WIFI_SSID};
 use uwulock_bitwarden::wire;
 use uwulock_bitwarden::{
@@ -1875,7 +1875,7 @@ async fn sync_inner(state: &VaultState, id: &str) -> Result<()> {
     };
     // Best effort: on a failure the canaries known so far stay.
     let canaries = match &info {
-        Some(info) if info.has("honeypot") => client.canaries(&access).await.ok(),
+        Some(info) if info.has("honeypot") => client.canaries(&access).await.ok().map(|c| c.data),
         _ => Some(Vec::new()),
     };
     let sync = parse_sync(&text)?;
@@ -3053,7 +3053,16 @@ impl App {
             None => Item::new(draft.kind),
         };
         let collection_ids = item.collection_ids.clone();
+        // §25.1: an older canary item, told only by the list, gets its mark on its
+        // next save. One whose mark the user took off stays as they left it.
+        let unmarked_canary = id
+            .as_deref()
+            .filter(|_| item.canary_mark().is_none())
+            .and_then(|id| crate::extras::canary_of(state, &account_id, id));
         apply_draft(&mut item, draft, &iso_now())?;
+        if let Some(canary) = unmarked_canary {
+            crate::extras::mark_canary(&mut item, &canary);
+        }
         let request = sealed(state, &account_id, &item)?;
 
         let client = state.client(account.server.clone())?;
@@ -3140,20 +3149,22 @@ impl App {
         prepare(state, &account_id, &id)?;
         let client = state.client(account.server.clone())?;
         let access = access_token(state, &account_id).await?;
+        let canary = crate::extras::canary_of(state, &account_id, &id);
         if permanent {
-            let canary = crate::extras::canary_of(state, &account_id, &id);
             client.delete_cipher(&access, &id).await?;
             patch_cache(state, &account_id, Patch::RemoveCipher(id))?;
-            // The contract asks clients to take the canary along when they can tell.
-            if let Some(canary) = canary {
-                if let Err(error) = client.delete_canary(&access, &canary).await {
-                    tracing::warn!(%error, "the canary stayed on the server");
-                }
-                crate::extras::forget_canary(state, &account_id, &canary);
-            }
         } else {
             client.trash_cipher(&access, &id).await?;
             patch_cache(state, &account_id, Patch::Trash(id))?;
+        }
+        // §25.1: a canary goes with its item, to the trash and from it; 404 is fine.
+        if let Some(canary) = canary {
+            if let Err(error) = client.delete_canary(&access, &canary).await {
+                if !matches!(&error, UwuError::Refused { status: 404, .. }) {
+                    tracing::warn!(%error, "the canary stayed on the server");
+                }
+            }
+            crate::extras::forget_canary(state, &account_id, &canary);
         }
         tracing::info!(permanent, "item deleted");
         app.emit("vault-changed", ());

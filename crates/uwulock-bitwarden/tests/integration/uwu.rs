@@ -582,6 +582,16 @@ async fn canaries_are_made_listed_and_deleted() {
                 made.insert(0, canary.clone());
                 Answer::json(200, canary)
             }
+            ("GET", "/uwu/v1/honeypot/canaries/c1/hits") if request.query == "limit=50" => {
+                Answer::json(
+                    200,
+                    json!({ "object": "list", "continuationToken": null, "data": [{
+                    "object": "canaryHit", "id": "1201", "date": "2026-12-06T13:10:00Z",
+                    "event": "submitted", "ip": "203.0.113.7", "place": null,
+                    "userAgent": "Mozilla/5.0", "username": "nyu", "blocked": false, "spared": true,
+                }] }),
+                )
+            }
             ("DELETE", "/uwu/v1/honeypot/canaries/c1") => {
                 made.retain(|c| c["id"] != "c1");
                 Answer::empty(200)
@@ -603,11 +613,21 @@ async fn canaries_are_made_listed_and_deleted() {
 
     let listed = client.canaries(TOKEN).await.unwrap();
     assert_eq!(
-        listed.iter().map(|c| c.id.as_str()).collect::<Vec<_>>(),
+        listed
+            .data
+            .iter()
+            .map(|c| c.id.as_str())
+            .collect::<Vec<_>>(),
         ["c2", "c1"]
     );
+    assert_eq!(listed.limit, Some(2));
+    let hits = client.canary_hits(TOKEN, "c1").await.unwrap();
+    assert_eq!(hits.len(), 1);
+    assert_eq!(hits[0].event, "submitted");
+    assert_eq!(hits[0].user_agent.as_deref(), Some("Mozilla/5.0"));
+    assert!(hits[0].spared && !hits[0].blocked);
     client.delete_canary(TOKEN, "c1").await.unwrap();
-    assert_eq!(client.canaries(TOKEN).await.unwrap(), vec![login]);
+    assert_eq!(client.canaries(TOKEN).await.unwrap().data, vec![login]);
 }
 
 // ── Icons from the device itself ───────────────────────────

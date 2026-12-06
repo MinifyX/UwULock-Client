@@ -797,7 +797,23 @@ const handlers: Record<string, (args: Record<string, unknown>) => unknown> = {
     status: 'ok',
   }),
   masked_addresses: () => masked,
-  canaries: () => canaryList,
+  canaries: () => ({ data: canaryList, limit: 10 }),
+  canary_hits: (a) =>
+    a.id === 'c1'
+      ? [
+          {
+            id: '12',
+            date: iso(2),
+            event: 'submitted',
+            ip: '203.0.113.7',
+            place: 'Berlin, DE',
+            userAgent: 'Mozilla/5.0',
+            username: 'admin',
+            blocked: true,
+            spared: false,
+          },
+        ]
+      : [],
   create_canary: (a) => {
     const kind = String(a.kind);
     const c: MockCanary = {

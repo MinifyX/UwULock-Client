@@ -17,26 +17,38 @@ import {
   useLongPress,
   type ContextMenuEntry,
 } from '@uwusuite/design';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useBackLayer } from '../../lib/backStack';
 import { errorText, toastError } from '../../lib/errors';
+import { when } from '../../lib/format';
 import { t, useLanguage } from '../../lib/i18n';
 import { note } from '../../lib/toast';
 import {
   canaries,
+  canaryHits,
   createCanary,
   deleteCanary,
   has,
   useUwu,
   type Canary,
+  type CanaryHit,
   type CanaryKind,
+  type CanaryList,
 } from '../../lib/uwu';
-import { canaryDetails, canaryValue, copyCanary, deleteText } from '../../components/CanaryDialog';
+import {
+  canaryDetails,
+  canaryUsage,
+  canaryValue,
+  copyCanary,
+  deleteText,
+  hitDetails,
+  hitEventLabel,
+} from '../../components/CanaryDialog';
 import { useMobile } from '../state';
-import { EditSurface, Empty, FieldInput, Page, Segmented, useConfirm } from '../ui';
+import { EditSurface, Empty, FieldInput, Page, Segmented, ShortSheet, useConfirm } from '../ui';
 import { listStore, useEditing, useListStore } from './Sends';
 
-export const canaryStore = listStore<Canary[]>(canaries);
+export const canaryStore = listStore<CanaryList>(canaries);
 
 export function CanariesPage() {
   useLanguage();
@@ -46,6 +58,7 @@ export function CanariesPage() {
   const editor = useEditing<null>();
   const confirm = useConfirm();
   const [busy, setBusy] = useState(false);
+  const [hitsOf, setHitsOf] = useState<Canary | null>(null);
   const available = has(uwu, 'honeypot');
 
   const remove = (c: Canary) =>
@@ -69,8 +82,10 @@ export function CanariesPage() {
         })(),
     });
 
-  const add = () => editor.open(null);
-  const list = value ?? [];
+  const list = value?.data ?? [];
+  const full = value?.limit != null && list.length >= value.limit;
+  const add = () =>
+    full ? note(t('Alle Köder sind vergeben. Lösch erst einen.')) : editor.open(null);
 
   return (
     <>
@@ -91,9 +106,14 @@ export function CanariesPage() {
           <>
             {error && <p className="m-error">{error}</p>}
             <ListSection
-              footer={t(
-                'Köder-Einträge werden nie automatisch ausgefüllt. Benutzt sie jemand, meldet der Server einen Sicherheitshinweis.',
-              )}
+              footer={[
+                t(
+                  'Köder-Einträge werden nie automatisch ausgefüllt. Benutzt sie jemand, meldet der Server einen Sicherheitshinweis.',
+                ),
+                canaryUsage(list.length, value?.limit ?? null),
+              ]
+                .filter(Boolean)
+                .join(' ')}
             >
               {value && list.length === 0 ? (
                 <Empty title={t('Noch keine Köder-Einträge.')}>
@@ -101,7 +121,13 @@ export function CanariesPage() {
                 </Empty>
               ) : (
                 list.map((c) => (
-                  <CanaryRow key={c.id} canary={c} busy={busy} onDelete={() => remove(c)} />
+                  <CanaryRow
+                    key={c.id}
+                    canary={c}
+                    busy={busy}
+                    onDelete={() => remove(c)}
+                    onHits={() => setHitsOf(c)}
+                  />
                 ))
               )}
             </ListSection>
@@ -110,6 +136,13 @@ export function CanariesPage() {
       </Page>
       {android && available && <Fab label={t('Neuer Köder')} icon={ICONS.add} onClick={add} />}
       {confirm.element}
+      <ShortSheet
+        open={hitsOf !== null}
+        onClose={() => setHitsOf(null)}
+        title={t('Treffer auf {email}', { email: hitsOf ? canaryValue(hitsOf) : '' })}
+      >
+        {hitsOf && <CanaryHits key={hitsOf.id} id={hitsOf.id} />}
+      </ShortSheet>
       {editor.editing && (
         <NewCanary key={editor.editing.n} open={editor.editing.open} onClose={editor.close} />
       )}
@@ -121,10 +154,12 @@ function CanaryRow({
   canary,
   busy,
   onDelete,
+  onHits,
 }: {
   canary: Canary;
   busy: boolean;
   onDelete: () => void;
+  onHits: () => void;
 }) {
   useLanguage();
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
@@ -134,6 +169,7 @@ function CanaryRow({
 
   const entries: ContextMenuEntry[] = [
     { label: t('Kopieren'), icon: ICONS.copy, onSelect: () => void copyCanary(canary) },
+    { label: t('Treffer'), icon: ICONS.history, onSelect: onHits },
     'separator',
     { label: t('Löschen'), icon: ICONS.delete, danger: true, onSelect: onDelete },
   ];
@@ -161,6 +197,36 @@ function CanaryRow({
         items={entries}
       />
     </>
+  );
+}
+
+/** The newest hits on one canary. */
+function CanaryHits({ id }: { id: string }) {
+  useLanguage();
+  const [hits, setHits] = useState<CanaryHit[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    canaryHits(id).then(setHits, (e) => setError(errorText(e)));
+  }, [id]);
+  if (error) return <p className="m-error">{error}</p>;
+  return (
+    <ListSection>
+      {hits === null ? (
+        <ListRow title={t('Einen Moment …')} />
+      ) : hits.length === 0 ? (
+        <Empty title={t('Noch keine Treffer.')} />
+      ) : (
+        hits.map((h) => (
+          <ListRow
+            key={h.id}
+            title={hitEventLabel(h.event)}
+            value={h.date ? (when(h.date) ?? undefined) : undefined}
+            subtitle={[hitDetails(h), h.userAgent].filter(Boolean).join(' · ')}
+            wrap
+          />
+        ))
+      )}
+    </ListSection>
   );
 }
 

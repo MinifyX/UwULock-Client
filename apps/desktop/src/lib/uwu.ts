@@ -429,7 +429,27 @@ export type Canary = {
   itemName: string | null;
 };
 
-export const canaries = () => invoke<Canary[]>('canaries');
+/** The account's canaries and how many it may have (`null`: the server didn't say). */
+export type CanaryList = { data: Canary[]; limit: number | null };
+
+/** One hit on a canary: `event` is `opened`, `submitted` or `login`. */
+export type CanaryHit = {
+  id: string;
+  date: string | null;
+  event: string;
+  ip: string | null;
+  place: string | null;
+  userAgent: string | null;
+  username: string | null;
+  /** The address was blocked for real accounts. */
+  blocked: boolean;
+  /** Not blocked: the owner logged in from it lately. */
+  spared: boolean;
+};
+
+export const canaries = () => invoke<CanaryList>('canaries');
+/** The 50 newest hits on a canary. */
+export const canaryHits = (id: string) => invoke<CanaryHit[]>('canary_hits', { id });
 export const createCanary = (kind: CanaryKind, name: string, username: string | null) =>
   invoke<Canary>('create_canary', { kind, name, username });
 export const deleteCanary = (id: string) => invoke<void>('delete_canary', { id });

@@ -163,6 +163,7 @@ pub fn run() {
             commands::extras::update_masked_address,
             commands::extras::delete_masked_address,
             commands::extras::canaries,
+            commands::extras::canary_hits,
             commands::extras::create_canary,
             commands::extras::delete_canary,
             commands::extras::send_options,
