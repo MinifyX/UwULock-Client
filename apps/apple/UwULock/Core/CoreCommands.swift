@@ -423,9 +423,14 @@ extension Core {
         try await run("delete_masked_address", ["id": id])
     }
 
-    /// The account's canaries (honeypot), newest first.
-    func canaries() async throws -> [Canary] {
+    /// The account's canaries (honeypot), newest first, and how many the account may have.
+    func canaries() async throws -> CanaryList {
         try await call("canaries")
+    }
+
+    /// The latest hits on one canary, newest first.
+    func canaryHits(id: String) async throws -> [CanaryHit] {
+        try await call("canary_hits", ["id": id])
     }
 
     /// Makes a canary and the vault item holding it; `kind` is `link` or `login`.

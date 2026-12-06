@@ -10,6 +10,8 @@ struct CanariesView: View {
     @State private var store = UwuStore.shared
 
     @State private var canaries: [Canary]?
+    @State private var limit: Int?
+    @State private var showingHits: Canary?
     @State private var error: String?
     @State private var busy = false
     @State private var selection: Canary.ID?
@@ -17,6 +19,10 @@ struct CanariesView: View {
     @State private var deleting: Canary?
 
     private var available: Bool { store.status.has(.honeypot) }
+    private var full: Bool {
+        guard let limit, let canaries else { return false }
+        return canaries.count >= limit
+    }
 
     private var selected: Canary? {
         guard let selection else { return nil }
@@ -38,6 +44,9 @@ struct CanariesView: View {
                 CanaryNewSheet { kind, name, username in
                     try await create(kind: kind, name: name, username: username)
                 }
+            }
+            .sheet(item: $showingHits) { canary in
+                CanaryHitsSheet(canary: canary)
             }
             .alert(
                 Text(features: "Köder löschen?"),
@@ -113,11 +122,24 @@ struct CanariesView: View {
                                 Label(features: "Kopieren", uwuIcon: .copy)
                             }
                             .tint(.uwuPinkSolid)
+                            Button {
+                                showingHits = canary
+                            } label: {
+                                Label(features: "Treffer", uwuIcon: .history)
+                            }
                         }
                         #endif
                 }
             } footer: {
-                Text(features: "Köder-Einträge werden nie automatisch ausgefüllt. Benutzt jemand einen, bekommst du einen Sicherheitshinweis vom Server.")
+                VStack(alignment: .leading, spacing: UwUSpacing.xs) {
+                    if let limit {
+                        Text(features: "\(all.count) von \(limit) Ködern benutzt")
+                    }
+                    if full {
+                        Text(features: "Alle Köder sind vergeben. Lösch erst einen.")
+                    }
+                    Text(features: "Köder-Einträge werden nie automatisch ausgefüllt. Benutzt jemand einen, bekommst du einen Sicherheitshinweis vom Server.")
+                }
             }
         }
         .overlay {
@@ -141,6 +163,11 @@ struct CanariesView: View {
                     copy(canary)
                 } label: {
                     Label(features: "Kopieren", uwuIcon: .copy)
+                }
+                Button {
+                    showingHits = canary
+                } label: {
+                    Label(features: "Treffer", uwuIcon: .history)
                 }
                 Divider()
                 Button(role: .destructive) {
@@ -177,7 +204,7 @@ struct CanariesView: View {
                 Label(features: "Neuer Köder", uwuIcon: .add)
             }
             .keyboardShortcut("n", modifiers: .command)
-            .disabled(!available || busy)
+            .disabled(!available || busy || full)
             .help(Text(features: "Neuer Köder"))
         }
         #if os(macOS)
@@ -199,7 +226,9 @@ struct CanariesView: View {
     private func load() async {
         guard available else { return }
         do {
-            canaries = try await model.core.canaries()
+            let list = try await model.core.canaries()
+            canaries = list.data
+            limit = list.limit
             error = nil
         } catch {
             self.error = CanaryError.text(error)
@@ -299,6 +328,102 @@ struct CanaryRow: View {
         .accessibilityHint(Text(features: "Antippen kopiert den Köder."))
         #if os(macOS)
         .help(Text(features: "Köder kopieren"))
+        #endif
+    }
+}
+
+// MARK: Hits
+
+/// The latest hits on one canary: when, what happened, from where, and whether the address
+/// was blocked.
+struct CanaryHitsSheet: View {
+    let canary: Canary
+
+    @Environment(AppModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
+    @State private var hits: [CanaryHit]?
+    @State private var error: String?
+
+    static func event(_ hit: CanaryHit) -> String {
+        switch hit.event {
+        case "opened": return featureString("Link geöffnet")
+        case "submitted": return featureString("Anmeldung abgeschickt")
+        default: return featureString("Anmeldeversuch")
+        }
+    }
+
+    static func details(_ hit: CanaryHit) -> String {
+        var parts: [String] = []
+        if let when = FeatureDate.short(hit.date) { parts.append(when) }
+        if let ip = hit.ip, !ip.isEmpty { parts.append(ip) }
+        if let place = hit.place, !place.isEmpty { parts.append(place) }
+        if let user = hit.username, !user.isEmpty { parts.append(featureString("als \(user)")) }
+        if hit.blocked {
+            parts.append(featureString("Adresse gesperrt"))
+        } else if hit.spared {
+            parts.append(featureString("nicht gesperrt (deine Adresse)"))
+        }
+        return parts.joined(separator: " · ")
+    }
+
+    var body: some View {
+        NavigationStack {
+            Group {
+                if let error {
+                    FeatureEmptyState(mood: .sad, title: Text(features: "Das hat nicht geklappt"),
+                                      message: Text(verbatim: error))
+                } else if let hits, hits.isEmpty {
+                    FeatureEmptyState(mood: .uwu, title: Text(features: "Noch keine Treffer."),
+                                      message: Text(verbatim: CanaryRow.bait(canary)))
+                } else if let hits {
+                    List(hits) { hit in
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(verbatim: Self.event(hit))
+                                .uwuFont(.callout, weight: .medium)
+                                .foregroundStyle(Color.uwuInk)
+                            Text(verbatim: Self.details(hit))
+                                .uwuFont(.caption)
+                                .foregroundStyle(.uwuMuted)
+                            if let agent = hit.userAgent, !agent.isEmpty {
+                                Text(verbatim: agent)
+                                    .uwuFont(.caption)
+                                    .foregroundStyle(.uwuMuted)
+                                    .lineLimit(2)
+                                    .truncationMode(.middle)
+                            }
+                        }
+                        .accessibilityElement(children: .combine)
+                    }
+                } else {
+                    ProgressView { Text(features: "Einen Moment …") }
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                }
+            }
+            .navigationTitle(Text(features: "Treffer"))
+            #if os(iOS)
+            .navigationBarTitleDisplayMode(.inline)
+            #endif
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button {
+                        dismiss()
+                    } label: {
+                        Text(features: "Fertig")
+                    }
+                }
+            }
+            .task {
+                do {
+                    hits = try await model.core.canaryHits(id: canary.id)
+                } catch {
+                    self.error = CanaryError.text(error)
+                }
+            }
+        }
+        #if os(iOS)
+        .presentationDetents([.medium, .large])
+        #else
+        .frame(minWidth: 440, minHeight: 360)
         #endif
     }
 }

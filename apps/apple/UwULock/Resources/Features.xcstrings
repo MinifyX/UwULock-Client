@@ -10397,6 +10397,116 @@
         }
       }
     },
+    "Treffer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hits"
+          }
+        }
+      }
+    },
+    "Link geöffnet": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Link opened"
+          }
+        }
+      }
+    },
+    "Anmeldung abgeschickt": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign-in submitted"
+          }
+        }
+      }
+    },
+    "Anmeldeversuch": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign-in attempt"
+          }
+        }
+      }
+    },
+    "als %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "as %@"
+          }
+        }
+      }
+    },
+    "Adresse gesperrt": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "address blocked"
+          }
+        }
+      }
+    },
+    "nicht gesperrt (deine Adresse)": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "not blocked (your address)"
+          }
+        }
+      }
+    },
+    "Noch keine Treffer.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hits yet."
+          }
+        }
+      }
+    },
+    "%lld von %lld Ködern benutzt": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld of %2$lld canaries used"
+          }
+        }
+      }
+    },
+    "Alle Köder sind vergeben. Lösch erst einen.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All canaries are in use. Delete one first."
+          }
+        }
+      }
+    },
     "Antippen kopiert den Köder.": {
       "extractionState": "manual",
       "localizations": {

@@ -237,6 +237,26 @@ struct Canary: Codable, Sendable, Equatable, Hashable, Identifiable {
     var itemName: String?
 }
 
+/// The account's canaries and how many it may have (`nil` when the server didn't say).
+struct CanaryList: Codable, Sendable, Equatable {
+    var data: [Canary]
+    var limit: Int?
+}
+
+/// One hit on a canary. `event` is `opened`, `submitted` or `login`; `blocked` when the address
+/// was blocked, `spared` when it wasn't because the owner signed in from it.
+struct CanaryHit: Codable, Sendable, Equatable, Hashable, Identifiable {
+    var id: String
+    var date: String?
+    var event: String
+    var ip: String?
+    var place: String?
+    var userAgent: String?
+    var username: String?
+    var blocked: Bool
+    var spared: Bool
+}
+
 /// A masked address' state the person can set.
 enum MaskedState: String, Codable, Sendable, CaseIterable {
     case enabled
