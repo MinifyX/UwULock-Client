@@ -31,9 +31,10 @@ a finger on the immurok instead of the master password or the PIN.
   and let it ask the immurok. That needs the app in the background and a
   channel into it that something must protect (see below). The native host
   can ask the immurok daemon itself, the way the app does.
-- Linux first, Chromium browsers and Firefox. Not Safari (the Apple app's own
-  extension), not Windows or macOS (later the same host could ask Windows
-  Hello or the immurok's apps there; not part of this).
+- Linux first, Chromium browsers and Firefox. Windows and macOS (the desktop
+  app and the extension) wait for immurok: see
+  [Windows and macOS](#windows-and-macos). Not Safari (the Apple app's own
+  extension).
 - Not a replacement for the master password: it stays the way in after a
   failure, a new device or a lost immurok.
 
@@ -168,6 +169,52 @@ Chromium-style manifests list `allowed_origins`, Firefox's
   release (`apps/extension/src` messaging and the new crate), as CLAUDE.md
   asks.
 
+## Windows and macOS
+
+The person wants this on every computer, the desktop app and the
+extension alike. What immurok's own apps let another program do decides
+how far that goes (looked at in immurok/app-win `be40de8` and
+immurok/app-macos `fcdd59b`, December 2026):
+
+| What UwULock needs         | Linux (`/run/immurok/pam.sock`) | Windows                                                                                                               | macOS (`~/.immurok/cli.sock`) |
+| -------------------------- | ------------------------------- | --------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
+| Is a device there          | `STATUS`                        | `STATUS` on `\\.\pipe\immurok` (read-only, open to all)                                                               | `PING`                        |
+| Read an entry, with finger | `GET:api:<name>`                | `GET:api:<name>` on `\\.\pipe\immurok-cli` (owner only)                                                               | `GET:api:<name>`              |
+| List entries               | `KEY:CACHE:names`               | `LIST:api` on `immurok-cli` (owner only)                                                                              | `LIST:api`                    |
+| **Write an entry**         | `KEY:API_IMPORT`                | `KEY:ADDAPI` on `immurok` — **only for signed programs in immurok's install folder** (`CALLER_NOT_TRUSTED` otherwise) | **none**                      |
+| Delete an entry            | `KEY:DELETE`                    | same as writing                                                                                                       | none                          |
+
+So on Windows and macOS UwULock can read its entry but can't make it. The
+read path alone is enough for unlocking; switching it on is the problem.
+
+- **Ask immurok** (the way this plan wants): a write command for API entries
+  for the logged-in owner, gated by a finger like the read — `KEY:ADDAPI` on
+  `immurok-cli` (Windows), a `PUT` on `cli.sock` (macOS). Linux already
+  allows exactly that, so the threat model is theirs already. Issues on
+  immurok/app-win and immurok/app-macos, with this table.
+- **A way round, until then**: UwULock makes the 32 random bytes and the
+  person adds the entry in the immurok app by hand (name and value shown in
+  UwULock, the value copied once, the clipboard cleared after 30 seconds,
+  as UwULock does with passwords). It works, but the secret goes through
+  the clipboard and the screen once; clipboard managers keep it. Only as an
+  explicit "advanced" choice, if at all.
+- **Windows**: the desktop app has Windows Hello already. The immurok would
+  be a second choice in the settings, not a replacement. The code is the
+  Linux code with a named pipe (`windows` crate, already a dependency)
+  instead of a Unix socket. The native host for the extension registers in
+  the registry (`HKCU\Software\Google\Chrome\NativeMessagingHosts\…`,
+  `…\Mozilla\NativeMessagingHosts\…`, the same per Chromium browser) instead
+  of manifest folders; the setup writes those keys.
+- **macOS**: UwULock is the native app there (`apps/apple`). The Mac App
+  Store build runs in the sandbox and can't open `~/.immurok/cli.sock` at
+  all; only the Developer ID build (DMG, Sparkle) could, in Swift (or
+  through `uwulock-ffi`), as a third kind next to Touch ID (`t1:`). The
+  extension there is Safari's, out of scope here; Chrome and Firefox on a
+  Mac would need the native host built and signed for macOS.
+- Nothing of this can be tried here: no Windows machine and no Mac with an
+  immurok. Building blind is possible for Windows (it compiles in CI);
+  trying it needs one with the device.
+
 ## Steps
 
 1. `crates/uwulock-immurok`: move the protocol out of the desktop app, its
@@ -185,6 +232,9 @@ Chromium-style manifests list `allowed_origins`, Firefox's
    host (the Docker browsers have no immurok).
 7. Docs (extension.md, install.md, PRIVACY.md: nothing leaves the computer),
    security review, release notes.
+8. Windows and macOS: open the issues at immurok for a write command; once
+   there, the desktop app on Windows (named pipe, a choice next to Windows
+   Hello), the host on Windows (registry), the Mac's DMG build (Swift).
 
 ## Open questions
 
