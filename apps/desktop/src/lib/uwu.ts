@@ -60,6 +60,7 @@ export type Feature =
   | 'reminders'
   | 'file-requests'
   | 'masked-addresses'
+  | 'honeypot'
   | 'send-domains'
   | 'send-emails'
   | 'sends'
@@ -410,6 +411,48 @@ export const setMaskedState = (id: string, state: 'enabled' | 'disabled') =>
 export const linkMaskedAddress = (id: string, cipherId: string) =>
   invoke<MaskedAddress>('update_masked_address', { id, addressState: null, link: cipherId });
 export const deleteMaskedAddress = (id: string) => invoke<void>('delete_masked_address', { id });
+
+// ── Honeypot canaries ──────────────────────────────────────
+
+export type CanaryKind = 'link' | 'login';
+
+export type Canary = {
+  id: string;
+  type: CanaryKind;
+  url: string | null;
+  email: string | null;
+  created: string | null;
+  hits: number;
+  lastHit: string | null;
+  /** The vault item that holds it, if it is in this vault. */
+  itemId: string | null;
+  itemName: string | null;
+};
+
+/** The account's canaries and how many it may have (`null`: the server didn't say). */
+export type CanaryList = { data: Canary[]; limit: number | null };
+
+/** One hit on a canary: `event` is `opened`, `submitted` or `login`. */
+export type CanaryHit = {
+  id: string;
+  date: string | null;
+  event: string;
+  ip: string | null;
+  place: string | null;
+  userAgent: string | null;
+  username: string | null;
+  /** The address was blocked for real accounts. */
+  blocked: boolean;
+  /** Not blocked: the owner logged in from it lately. */
+  spared: boolean;
+};
+
+export const canaries = () => invoke<CanaryList>('canaries');
+/** The 50 newest hits on a canary. */
+export const canaryHits = (id: string) => invoke<CanaryHit[]>('canary_hits', { id });
+export const createCanary = (kind: CanaryKind, name: string, username: string | null) =>
+  invoke<Canary>('create_canary', { kind, name, username });
+export const deleteCanary = (id: string) => invoke<void>('delete_canary', { id });
 
 // ── Sharing as a Send ──────────────────────────────────────
 

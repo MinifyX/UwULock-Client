@@ -83,6 +83,7 @@ enum UwuFeature: String, Codable, Sendable, CaseIterable {
     case reminders
     case fileRequests = "file-requests"
     case maskedAddresses = "masked-addresses"
+    case honeypot
     case sendDomains = "send-domains"
     case sendEmails = "send-emails"
     case sends
@@ -220,6 +221,40 @@ struct MaskedAddress: Codable, Sendable, Equatable, Hashable, Identifiable {
     var lastMessageAt: String?
     var cipherId: String?
     var itemName: String?
+}
+
+/// A canary (Köder): a link or a login the server watches. `type` is `link` or `login`;
+/// `url` (link) or `email` (login) is the bait; `itemId`/`itemName` the vault item holding it.
+struct Canary: Codable, Sendable, Equatable, Hashable, Identifiable {
+    var id: String
+    var type: String
+    var url: String?
+    var email: String?
+    var created: String?
+    var hits: Int
+    var lastHit: String?
+    var itemId: String?
+    var itemName: String?
+}
+
+/// The account's canaries and how many it may have (`nil` when the server didn't say).
+struct CanaryList: Codable, Sendable, Equatable {
+    var data: [Canary]
+    var limit: Int?
+}
+
+/// One hit on a canary. `event` is `opened`, `submitted` or `login`; `blocked` when the address
+/// was blocked, `spared` when it wasn't because the owner signed in from it.
+struct CanaryHit: Codable, Sendable, Equatable, Hashable, Identifiable {
+    var id: String
+    var date: String?
+    var event: String
+    var ip: String?
+    var place: String?
+    var userAgent: String?
+    var username: String?
+    var blocked: Bool
+    var spared: Bool
 }
 
 /// A masked address' state the person can set.

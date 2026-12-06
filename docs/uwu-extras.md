@@ -100,6 +100,25 @@ to your mailbox:
 Deleting an item for good asks whether to switch its masked address off
 (ticked by default), so no more mail arrives for a login that is gone.
 
+## Canary items
+
+A canary item is bait: it sits in the vault like any other item, but nobody
+should ever use it. If someone does, UwULock Server raises a security notice
+(`canaryTriggered`). Only offered when the admin switches on `honeypot`.
+
+- _Sidebar → Canary items_ (phone: Overview, extension: popup, Apple app:
+  sidebar) lists them with their hits and the last one, and makes new ones:
+  - **Canary link**: a login item with the server's trap address as its
+    website. Put the link wherever a snoop would click it.
+  - **Canary login**: a login with a trap e-mail address, a fresh password and
+    this server as its website. Signing in with it is noticed.
+- Both are saved with the master password re-prompt, and every autofill
+  (extension, Apple AutoFill, Android, the platform lists) leaves them out:
+  the app recognises them by the trap address and the trap e-mail address
+  it fetches at every sync, kept only in memory.
+- Deleting a canary moves its item to the trash; deleting its item for good
+  deletes the canary too.
+
 ## Share as Send
 
 The paper plane in an item's details shares the values you pick as a Send: by

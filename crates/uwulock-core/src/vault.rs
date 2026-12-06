@@ -212,7 +212,21 @@ pub struct Item {
     pub note_kind: Option<u32>,
 }
 
+/// The custom field a UwULock client writes into a honeypot canary's item
+/// (uwu-api §25.1), its value the canary's id.
+pub const CANARY_FIELD: &str = "uwulock-canary";
+
 impl Item {
+    /// The canary id this item is marked with, if it carries the
+    /// [`CANARY_FIELD`] with a value (any field type).
+    pub fn canary_mark(&self) -> Option<&str> {
+        self.fields
+            .iter()
+            .filter(|f| f.name.as_deref().is_some_and(|n| n.trim() == CANARY_FIELD))
+            .filter_map(|f| f.value.as_deref().map(|v| v.trim()))
+            .find(|v| !v.is_empty())
+    }
+
     /// A new item of `kind`, with nothing in it yet.
     pub fn new(kind: ItemKind) -> Item {
         Item {

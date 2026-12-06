@@ -512,6 +512,7 @@ fn a_passkey_made_in_an_existing_login_signs_in() {
     assert_eq!(listed["discoverable"], true);
     assert_eq!(listed["counter"], 0);
     assert_eq!(index[0]["uris"][0]["uri"], "https://example.com/login");
+    assert_eq!(index[0]["canary"], Value::Null);
     assert_eq!(index[0]["hasPassword"], true);
     assert!(!index.to_string().contains("hunter2"));
 

@@ -533,6 +533,47 @@ pub struct MaskedAddress {
     pub cipher_id: Option<String>,
 }
 
+/// A canary (§25.1): a link or an address that gives an attacker away.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct Canary {
+    pub id: String,
+    /// `link` or `login`.
+    #[serde(rename = "type")]
+    pub kind: String,
+    /// The trap link (`link`).
+    pub url: Option<String>,
+    /// The trap address (`login`).
+    pub email: Option<String>,
+    pub created: Option<String>,
+    pub hits: u32,
+    pub last_hit: Option<String>,
+}
+
+/// The account's canaries and how many it may have (§25.1).
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
+pub struct Canaries {
+    pub data: Vec<Canary>,
+    /// `None` when the server didn't say.
+    pub limit: Option<u32>,
+}
+
+/// One hit on a canary (§25.1, `/hits`).
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct CanaryHit {
+    pub id: String,
+    pub date: Option<String>,
+    /// `opened`, `submitted` or `login`.
+    pub event: String,
+    pub ip: Option<String>,
+    pub place: Option<String>,
+    pub user_agent: Option<String>,
+    pub username: Option<String>,
+    pub blocked: bool,
+    pub spared: bool,
+}
+
 /// What a new masked address is for (`POST /uwu/v1/masked/addresses`).
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -987,6 +1028,54 @@ impl Client {
         self.uwu_delete(access_token, &format!("/masked/addresses/{}", uwu_path(id)))
             .await
             .map(drop)
+    }
+
+    // ── Canaries (§25.1) ───────────────────────────────────
+
+    /// All of them in one answer: the list has no pages.
+    pub async fn canaries(&self, access_token: &str) -> UwuResult<Canaries> {
+        let page = self.uwu_get(access_token, "/honeypot/canaries").await?;
+        Ok(Canaries {
+            data: list_of(&page),
+            limit: page
+                .get("limit")
+                .and_then(Value::as_u64)
+                .and_then(|l| u32::try_from(l).ok()),
+        })
+    }
+
+    /// The newest hits on a canary.
+    // shortcut: only the first page (50 newest), page with `before` once someone needs older ones.
+    pub async fn canary_hits(&self, access_token: &str, id: &str) -> UwuResult<Vec<CanaryHit>> {
+        let page = self
+            .uwu_get(
+                access_token,
+                &format!("/honeypot/canaries/{}/hits?limit=50", uwu_path(id)),
+            )
+            .await?;
+        Ok(list_of(&page))
+    }
+
+    /// A new canary of `kind` (`link` or `login`).
+    pub async fn create_canary(&self, access_token: &str, kind: &str) -> UwuResult<Canary> {
+        read(
+            self.uwu_post(
+                access_token,
+                "/honeypot/canaries",
+                &serde_json::json!({ "type": kind }),
+            )
+            .await?,
+            "canary",
+        )
+    }
+
+    pub async fn delete_canary(&self, access_token: &str, id: &str) -> UwuResult<()> {
+        self.uwu_delete(
+            access_token,
+            &format!("/honeypot/canaries/{}", uwu_path(id)),
+        )
+        .await
+        .map(drop)
     }
 
     // ── Send domains (§14.2) ───────────────────────────────

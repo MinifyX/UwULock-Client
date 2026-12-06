@@ -103,6 +103,10 @@ pub(crate) enum Later {
     CreateMaskedAddress(extras::CreateMaskedAddress),
     UpdateMaskedAddress(extras::UpdateMaskedAddress),
     DeleteMaskedAddress(extras::DeleteMaskedAddress),
+    Canaries,
+    CanaryHits(extras::DeleteMaskedAddress),
+    CreateCanary(extras::CreateCanary),
+    DeleteCanary(extras::DeleteMaskedAddress),
     SendOptions,
     ShareAsSend(extras::ShareAsSend),
     HealthReport(health::HealthReport),
@@ -220,6 +224,10 @@ pub(crate) const COMMANDS: &[&str] = &[
     "create_masked_address",
     "update_masked_address",
     "delete_masked_address",
+    "canaries",
+    "canary_hits",
+    "create_canary",
+    "delete_canary",
     "send_options",
     "share_as_send",
     "health_report",
@@ -377,6 +385,10 @@ pub(crate) fn parse(command: &str, json: &str) -> Result<Call, Failure> {
         "create_masked_address" => Call::Later(Later::CreateMaskedAddress(args(command, json)?)),
         "update_masked_address" => Call::Later(Later::UpdateMaskedAddress(args(command, json)?)),
         "delete_masked_address" => Call::Later(Later::DeleteMaskedAddress(args(command, json)?)),
+        "canaries" => Call::Later(Later::Canaries),
+        "canary_hits" => Call::Later(Later::CanaryHits(args(command, json)?)),
+        "create_canary" => Call::Later(Later::CreateCanary(args(command, json)?)),
+        "delete_canary" => Call::Later(Later::DeleteCanary(args(command, json)?)),
         "send_options" => Call::Later(Later::SendOptions),
         "share_as_send" => Call::Later(Later::ShareAsSend(args(command, json)?)),
         "health_report" => Call::Later(Later::HealthReport(args(command, json)?)),
@@ -584,6 +596,10 @@ pub(crate) async fn run_later(app: App, call: Later) -> Result<String, Failure> 
                 .await?,
         ),
         Later::DeleteMaskedAddress(a) => json(app.delete_masked_address(a.id).await?),
+        Later::Canaries => json(app.canaries().await?),
+        Later::CanaryHits(a) => json(app.canary_hits(a.id).await?),
+        Later::CreateCanary(a) => json(app.create_canary(a.kind, a.name, a.username).await?),
+        Later::DeleteCanary(a) => json(app.delete_canary(a.id).await?),
         Later::SendOptions => json(app.send_options().await?),
         Later::ShareAsSend(a) => json(app.share_as_send(a.id, a.input).await?),
         Later::HealthReport(a) => json(app.health_report(a.fresh).await?),
@@ -1044,6 +1060,14 @@ pub(crate) mod extras {
 
     #[derive(Deserialize)]
     #[serde(rename_all = "camelCase")]
+    pub(crate) struct CreateCanary {
+        pub(crate) kind: String,
+        pub(crate) name: String,
+        pub(crate) username: Option<String>,
+    }
+
+    #[derive(Deserialize)]
+    #[serde(rename_all = "camelCase")]
     pub(crate) struct ShareAsSend {
         pub(crate) id: String,
         pub(crate) input: ShareInput,
@@ -1479,6 +1503,13 @@ mod tests {
         ("create_masked_address", r#"{}"#),
         ("update_masked_address", r#"{"id": "x"}"#),
         ("delete_masked_address", r#"{"id": "x"}"#),
+        ("canaries", r#"{}"#),
+        ("canary_hits", r#"{"id": "x"}"#),
+        (
+            "create_canary",
+            r#"{"kind": "link", "name": "x", "username": null}"#,
+        ),
+        ("delete_canary", r#"{"id": "x"}"#),
         ("send_options", r#"{}"#),
         (
             "share_as_send",

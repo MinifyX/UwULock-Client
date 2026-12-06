@@ -33,9 +33,15 @@ vi.mock('../src/background/clipboard', () => ({
   },
 }));
 
-type Summary = { id: string; host: string | null; organizationId: string | null };
+type Summary = {
+  id: string;
+  host: string | null;
+  organizationId: string | null;
+  canary?: string | null;
+};
 let items: Summary[] = [];
 let extrasState = 'open';
+let index: unknown[] = [];
 const core = {
   openExtras: vi.fn((_keys: string) => JSON.stringify({ state: extrasState })),
   openIcons: vi.fn((icons: string) =>
@@ -68,7 +74,11 @@ const core = {
   ),
   items: vi.fn(() => JSON.stringify(items)),
   open: vi.fn((_text: string) => undefined),
-  autofillIndex: vi.fn(() => '[]'),
+  autofillIndex: vi.fn(() => JSON.stringify(index)),
+  generate: vi.fn((_options: string) => JSON.stringify({ password: 'generated-pw' })),
+  sealDraft: vi.fn((_id: string, draft: string, _now: string) =>
+    JSON.stringify({ type: 1, name: '2.name', draft: JSON.parse(draft) }),
+  ),
   deletePasskey: vi.fn((_id: string, _index: number, _credentialId?: string) =>
     JSON.stringify({ cipher: { type: 1, name: '2.name', login: { fido2Credentials: [] } } }),
   ),
@@ -156,6 +166,7 @@ beforeEach(() => {
   routes = [];
   copied.length = 0;
   items = [];
+  index = [];
   extrasState = 'open';
   for (const key of Object.keys(local)) delete local[key];
   for (const fn of Object.values(core)) fn.mockClear();
@@ -662,6 +673,192 @@ describe('deleting a passkey', () => {
     vault.closed();
     await expect(vault.deletePasskey('item-1', 0, null)).rejects.toMatchObject({
       kind: 'locked',
+    });
+  });
+});
+
+// ── Honeypot canaries ─────────────────────────────────────
+
+describe('honeypot canaries', () => {
+  const honeypot = () =>
+    account({ uwu: { ...account().uwu!, features: [...account().uwu!.features, 'honeypot'] } });
+  const login = (id: string, subtitle: string | null, uris: string[], canary?: string) => ({
+    id,
+    canary,
+    kind: 'login',
+    name: id,
+    subtitle,
+    favorite: false,
+    reprompt: true,
+    hasTotp: false,
+    hasPassword: true,
+    hasUsername: true,
+    uris: uris.map((uri) => ({ uri, match: null })),
+  });
+  const LINK = 'https://lock.example.com/c/t0k3n';
+  const TRAP = 'trap.7@masked.example.com';
+  const serverList = {
+    object: 'list',
+    data: [
+      { id: 'c1', type: 'link', url: LINK, email: null, hits: 2, lastHit: '2026-12-01T10:00:00Z' },
+      { id: 'c2', type: 'login', url: null, email: TRAP, hits: 0, lastHit: null },
+    ],
+    limit: 10,
+  };
+
+  it('keep their items out of autofill, and only those', async () => {
+    index = [
+      login('link-item', 'nyu', [` ${LINK} `]),
+      login('login-item', 'Trap.7@Masked.example.com', [WEB]),
+      login('near-miss', 'nyu', [`${LINK}/more`]),
+      login('plain', 'nyu@example.com', [WEB]),
+    ];
+    route('GET', `${WEB}/uwu/v1/honeypot/canaries`, () => json(serverList));
+    await vault.open(honeypot(), JSON.stringify({ profile: { id: 'u1' } }));
+    await vi.waitFor(() => expect(vault.knownCanaries()).toHaveLength(2));
+    expect(vault.autofillIndex().map((e) => e.id)).toEqual(['near-miss', 'plain']);
+    expect(vault.fullIndex()).toHaveLength(4);
+
+    const list = await extras.canaries(honeypot());
+    expect(list.limit).toBe(10);
+    expect(list.data.map((c) => [c.id, c.itemId])).toEqual([
+      ['c1', 'link-item'],
+      ['c2', 'login-item'],
+    ]);
+
+    vault.closed();
+    expect(vault.knownCanaries()).toEqual([]);
+  });
+
+  it('are left alone without the feature', async () => {
+    index = [login('link-item', 'nyu', [LINK])];
+    await vault.open(account(), JSON.stringify({ profile: { id: 'u1' } }));
+    expect(vault.autofillIndex()).toHaveLength(1);
+    expect(calls.some((c) => c.url.includes('/honeypot/'))).toBe(false);
+    await expect(extras.canaries(account())).rejects.toMatchObject({ kind: 'uwu:feature_off' });
+  });
+
+  it('are deleted again when their item cannot be saved', async () => {
+    await vault.open(honeypot(), JSON.stringify({ profile: { id: 'u1' } }));
+    route('POST', `${WEB}/uwu/v1/honeypot/canaries`, () =>
+      json({ id: 'c9', type: 'link', url: LINK, email: null, hits: 0 }),
+    );
+    route('POST', `${WEB}/api/ciphers`, () => json({ message: 'Nope.' }, 500));
+    route(
+      'DELETE',
+      `${WEB}/uwu/v1/honeypot/canaries/c9`,
+      () => new Response(null, { status: 204 }),
+    );
+    await expect(extras.createCanary(honeypot(), 'link', ' Bait ', 'nyu')).rejects.toBeDefined();
+
+    const draft = JSON.parse(core.sealDraft.mock.calls[0]![1]);
+    expect(draft).toMatchObject({
+      name: 'Bait',
+      reprompt: true,
+      login: { username: 'nyu', password: 'generated-pw', uris: [{ uri: LINK, match: 5 }] },
+      fields: [{ name: 'uwulock-canary', kind: 'hidden', value: 'c9', from: null }],
+    });
+    expect(calls.some((c) => c.method === 'DELETE' && c.url.endsWith('/canaries/c9'))).toBe(true);
+    expect(vault.knownCanaries()).toEqual([]);
+  });
+
+  it('are told by their mark first, the list only without one', async () => {
+    index = [
+      // Edited away from the link: the mark still says c1.
+      login('moved', 'nyu', [`${WEB}/elsewhere`], 'c1'),
+      // The link of c1, but marked as c2: the mark wins.
+      login('remarked', 'nyu', [LINK], 'c2'),
+      // A canary the list doesn't know (the list failed): still never offered.
+      login('unknown', 'nyu', [WEB], 'c7'),
+      login('plain', 'nyu@example.com', [WEB]),
+    ];
+    route('GET', `${WEB}/uwu/v1/honeypot/canaries`, () => json(serverList));
+    await vault.open(honeypot(), JSON.stringify({ profile: { id: 'u1' } }));
+    expect(vault.autofillIndex().map((e) => e.id)).toEqual(['plain']);
+    const list = await extras.canaries(honeypot());
+    expect(list.data.map((c) => [c.id, c.itemId])).toEqual([
+      ['c1', 'moved'],
+      ['c2', 'remarked'],
+    ]);
+  });
+
+  it('go with their item, to the trash and from it; 404 is fine', async () => {
+    index = [login('marked', 'nyu', [LINK], 'c1'), login('plain', 'nyu', [WEB])];
+    items = [{ id: 'trashed', host: null, organizationId: null, canary: 'c2' }];
+    await vault.open(honeypot(), JSON.stringify({ profile: { id: 'u1' } }));
+    route('PUT', /\/api\/ciphers\/[a-z]+\/delete$/, () => new Response(null, { status: 200 }));
+    route('DELETE', `${WEB}/api/ciphers/trashed`, () => new Response(null, { status: 200 }));
+    route('DELETE', /\/honeypot\/canaries\/c1$/, () => new Response(null, { status: 204 }));
+
+    await vault.deleteItem('marked', false);
+    // Already gone on the server: the 404 of the default route is no error.
+    await vault.deleteItem('trashed', true);
+    await vault.deleteItem('plain', false);
+    expect(
+      calls.filter((c) => c.url.includes('/honeypot/canaries/')).map((c) => c.method + c.url),
+    ).toEqual([
+      `DELETE${WEB}/uwu/v1/honeypot/canaries/c1`,
+      `DELETE${WEB}/uwu/v1/honeypot/canaries/c2`,
+    ]);
+  });
+
+  it('mark an older item on its next save', async () => {
+    index = [login('old', 'nyu', [LINK])];
+    route('GET', `${WEB}/uwu/v1/honeypot/canaries`, () => json(serverList));
+    await vault.open(honeypot(), JSON.stringify({ profile: { id: 'u1' } }));
+    await vi.waitFor(() => expect(vault.knownCanaries()).toHaveLength(2));
+    route('PUT', `${WEB}/api/ciphers/old`, () => json({ id: 'old' }));
+    await vault.saveItem('old', {
+      kind: 'login',
+      name: 'old',
+      favorite: false,
+      reprompt: true,
+      folderId: null,
+      login: { uris: [{ uri: LINK, match: null }] },
+      fields: [],
+    });
+    const draft = JSON.parse(core.sealDraft.mock.calls[0]![1]);
+    expect(draft.login.uris).toEqual([{ uri: LINK, match: 5 }]);
+    expect(draft.fields).toEqual([
+      { name: 'uwulock-canary', kind: 'hidden', value: 'c1', from: null },
+    ]);
+  });
+
+  it('list their hits, checked for shape', async () => {
+    route('GET', `${WEB}/uwu/v1/honeypot/canaries/c%2F1/hits?limit=50`, () =>
+      json({
+        data: [
+          {
+            id: 'h1',
+            date: '2026-12-01T10:00:00Z',
+            event: 'submitted',
+            ip: '203.0.113.7',
+            place: 'Testland',
+            userAgent: 'Bot/1.0',
+            username: 'nyu',
+            blocked: true,
+            spared: false,
+          },
+          { id: '', event: 'opened' },
+          null,
+        ],
+      }),
+    );
+    await expect(extras.canaryHits(honeypot(), 'c/1')).resolves.toEqual([
+      {
+        id: 'h1',
+        date: '2026-12-01T10:00:00Z',
+        event: 'submitted',
+        ip: '203.0.113.7',
+        place: 'Testland',
+        userAgent: 'Bot/1.0',
+        username: 'nyu',
+        blocked: true,
+        spared: false,
+      },
+    ]);
+    await expect(extras.canaryHits(account(), 'c1')).rejects.toMatchObject({
+      kind: 'uwu:feature_off',
     });
   });
 });

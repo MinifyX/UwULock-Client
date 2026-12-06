@@ -389,6 +389,42 @@ export type MaskedConnection = {
 
 export type MaskedAddress = { id: string; email: string; forDomain: string | null };
 
+export type CanaryKind = 'link' | 'login';
+
+/**
+ * A honeypot canary (§25) and the vault item holding it (null when it isn't in this vault):
+ * a link (`url`) placed as bait, or a login (`email`) for this server with a trap address.
+ */
+export type Canary = {
+  id: string;
+  type: CanaryKind;
+  url: string | null;
+  email: string | null;
+  created: string | null;
+  hits: number;
+  lastHit: string | null;
+  itemId: string | null;
+  itemName: string | null;
+};
+
+/** The canaries and how many the account may have (null: no limit given). */
+export type CanaryList = { data: Canary[]; limit: number | null };
+
+/** One hit on a canary: `event` is `opened`, `submitted` or `login`. */
+export type CanaryHit = {
+  id: string;
+  date: string | null;
+  event: string;
+  ip: string | null;
+  place: string | null;
+  userAgent: string | null;
+  username: string | null;
+  /** The address was blocked for real accounts. */
+  blocked: boolean;
+  /** Not blocked: the owner logged in from it lately. */
+  spared: boolean;
+};
+
 /** A value of an item that can go into a Send; `label` is a custom field's own name. */
 export type ShareableField = { name: string; label?: string };
 
@@ -466,6 +502,8 @@ export type ItemSummary = {
   hasUsername: boolean;
   broken: boolean;
   revisionDate: string | null;
+  /** The honeypot canary the item is marked with (uwu-api §25.1). */
+  canary?: string | null;
 };
 
 export type Folder = { id: string; name: string };
@@ -745,7 +783,11 @@ export type PageRequest =
   | { type: 'share-fields'; id: string }
   | { type: 'share-item'; id: string; options: ShareOptions }
   | { type: 'file-requests' }
-  | { type: 'copy-file-request-link'; id: string };
+  | { type: 'copy-file-request-link'; id: string }
+  | { type: 'canaries' }
+  | { type: 'create-canary'; kind: CanaryKind; name: string; username: string | null }
+  | { type: 'delete-canary'; id: string }
+  | { type: 'canary-hits'; id: string };
 
 export type TabItems = {
   url: string | null;

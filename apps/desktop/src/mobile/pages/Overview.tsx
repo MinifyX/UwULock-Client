@@ -106,6 +106,7 @@ function useVaultChoices() {
     sends: sendsAvailable(uwu),
     requests: has(uwu, 'file-requests'),
     masked: has(uwu, 'masked-addresses'),
+    canaries: has(uwu, 'honeypot'),
     unseenUploads: uwu.unseen.fileRequestSubmissions,
     trash: settings.showTrash && counts.trash > 0,
   };
@@ -323,7 +324,7 @@ export function OverviewPage() {
           </ListSection>
         )}
 
-        {(choices.sends || choices.requests || choices.masked) && (
+        {(choices.sends || choices.requests || choices.masked || choices.canaries) && (
           <ListSection header={t('Extras')}>
             {choices.sends && (
               <ListRow
@@ -357,6 +358,14 @@ export function OverviewPage() {
                 iconTone="success"
                 title={t('Maskierte Adressen')}
                 onClick={() => nav.open({ page: 'masked' })}
+              />
+            )}
+            {choices.canaries && (
+              <ListRow
+                icon={ICONS.warning}
+                iconTone="success"
+                title={t('Köder-Einträge')}
+                onClick={() => nav.open({ page: 'canaries' })}
               />
             )}
           </ListSection>
@@ -455,7 +464,7 @@ export function VaultSidebar({ current, onClose }: { current: Route; onClose: ()
               )}
           </div>
         ))}
-        {(choices.sends || choices.requests || choices.masked) && (
+        {(choices.sends || choices.requests || choices.masked || choices.canaries) && (
           <SidebarHeading>{t('Extras')}</SidebarHeading>
         )}
         {choices.sends && (
@@ -485,6 +494,14 @@ export function VaultSidebar({ current, onClose }: { current: Route; onClose: ()
             icon={ICONS.maskedAddress}
             current={current.page === 'masked'}
             onClick={() => nav.open({ page: 'masked' })}
+          />
+        )}
+        {choices.canaries && (
+          <SidebarRow
+            label={t('Köder-Einträge')}
+            icon={ICONS.warning}
+            current={current.page === 'canaries'}
+            onClick={() => nav.open({ page: 'canaries' })}
           />
         )}
         {choices.suite && <SidebarHeading>{t('UwU-Apps')}</SidebarHeading>}

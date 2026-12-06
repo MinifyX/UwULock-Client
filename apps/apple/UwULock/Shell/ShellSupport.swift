@@ -283,6 +283,7 @@ enum DebugLaunch {
         case "sends": return .sends
         case "fileRequests": return .fileRequests
         case "maskedAddresses": return .maskedAddresses
+        case "canaries": return .canaries
         case "uwuSSH": return .uwuSSH
         case "uwuRDP": return .uwuRDP
         case "trash": return .trash

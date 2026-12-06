@@ -9,6 +9,7 @@
  */
 
 import type {
+  Canary,
   Draft,
   ItemDetail,
   ItemSummary,
@@ -18,9 +19,9 @@ import type {
 } from '../shared/protocol';
 import { equivalentDomains, type EquivalentDomains, NO_EQUIVALENTS } from '../shared/uri';
 import { changed } from './events';
-import { ApiError, failure, MAX_SYNC_BYTES, request, whenFeatureOff } from './http';
+import { ApiError, failure, MAX_SYNC_BYTES, request, uwu, whenFeatureOff } from './http';
 import * as live from './live';
-import { uwuInfo } from './uwu';
+import { hasFeature, uwuInfo } from './uwu';
 import { type Account, account as storedAccount, cacheSync, updateAccount } from './store';
 import { call, callJson } from './wasm';
 
@@ -48,6 +49,8 @@ export type IndexEntry = {
   archived?: boolean;
   uris?: { uri: string; match: number | null }[];
   passkeys?: IndexPasskey[];
+  /** The canary the item is marked with (field `uwulock-canary`, uwu-api §25.1). */
+  canary?: string | null;
 };
 
 let index: IndexEntry[] = [];
@@ -78,8 +81,90 @@ export function syncState() {
   return { syncing, error: syncError };
 }
 
-export function autofillIndex(): IndexEntry[] {
+/** A canary as the server lists it; the item fields are filled in by extras.ts. */
+export type ServerCanary = Omit<Canary, 'itemId' | 'itemName'>;
+
+/** The account's honeypot canaries: their items are never offered for filling. */
+let canaryList: ServerCanary[] = [];
+
+/** The fallback for items made before the mark (§25.1): a canary's url or address in a login. */
+function listed(entry: IndexEntry, canary: ServerCanary): boolean {
+  if (entry.kind !== 'login') return false;
+  return (
+    (!!canary.url && !!entry.uris?.some((u) => u.uri.trim() === canary.url!.trim())) ||
+    (!!canary.email && entry.subtitle?.trim().toLowerCase() === canary.email.trim().toLowerCase())
+  );
+}
+
+/** Whether `entry` holds `canary`: its mark says so, or, without a mark, the list does. */
+export function holds(entry: IndexEntry, canary: ServerCanary): boolean {
+  return entry.canary ? entry.canary === canary.id : listed(entry, canary);
+}
+
+/** Whether an index entry is the vault side of a canary (as the app layer's `is_canary`). */
+export function isCanary(entry: IndexEntry, list: ServerCanary[] = canaryList): boolean {
+  return !!entry.canary || list.some((canary) => listed(entry, canary));
+}
+
+/** The canary an item holds: its mark, else the one the list matches. */
+function canaryOf(entry: IndexEntry): string | null {
+  return entry.canary || canaryList.find((canary) => listed(entry, canary))?.id || null;
+}
+
+/** Every entry, canary items included: only to tell which item holds a canary. */
+export function fullIndex(): IndexEntry[] {
   return index;
+}
+
+/** What autofill, the menus and passkeys may offer: everything but canary items. */
+export function autofillIndex(): IndexEntry[] {
+  return index.filter((entry) => !isCanary(entry));
+}
+
+export function knownCanaries(): ServerCanary[] {
+  return canaryList;
+}
+
+export function setCanaries(list: ServerCanary[]): void {
+  canaryList = list;
+}
+
+/** The server's canary list (`GET /uwu/v1/honeypot/canaries`), checked for shape. */
+export function parseCanaries(answer: unknown): ServerCanary[] {
+  const data = (answer as { data?: unknown } | null)?.data;
+  if (!Array.isArray(data)) return [];
+  const text = (v: unknown) => (typeof v === 'string' && v !== '' ? v : null);
+  return data.flatMap((c: Record<string, unknown> | null) =>
+    c && text(c.id)
+      ? [
+          {
+            id: String(c.id),
+            type: c.type === 'login' ? ('login' as const) : ('link' as const),
+            url: text(c.url),
+            email: text(c.email),
+            created: text(c.created),
+            hits: typeof c.hits === 'number' ? c.hits : 0,
+            lastHit: text(c.lastHit),
+          },
+        ]
+      : [],
+  );
+}
+
+/**
+ * Fetches the canaries, best effort: a failure keeps what was known. Canary items ask for the
+ * master password again anyway, so autofill refuses them even before this is in.
+ */
+async function loadCanaries(account: Account): Promise<void> {
+  const closingsThen = closings;
+  try {
+    const answer = await uwu(account, '/honeypot/canaries');
+    if (closingsThen !== closings) return;
+    canaryList = parseCanaries(answer);
+    changed();
+  } catch {
+    // Kept as it was.
+  }
 }
 
 export function domains(): EquivalentDomains {
@@ -99,6 +184,8 @@ export async function open(account: Account, text: string): Promise<void> {
     equivalents = NO_EQUIVALENTS;
   }
   index = await callJson<IndexEntry[]>((core) => core.autofillIndex());
+  if (hasFeature(account, 'honeypot')) void loadCanaries(account);
+  else canaryList = [];
   opened += 1;
   live.start(account);
   changed();
@@ -107,6 +194,7 @@ export async function open(account: Account, text: string): Promise<void> {
 /** The vault closed: forget the index too. */
 export function closed() {
   index = [];
+  canaryList = [];
   equivalents = NO_EQUIVALENTS;
   current = null;
   userId = null;
@@ -254,6 +342,10 @@ export async function putCipher(
 
 export async function saveItem(id: string | null, draft: Draft): Promise<string> {
   requireOpen();
+  // §25.1: an older canary item gets its mark when it is next saved.
+  const entry = id ? index.find((e) => e.id === id) : undefined;
+  const unmarked = entry && !entry.canary ? canaryOf(entry) : null;
+  if (unmarked && draft.login) draft = markCanary(draft, unmarked);
   const sealed = await callJson<Record<string, unknown>>((core) =>
     core.sealDraft(id ?? '', JSON.stringify(draft), new Date().toISOString()),
   );
@@ -302,12 +394,44 @@ export async function setFavorite(id: string, favorite: boolean) {
   );
 }
 
-export const deleteItem = (id: string, permanent: boolean) =>
-  changedOnServer((account) =>
+/** A canary item as §25.1 has it: the hidden mark, and "never" on every address. */
+export function markCanary(draft: Draft, id: string): Draft {
+  return {
+    ...draft,
+    login: draft.login && {
+      ...draft.login,
+      uris: draft.login.uris.map((u) => ({ ...u, match: 5 })),
+    },
+    fields: [...draft.fields, { name: CANARY_FIELD, kind: 'hidden', value: id, from: null }],
+  };
+}
+
+export const CANARY_FIELD = 'uwulock-canary';
+
+/**
+ * Deletes an item; a canary goes with it, to the trash and from it (§25.1), unless the canary
+ * list is what deletes it (`withCanary` false).
+ */
+export async function deleteItem(id: string, permanent: boolean, withCanary = true): Promise<void> {
+  const account = requireOpen();
+  // The index leaves the trash out; the summaries carry the mark there too.
+  const entry = index.find((e) => e.id === id);
+  const canary = !withCanary
+    ? null
+    : (entry && canaryOf(entry)) || (await items()).find((i) => i.id === id)?.canary || null;
+  await changedOnServer((account) =>
     permanent
       ? request(account, `/api/ciphers/${encodeURIComponent(id)}`, { method: 'DELETE' })
       : request(account, `/api/ciphers/${encodeURIComponent(id)}/delete`, { method: 'PUT' }),
-  ).then(() => undefined);
+  );
+  if (!canary) return;
+  await uwu(account, `/honeypot/canaries/${encodeURIComponent(canary)}`, {
+    method: 'DELETE',
+  }).catch((error) => {
+    if (!(error instanceof ApiError && error.status === 404)) console.warn('canary kept', error);
+  });
+  canaryList = canaryList.filter((c) => c.id !== canary);
+}
 
 export const restoreItem = (id: string) =>
   changedOnServer((account) =>

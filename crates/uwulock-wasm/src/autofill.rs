@@ -34,6 +34,8 @@ struct Entry {
     has_username: bool,
     uris: Vec<Uri>,
     passkeys: Vec<PasskeyEntry>,
+    /// The honeypot canary the item is marked with (uwu-api §25.1): never offered.
+    canary: Option<String>,
 }
 
 #[derive(Debug, Serialize)]
@@ -119,6 +121,7 @@ fn entry(unlocked: &Unlocked, item: &Item) -> Entry {
             })
             .unwrap_or_default(),
         passkeys,
+        canary: item.canary_mark().map(str::to_string),
     }
 }
 

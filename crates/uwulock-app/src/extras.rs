@@ -32,8 +32,8 @@ use uwulock_bitwarden::file_request::{
 };
 use uwulock_bitwarden::send::{self as send_core, shareable_value, TextSend};
 use uwulock_bitwarden::uwu::{
-    FileRequest, FileRequestBody, Info, Limits, MaskedAddress, MaskedConnection, NewMaskedAddress,
-    SendDomain, Submission, UwuError,
+    Canary, CanaryHit, FileRequest, FileRequestBody, Info, Limits, MaskedAddress, MaskedConnection,
+    NewMaskedAddress, SendDomain, Submission, UwuError,
 };
 use uwulock_bitwarden::vault::{Item, ItemKind, Organization};
 use uwulock_bitwarden::{icons, Client, SymmetricKey};
@@ -2554,6 +2554,254 @@ impl App {
     }
 }
 
+// ── Honeypot canaries (§25) ────────────────────────────────
+
+/// Whether `item` is the vault side of a canary: one marked with the canary
+/// field (§25.1), or, for items made before the mark, a login whose address is
+/// a canary link or whose username is a canary address.
+pub(crate) fn is_canary(item: &Item, canaries: &[Canary]) -> bool {
+    item.canary_mark().is_some() || listed_canary(item, canaries)
+}
+
+/// The fallback for unmarked items: matched against the server's list.
+fn listed_canary(item: &Item, canaries: &[Canary]) -> bool {
+    let Some(login) = item.login.as_ref().filter(|_| item.kind == ItemKind::Login) else {
+        return false;
+    };
+    canaries.iter().any(|canary| {
+        let link = canary
+            .url
+            .as_deref()
+            .is_some_and(|url| login.uris.iter().any(|uri| uri.uri.trim() == url.trim()));
+        let address = canary.email.as_deref().is_some_and(|email| {
+            login
+                .username
+                .as_ref()
+                .is_some_and(|name| name.trim().eq_ignore_ascii_case(email.trim()))
+        });
+        link || address
+    })
+}
+
+/// The canary an item stands for, if the vault knows one.
+pub(crate) fn canary_of(state: &VaultState, account_id: &str, item_id: &str) -> Option<String> {
+    with(state, account_id, |u| {
+        Ok(u.vault.item(item_id).and_then(|item| {
+            item.canary_mark().map(str::to_string).or_else(|| {
+                u.canaries
+                    .iter()
+                    .find(|c| listed_canary(item, std::slice::from_ref(c)))
+                    .map(|c| c.id.clone())
+            })
+        }))
+    })
+    .ok()
+    .flatten()
+}
+
+pub(crate) fn forget_canary(state: &VaultState, account_id: &str, id: &str) {
+    let _ = with(state, account_id, |u| {
+        u.canaries.retain(|c| c.id != id);
+        Ok(())
+    });
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CanaryView {
+    #[serde(flatten)]
+    canary: Canary,
+    /// The item that holds it, if it is in this vault.
+    item_id: Option<String>,
+    item_name: Option<String>,
+}
+
+/// Marks `item` as the canary `id` (§25.1): the hidden canary field, which
+/// tells any UwULock client without the list, and "never" on every address,
+/// which keeps every Bitwarden client from offering it.
+pub(crate) fn mark_canary(item: &mut Item, id: &str) {
+    item.fields.push(uwulock_bitwarden::vault::Field {
+        name: Some(Zeroizing::new(
+            uwulock_bitwarden::vault::CANARY_FIELD.into(),
+        )),
+        value: Some(Zeroizing::new(id.into())),
+        kind: uwulock_bitwarden::vault::FieldKind::Hidden,
+        linked_id: None,
+    });
+    if let Some(login) = item.login.as_mut() {
+        for uri in &mut login.uris {
+            uri.match_kind = Some(5);
+        }
+    }
+}
+
+/// Whether `item` holds this very canary: by its mark, or unmarked by the list.
+fn holds(item: &Item, canary: &Canary) -> bool {
+    match item.canary_mark() {
+        Some(mark) => mark == canary.id,
+        None => listed_canary(item, std::slice::from_ref(canary)),
+    }
+}
+
+fn canary_view(u: &Unlocked, canary: Canary) -> CanaryView {
+    let item = u
+        .vault
+        .items
+        .iter()
+        .find(|item| !item.deleted && holds(item, &canary));
+    CanaryView {
+        item_id: item.map(|item| item.id.clone()),
+        item_name: item.map(|item| item.name.to_string()),
+        canary,
+    }
+}
+
+/// The account's canaries and how many it may have.
+#[derive(Debug, Serialize)]
+pub struct CanaryList {
+    pub data: Vec<CanaryView>,
+    pub limit: Option<u32>,
+}
+
+impl App {
+    pub async fn canaries(&self) -> Result<CanaryList> {
+        let state = self.vault();
+        need(state, "honeypot")?;
+        let ctx = ctx(state).await?;
+        let list = ctx.client.canaries(&ctx.token).await.map_err(uwu_failure)?;
+        with(state, &ctx.account_id, |u| {
+            u.canaries = list.data.clone();
+            Ok(CanaryList {
+                data: list.data.into_iter().map(|c| canary_view(u, c)).collect(),
+                limit: list.limit,
+            })
+        })
+    }
+
+    /// The newest hits on one canary.
+    pub async fn canary_hits(&self, id: String) -> Result<Vec<CanaryHit>> {
+        let state = self.vault();
+        need(state, "honeypot")?;
+        let ctx = ctx(state).await?;
+        ctx.client
+            .canary_hits(&ctx.token, &id)
+            .await
+            .map_err(uwu_failure)
+    }
+
+    /// A new canary and the item that holds it: a link item (`link`) with the
+    /// trap's address, or a login (`login`) with the trap's mail address, a
+    /// fresh password and this server. Both ask for the master password
+    /// again, which keeps them out of every autofill even before the next
+    /// sync knows the canary.
+    pub async fn create_canary(
+        &self,
+        kind: String,
+        name: String,
+        username: Option<String>,
+    ) -> Result<CanaryView> {
+        let app = self.clone();
+        let state = self.vault();
+        state.touch();
+        need(state, "honeypot")?;
+        let ctx = ctx(state).await?;
+        let (_, account) = state.active_account()?;
+        let canary = ctx
+            .client
+            .create_canary(&ctx.token, &kind)
+            .await
+            .map_err(uwu_failure)?;
+
+        let (username, uri) = match canary.kind.as_str() {
+            "link" => (
+                username
+                    .map(|u| u.trim().to_string())
+                    .filter(|u| !u.is_empty()),
+                canary.url.clone(),
+            ),
+            _ => (canary.email.clone(), Some(account.server.web())),
+        };
+        let mut item = Item::new(ItemKind::Login);
+        item.name = Zeroizing::new(if name.trim().is_empty() {
+            "Canary".into()
+        } else {
+            name.trim().chars().take(200).collect()
+        });
+        item.reprompt = true;
+        item.login = Some(uwulock_bitwarden::vault::Login {
+            username: username.map(|u| Zeroizing::new(u.chars().take(200).collect())),
+            password: Some(uwulock_bitwarden::generator::password(&Default::default())),
+            uris: uri
+                .map(|uri| uwulock_bitwarden::vault::LoginUri {
+                    uri: Zeroizing::new(uri),
+                    match_kind: None,
+                    checksum: None,
+                })
+                .into_iter()
+                .collect(),
+            ..Default::default()
+        });
+        mark_canary(&mut item, &canary.id);
+        let saved = async {
+            let request = with(state, &ctx.account_id, |u| Ok(item.seal(&u.user_key)?))?;
+            let created = ctx.client.create_cipher(&ctx.token, request, &[]).await?;
+            patch_cache(state, &ctx.account_id, Patch::Cipher(created))
+        }
+        .await;
+        if let Err(error) = saved {
+            // No canary without its item: nobody could tell it's a trap.
+            if let Err(error) = ctx.client.delete_canary(&ctx.token, &canary.id).await {
+                tracing::warn!(%error, "a canary without an item stayed on the server");
+            }
+            return Err(error);
+        }
+        let view = with(state, &ctx.account_id, |u| {
+            u.canaries.retain(|c| c.id != canary.id);
+            u.canaries.insert(0, canary.clone());
+            Ok(canary_view(u, canary))
+        })?;
+        tracing::info!(kind = %view.canary.kind, "canary made");
+        vault_changed(&app);
+        Ok(view)
+    }
+
+    /// Deletes a canary and moves its item to the trash.
+    pub async fn delete_canary(&self, id: String) -> Result<()> {
+        let app = self.clone();
+        let state = self.vault();
+        state.touch();
+        need(state, "honeypot")?;
+        let ctx = ctx(state).await?;
+        ctx.client
+            .delete_canary(&ctx.token, &id)
+            .await
+            .map_err(uwu_failure)?;
+        let items: Vec<String> = with(state, &ctx.account_id, |u| {
+            let canary = u.canaries.iter().find(|c| c.id == id).cloned();
+            u.canaries.retain(|c| c.id != id);
+            Ok(canary
+                .map(|canary| {
+                    u.vault
+                        .items
+                        .iter()
+                        .filter(|item| !item.deleted && holds(item, &canary))
+                        .map(|item| item.id.clone())
+                        .collect()
+                })
+                .unwrap_or_default())
+        })?;
+        for item in items {
+            if let Err(error) = ctx.client.trash_cipher(&ctx.token, &item).await {
+                tracing::warn!(%error, "a canary's item stayed");
+                continue;
+            }
+            patch_cache(state, &ctx.account_id, Patch::Trash(item))?;
+        }
+        vault_changed(&app);
+        Ok(())
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -2779,5 +3027,70 @@ mod tests {
         assert_eq!(file_limit(None, None, Some(&info)), 1000);
         assert_eq!(file_limit(None, None, None), 500 * 1024 * 1024);
         assert_eq!(file_limit(Some(u64::MAX), None, None), u64::MAX);
+    }
+
+    #[test]
+    fn canary_items_are_told_by_link_or_address() {
+        let canaries = vec![
+            Canary {
+                id: "c1".into(),
+                kind: "link".into(),
+                url: Some("https://lock.example.com/h/abc".into()),
+                ..Canary::default()
+            },
+            Canary {
+                id: "c2".into(),
+                kind: "login".into(),
+                email: Some("trap@mail.example.com".into()),
+                ..Canary::default()
+            },
+        ];
+        assert!(!is_canary(&item(), &canaries));
+
+        let mut link = item();
+        link.login.as_mut().unwrap().uris[0].uri =
+            Zeroizing::new(" https://lock.example.com/h/abc".into());
+        assert!(is_canary(&link, &canaries));
+
+        let mut login = item();
+        login.login.as_mut().unwrap().username =
+            Some(Zeroizing::new("Trap@Mail.example.com".into()));
+        assert!(is_canary(&login, &canaries));
+
+        // A note with the same text is no canary item.
+        let mut note = login.clone();
+        note.kind = ItemKind::Note;
+        assert!(!is_canary(&note, &canaries));
+        assert!(!is_canary(&login, &[]));
+    }
+
+    #[test]
+    fn the_canary_mark_wins_over_the_list() {
+        let mut marked = item();
+        mark_canary(&mut marked, "c9");
+        // Told without any list, after the address and the name changed.
+        marked.login.as_mut().unwrap().username = Some(Zeroizing::new("someone".into()));
+        assert!(is_canary(&marked, &[]));
+        assert_eq!(marked.canary_mark(), Some("c9"));
+        assert_eq!(marked.login.as_ref().unwrap().uris[0].match_kind, Some(5));
+        assert_eq!(marked.fields.last().unwrap().kind, FieldKind::Hidden);
+        // It holds its own canary only, not one the list matches by address.
+        let other = Canary {
+            id: "c1".into(),
+            url: Some("https://shop.example.com".into()),
+            ..Canary::default()
+        };
+        assert!(!holds(&marked, &other));
+        assert!(holds(
+            &marked,
+            &Canary {
+                id: "c9".into(),
+                ..Canary::default()
+            }
+        ));
+        // An empty mark is none.
+        let mut empty = item();
+        mark_canary(&mut empty, " ");
+        assert!(!is_canary(&empty, &[]));
     }
 }

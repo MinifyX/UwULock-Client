@@ -384,3 +384,8 @@ button.extras-row:hover {
   max-height: 240px;
   overflow: auto;
 }
+
+/* A canary's hits, under its row. */
+.canary-hits {
+  margin-inline-start: var(--uwu-space-6);
+}

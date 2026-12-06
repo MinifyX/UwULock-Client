@@ -157,7 +157,8 @@ struct VaultSidebar: View {
                 }
             }
 
-            if vault.uwu.has(.sends) || vault.uwu.has(.fileRequests) || vault.uwu.has(.maskedAddresses) {
+            if vault.uwu.has(.sends) || vault.uwu.has(.fileRequests) || vault.uwu.has(.maskedAddresses)
+                || vault.uwu.has(.honeypot) {
                 Section(vt("Extras")) {
                     if vault.uwu.has(.sends) { row(.sends, count: false) }
                     if vault.uwu.has(.fileRequests) {
@@ -165,6 +166,7 @@ struct VaultSidebar: View {
                             .badge(vault.uwu.unseen.fileRequestSubmissions)
                     }
                     if vault.uwu.has(.maskedAddresses) { row(.maskedAddresses, count: false) }
+                    if vault.uwu.has(.honeypot) { row(.canaries, count: false) }
                 }
             }
 

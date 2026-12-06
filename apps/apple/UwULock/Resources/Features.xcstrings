@@ -10231,6 +10231,369 @@
           }
         }
       }
+    },
+    "Köder-Einträge": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Canary items"
+          }
+        }
+      }
+    },
+    "Keine Köder-Einträge": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No canary items"
+          }
+        }
+      }
+    },
+    "Dieser Server bietet keine Köder-Einträge an.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This server doesn't offer canary items."
+          }
+        }
+      }
+    },
+    "Köder löschen?": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete canary?"
+          }
+        }
+      }
+    },
+    "%@ wird nicht mehr überwacht. Der Eintrag dazu kommt in den Papierkorb.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ is no longer watched. Its item moves to the trash."
+          }
+        }
+      }
+    },
+    "Köder-Einträge werden nie automatisch ausgefüllt. Benutzt jemand einen, bekommst du einen Sicherheitshinweis vom Server.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Canary items are never filled in automatically. If someone uses one, the server raises a security notice."
+          }
+        }
+      }
+    },
+    "Noch keine Köder.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No canaries yet."
+          }
+        }
+      }
+    },
+    "Ein Köder-Link oder Köder-Login verrät dir, wenn jemand in deinen Sachen wühlt.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A bait link or bait login tells you when someone is going through your things."
+          }
+        }
+      }
+    },
+    "Neuer Köder": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New canary"
+          }
+        }
+      }
+    },
+    "Das Limit für Köder-Einträge ist erreicht.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The limit for canary items is reached."
+          }
+        }
+      }
+    },
+    "Zu viele Anfragen. Versuch es gleich nochmal.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Too many requests. Try again in a moment."
+          }
+        }
+      }
+    },
+    "Köder-Link": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bait link"
+          }
+        }
+      }
+    },
+    "Köder-Login": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bait login"
+          }
+        }
+      }
+    },
+    "%lld Treffer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld hits"
+          }
+        }
+      }
+    },
+    "zuletzt %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "last %@"
+          }
+        }
+      }
+    },
+    "Treffer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hits"
+          }
+        }
+      }
+    },
+    "Link geöffnet": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Link opened"
+          }
+        }
+      }
+    },
+    "Anmeldung abgeschickt": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign-in submitted"
+          }
+        }
+      }
+    },
+    "Anmeldeversuch": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign-in attempt"
+          }
+        }
+      }
+    },
+    "als %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "as %@"
+          }
+        }
+      }
+    },
+    "Adresse gesperrt": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "address blocked"
+          }
+        }
+      }
+    },
+    "nicht gesperrt (deine Adresse)": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "not blocked (your address)"
+          }
+        }
+      }
+    },
+    "Noch keine Treffer.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hits yet."
+          }
+        }
+      }
+    },
+    "%lld von %lld Ködern benutzt": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld of %2$lld canaries used"
+          }
+        }
+      }
+    },
+    "Alle Köder sind vergeben. Lösch erst einen.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All canaries are in use. Delete one first."
+          }
+        }
+      }
+    },
+    "Antippen kopiert den Köder.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap to copy the bait."
+          }
+        }
+      }
+    },
+    "Köder kopieren": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy bait"
+          }
+        }
+      }
+    },
+    "Art": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kind"
+          }
+        }
+      }
+    },
+    "Einen Link legst du irgendwo als Köder aus. Öffnet ihn jemand, merkt es der Server.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You place a link somewhere as bait. If someone opens it, the server notices."
+          }
+        }
+      }
+    },
+    "Ein Login für diesen Server mit einer Falle-Adresse. Versucht es jemand, merkt es der Server.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A login for this server with a trap address. If someone tries it, the server notices."
+          }
+        }
+      }
+    },
+    "z. B. Alter Router": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "e.g. Old router"
+          }
+        }
+      }
+    },
+    "optional": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "optional"
+          }
+        }
+      }
+    },
+    "So heißt der Eintrag im Tresor. Er verlangt das Master-Passwort und wird nie automatisch ausgefüllt.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This is the item's name in the vault. It asks for the master password and is never filled in automatically."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

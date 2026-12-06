@@ -6,6 +6,7 @@ import { CheckPage, EmailsPage, FindingsPage, ReviewPage } from './Check';
 import { GeneratorPage } from './Generator';
 import { ItemPage } from './Item';
 import { ItemListPage } from './ItemList';
+import { CanariesPage } from './Canaries';
 import { MaskedPage } from './Masked';
 import { OverviewPage } from './Overview';
 import { RequestPage, RequestsPage } from './Requests';
@@ -31,6 +32,8 @@ export function renderPage(route: Route): ReactNode {
       return <RequestPage id={route.id} />;
     case 'masked':
       return <MaskedPage />;
+    case 'canaries':
+      return <CanariesPage />;
     case 'suite':
       return <SuitePage space={route.space} />;
     case 'check':

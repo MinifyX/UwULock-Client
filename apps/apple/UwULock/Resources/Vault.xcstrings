@@ -4941,6 +4941,23 @@
           }
         }
       }
+    },
+    "Köder-Einträge": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Köder-Einträge"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Canary items"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

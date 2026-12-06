@@ -547,6 +547,89 @@ async fn versions_icons_reminders_masked_addresses_and_sends() {
     );
 }
 
+// ── Canaries ───────────────────────────────────────────────
+
+#[tokio::test]
+async fn canaries_are_made_listed_and_deleted() {
+    let made: Arc<Mutex<Vec<Value>>> = Arc::default();
+    let list = made.clone();
+    let fake = FakeHttp::start(move |request| {
+        if !authorized(request) {
+            return refused(401, "unauthorized");
+        }
+        let mut made = list.lock().unwrap();
+        match (request.method.as_str(), request.path.as_str()) {
+            ("GET", "/uwu/v1/honeypot/canaries") => Answer::json(
+                200,
+                json!({ "object": "list", "data": *made, "continuationToken": null, "limit": 2 }),
+            ),
+            ("POST", "/uwu/v1/honeypot/canaries") if made.len() >= 2 => refused(422, "quota"),
+            ("POST", "/uwu/v1/honeypot/canaries") => {
+                let canary = match request.json()["type"].as_str() {
+                    Some("link") => json!({
+                        "object": "canary", "id": "c1", "type": "link",
+                        "url": "https://lock.example.com/r/q2Xkq2Xkq2Xkq2Xkq2Xkq2Xkq2Xkq2Xk",
+                        "email": null, "created": "2026-12-06T12:00:00Z", "hits": 2,
+                        "lastHit": "2026-12-06T13:10:00Z",
+                    }),
+                    Some("login") => json!({
+                        "object": "canary", "id": "c2", "type": "login", "url": null,
+                        "email": "k7q2m9xpta@lock.example.com", "created": "2026-12-06T12:00:00Z",
+                        "hits": 0, "lastHit": null,
+                    }),
+                    _ => return refused(400, "invalid"),
+                };
+                made.insert(0, canary.clone());
+                Answer::json(200, canary)
+            }
+            ("GET", "/uwu/v1/honeypot/canaries/c1/hits") if request.query == "limit=50" => {
+                Answer::json(
+                    200,
+                    json!({ "object": "list", "continuationToken": null, "data": [{
+                    "object": "canaryHit", "id": "1201", "date": "2026-12-06T13:10:00Z",
+                    "event": "submitted", "ip": "203.0.113.7", "place": null,
+                    "userAgent": "Mozilla/5.0", "username": "nyu", "blocked": false, "spared": true,
+                }] }),
+                )
+            }
+            ("DELETE", "/uwu/v1/honeypot/canaries/c1") => {
+                made.retain(|c| c["id"] != "c1");
+                Answer::empty(200)
+            }
+            _ => refused(404, "not_found"),
+        }
+    });
+    let client = client(&fake.url);
+
+    let link = client.create_canary(TOKEN, "link").await.unwrap();
+    assert_eq!(link.kind, "link");
+    assert_eq!(link.hits, 2);
+    assert_eq!(link.last_hit.as_deref(), Some("2026-12-06T13:10:00Z"));
+    let login = client.create_canary(TOKEN, "login").await.unwrap();
+    assert_eq!(login.email.as_deref(), Some("k7q2m9xpta@lock.example.com"));
+    assert!(login.url.is_none());
+    let error = client.create_canary(TOKEN, "link").await.unwrap_err();
+    assert_eq!(error.code(), Some("quota"));
+
+    let listed = client.canaries(TOKEN).await.unwrap();
+    assert_eq!(
+        listed
+            .data
+            .iter()
+            .map(|c| c.id.as_str())
+            .collect::<Vec<_>>(),
+        ["c2", "c1"]
+    );
+    assert_eq!(listed.limit, Some(2));
+    let hits = client.canary_hits(TOKEN, "c1").await.unwrap();
+    assert_eq!(hits.len(), 1);
+    assert_eq!(hits[0].event, "submitted");
+    assert_eq!(hits[0].user_agent.as_deref(), Some("Mozilla/5.0"));
+    assert!(hits[0].spared && !hits[0].blocked);
+    client.delete_canary(TOKEN, "c1").await.unwrap();
+    assert_eq!(client.canaries(TOKEN).await.unwrap().data, vec![login]);
+}
+
 // ── Icons from the device itself ───────────────────────────
 
 #[tokio::test]

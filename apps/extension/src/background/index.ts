@@ -211,6 +211,19 @@ async function handlePage(message: PageRequest): Promise<unknown> {
       return extras.fileRequests(await session.requireUnlocked());
     case 'copy-file-request-link':
       return extras.copyFileRequestLink(await session.requireUnlocked(), message.id);
+    case 'canaries':
+      return extras.canaries(await session.requireUnlocked());
+    case 'create-canary':
+      return extras.createCanary(
+        await session.requireUnlocked(),
+        message.kind,
+        message.name,
+        message.username,
+      );
+    case 'delete-canary':
+      return extras.deleteCanary(await session.requireUnlocked(), message.id);
+    case 'canary-hits':
+      return extras.canaryHits(await session.requireUnlocked(), message.id);
   }
   throw { kind: 'invalid', message: 'Unknown request.' };
 }

@@ -277,7 +277,7 @@ pub(crate) mod extras {
     use uwulock_app::extras::*;
     #[allow(unused_imports)]
     use uwulock_app::{Failure, Result};
-    use uwulock_bitwarden::uwu::{MaskedAddress, MaskedConnection};
+    use uwulock_bitwarden::uwu::{CanaryHit, MaskedAddress, MaskedConnection};
 
     #[tauri::command]
     pub(crate) fn uwu_extras_key_seen(app: State<'_, App>) -> Result<()> {
@@ -519,6 +519,31 @@ pub(crate) mod extras {
     #[tauri::command]
     pub(crate) async fn delete_masked_address(handle: AppHandle, id: String) -> Result<()> {
         app(&handle).delete_masked_address(id).await
+    }
+
+    #[tauri::command]
+    pub(crate) async fn canaries(handle: AppHandle) -> Result<CanaryList> {
+        app(&handle).canaries().await
+    }
+
+    #[tauri::command]
+    pub(crate) async fn canary_hits(handle: AppHandle, id: String) -> Result<Vec<CanaryHit>> {
+        app(&handle).canary_hits(id).await
+    }
+
+    #[tauri::command]
+    pub(crate) async fn create_canary(
+        handle: AppHandle,
+        kind: String,
+        name: String,
+        username: Option<String>,
+    ) -> Result<CanaryView> {
+        app(&handle).create_canary(kind, name, username).await
+    }
+
+    #[tauri::command]
+    pub(crate) async fn delete_canary(handle: AppHandle, id: String) -> Result<()> {
+        app(&handle).delete_canary(id).await
     }
 
     #[tauri::command]

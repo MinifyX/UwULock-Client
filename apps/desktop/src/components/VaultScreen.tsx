@@ -33,6 +33,7 @@ import { ItemDetail } from './ItemDetail';
 import { ItemEditor } from './ItemEditor';
 import { ItemTile } from './ItemTile';
 import { WifiConnect } from './WifiConnect';
+import { CanaryDialog } from './CanaryDialog';
 import { MaskedDialog } from './MaskedDialog';
 import { SendsDialog } from './SendsDialog';
 import { Modal } from './Modal';
@@ -98,9 +99,9 @@ export function VaultScreen({ status, searchRef, onAddAccount }: Props) {
     null,
   );
   const [folderToDelete, setFolderToDelete] = useState<{ id: string; name: string } | null>(null);
-  const [extrasDialog, setExtrasDialog] = useState<null | 'sends' | 'file-requests' | 'masked'>(
-    null,
-  );
+  const [extrasDialog, setExtrasDialog] = useState<
+    null | 'sends' | 'file-requests' | 'masked' | 'canaries'
+  >(null);
   // The password check in place of the list and the item: its report, or the review.
   const [health, setHealth] = useState<null | 'report' | 'review'>(null);
   // UwUSSH's or UwURDP's section in place of the list and the item.
@@ -135,7 +136,9 @@ export function VaultScreen({ status, searchRef, onAddAccount }: Props) {
         ? has(uwu, 'file-requests')
         : extrasDialog === 'masked'
           ? has(uwu, 'masked-addresses')
-          : true;
+          : extrasDialog === 'canaries'
+            ? has(uwu, 'honeypot')
+            : true;
   useEffect(() => {
     if (!extrasAllowed) setExtrasDialog(null);
   }, [extrasAllowed]);
@@ -468,7 +471,10 @@ export function VaultScreen({ status, searchRef, onAddAccount }: Props) {
           </>
         )}
 
-        {(sendsOn || has(uwu, 'file-requests') || has(uwu, 'masked-addresses')) && (
+        {(sendsOn ||
+          has(uwu, 'file-requests') ||
+          has(uwu, 'masked-addresses') ||
+          has(uwu, 'honeypot')) && (
           <>
             <h2>{t('Extras')}</h2>
             <ul className="nav-list">
@@ -513,6 +519,18 @@ export function VaultScreen({ status, searchRef, onAddAccount }: Props) {
                   >
                     <Icon icon={ICONS.maskedAddress} />
                     <span className="nav-label">{t('Maskierte Adressen')}</span>
+                  </button>
+                </li>
+              )}
+              {has(uwu, 'honeypot') && (
+                <li>
+                  <button
+                    type="button"
+                    className="nav-row"
+                    onClick={() => setExtrasDialog('canaries')}
+                  >
+                    <Icon icon={ICONS.warning} />
+                    <span className="nav-label">{t('Köder-Einträge')}</span>
                   </button>
                 </li>
               )}
@@ -835,6 +853,18 @@ export function VaultScreen({ status, searchRef, onAddAccount }: Props) {
       )}
       {extrasAllowed && extrasDialog === 'masked' && (
         <MaskedDialog
+          items={items}
+          onClose={() => setExtrasDialog(null)}
+          onOpenItem={(id) => {
+            setExtrasDialog(null);
+            pick({ kind: 'all' });
+            showItem(id);
+          }}
+        />
+      )}
+
+      {extrasAllowed && extrasDialog === 'canaries' && (
+        <CanaryDialog
           items={items}
           onClose={() => setExtrasDialog(null)}
           onOpenItem={(id) => {
