@@ -8,12 +8,12 @@ server's `docs/security-review-0.9.md`. Severity as in 0.4 and 0.5.
 
 ## Fixed
 
-| Finding | Where | Cause | Fix |
-|---|---|---|---|
-| **Medium** (M6) | creating a canary (Rust core, extension) | The canary's URIs point at the user's own server, so official Bitwarden clients offered the canary login on that server's login page and autofilled it — the owner would trip their own canary. | Every URI of a canary item gets match 5 ("Never"); old items get it on their next save. |
-| **Low** (L6) | canary detection | Canaries were recognised by URL/email only; a changed URL turned a canary into a normal item that autofills. | Hidden field `uwulock-canary` with the canary id (§25.1); URL/email only as fallback for old items. Marked items never autofill, in the trash too. |
-| **Low** | deleting a canary item | The server-side canary (link or trap address) stayed alive after its item was deleted. | Deleting the item (trash and permanent) also deletes the canary; 404 is fine. |
-| **Info** | extension | Delete confirmation used `window.confirm`. | The design `Dialog` with a danger button. |
+| Finding         | Where                                    | Cause                                                                                                                                                                                           | Fix                                                                                                                                                |
+| --------------- | ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Medium** (M6) | creating a canary (Rust core, extension) | The canary's URIs point at the user's own server, so official Bitwarden clients offered the canary login on that server's login page and autofilled it — the owner would trip their own canary. | Every URI of a canary item gets match 5 ("Never"); old items get it on their next save.                                                            |
+| **Low** (L6)    | canary detection                         | Canaries were recognised by URL/email only; a changed URL turned a canary into a normal item that autofills.                                                                                    | Hidden field `uwulock-canary` with the canary id (§25.1); URL/email only as fallback for old items. Marked items never autofill, in the trash too. |
+| **Low**         | deleting a canary item                   | The server-side canary (link or trap address) stayed alive after its item was deleted.                                                                                                          | Deleting the item (trash and permanent) also deletes the canary; 404 is fine.                                                                      |
+| **Info**        | extension                                | Delete confirmation used `window.confirm`.                                                                                                                                                      | The design `Dialog` with a danger button.                                                                                                          |
 
 ## Holds
 
