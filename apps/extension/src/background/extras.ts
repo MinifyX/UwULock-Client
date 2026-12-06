@@ -14,7 +14,10 @@
 
 import type {
   Canary,
+  CanaryHit,
   CanaryKind,
+  CanaryList,
+  Draft,
   FileRequestEntry,
   FileRequests,
   MaskedAddress,
@@ -330,15 +333,49 @@ export async function copyFileRequestLink(account: Account, id: string): Promise
 // ── Honeypot canaries (§25) ───────────────────────────────
 
 function withItem(canary: vault.ServerCanary): Canary {
-  const item = vault.fullIndex().find((entry) => vault.isCanary(entry, [canary]));
+  const item = vault.fullIndex().find((entry) => vault.holds(entry, canary));
   return { ...canary, itemId: item?.id ?? null, itemName: item?.name ?? null };
 }
 
-export async function canaries(account: Account): Promise<Canary[]> {
+export async function canaries(account: Account): Promise<CanaryList> {
   if (!hasFeature(account, 'honeypot')) featureOff();
-  const list = vault.parseCanaries(await uwu(account, '/honeypot/canaries'));
+  const answer = await uwu<{ limit?: unknown }>(account, '/honeypot/canaries');
+  const list = vault.parseCanaries(answer);
   vault.setCanaries(list);
-  return list.map(withItem);
+  const limit = answer?.limit;
+  return {
+    data: list.map(withItem),
+    limit: typeof limit === 'number' && Number.isInteger(limit) && limit >= 0 ? limit : null,
+  };
+}
+
+/** The 50 newest hits on a canary, checked for shape. */
+export async function canaryHits(account: Account, id: string): Promise<CanaryHit[]> {
+  if (!hasFeature(account, 'honeypot')) featureOff();
+  if (typeof id !== 'string' || !id) throw { kind: 'invalid', message: 'No such canary.' };
+  const answer = await uwu<{ data?: unknown }>(
+    account,
+    `/honeypot/canaries/${encodeURIComponent(id)}/hits?limit=50`,
+  );
+  const data = Array.isArray(answer?.data) ? answer.data : [];
+  const text = (v: unknown) => (typeof v === 'string' && v !== '' ? v : null);
+  return data.flatMap((h: Record<string, unknown> | null) =>
+    h && text(h.id)
+      ? [
+          {
+            id: String(h.id),
+            date: text(h.date),
+            event: text(h.event) ?? 'opened',
+            ip: text(h.ip),
+            place: text(h.place),
+            userAgent: text(h.userAgent),
+            username: text(h.username),
+            blocked: h.blocked === true,
+            spared: h.spared === true,
+          },
+        ]
+      : [],
+  );
 }
 
 /**
@@ -366,7 +403,7 @@ export async function createCanary(
   try {
     const options = JSON.stringify((await settings()).generator.password);
     const { password } = await callJson<{ password: string }>((core) => core.generate(options));
-    await vault.saveItem(null, {
+    const draft: Draft = {
       kind: 'login',
       name: (typeof name === 'string' ? name.trim().slice(0, 200) : '') || 'Canary',
       notes: null,
@@ -380,12 +417,14 @@ export async function createCanary(
         uris: [
           {
             uri: created.type === 'link' ? created.url! : endpoints(account.server).web,
-            match: null,
+            match: 5, // "never": no Bitwarden client offers it anywhere
           },
         ],
       },
       fields: [],
-    });
+    };
+    // §25.1: the mark (and "never" on the address) makes it a canary for every client.
+    await vault.saveItem(null, vault.markCanary(draft, created.id));
   } catch (error) {
     vault.setCanaries(vault.knownCanaries().filter((c) => c.id !== created.id));
     await uwu(account, `/honeypot/canaries/${encodeURIComponent(created.id)}`, {
@@ -401,7 +440,7 @@ export async function deleteCanary(account: Account, id: string): Promise<void> 
   if (!hasFeature(account, 'honeypot')) featureOff();
   await uwu(account, `/honeypot/canaries/${encodeURIComponent(id)}`, { method: 'DELETE' });
   const canary = vault.knownCanaries().find((c) => c.id === id);
-  const items = canary ? vault.fullIndex().filter((entry) => vault.isCanary(entry, [canary])) : [];
-  for (const item of items) await vault.deleteItem(item.id, false);
+  const items = canary ? vault.fullIndex().filter((entry) => vault.holds(entry, canary)) : [];
+  for (const item of items) await vault.deleteItem(item.id, false, false);
   vault.setCanaries(vault.knownCanaries().filter((c) => c.id !== id));
 }

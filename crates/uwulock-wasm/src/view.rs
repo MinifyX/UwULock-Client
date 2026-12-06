@@ -97,6 +97,8 @@ pub struct ItemSummary {
     has_username: bool,
     broken: bool,
     revision_date: Option<String>,
+    /// The honeypot canary the item is marked with (uwu-api §25.1), also in the trash.
+    canary: Option<String>,
 }
 
 pub fn summary(item: &Item) -> ItemSummary {
@@ -120,6 +122,7 @@ pub fn summary(item: &Item) -> ItemSummary {
         has_username: login.is_some_and(|l| present(&l.username)),
         broken: item.broken,
         revision_date: item.revision_date.clone(),
+        canary: item.canary_mark().map(str::to_string),
     }
 }
 

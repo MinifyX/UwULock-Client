@@ -703,3 +703,8 @@ input[type='radio']:hover:not(:disabled) {
   bottom: 64px;
   width: 120px;
 }
+
+/* A canary's hits, under its row. */
+.canary-hits {
+  margin-inline-start: var(--uwu-space-4);
+}

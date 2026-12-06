@@ -222,6 +222,8 @@ async function handlePage(message: PageRequest): Promise<unknown> {
       );
     case 'delete-canary':
       return extras.deleteCanary(await session.requireUnlocked(), message.id);
+    case 'canary-hits':
+      return extras.canaryHits(await session.requireUnlocked(), message.id);
   }
   throw { kind: 'invalid', message: 'Unknown request.' };
 }

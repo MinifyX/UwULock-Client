@@ -9,7 +9,9 @@ import { ext, isSafari } from '../shared/browser';
 import { ask } from '../shared/messages';
 import type {
   Canary,
+  CanaryHit,
   CanaryKind,
+  CanaryList,
   Draft,
   FileRequests,
   MaskedAddress,
@@ -144,7 +146,9 @@ export const shareItem = (id: string, options: ShareOptions) =>
 export const fileRequests = () => ask<FileRequests>({ type: 'file-requests' });
 export const copyFileRequestLink = (id: string) =>
   ask<void>({ type: 'copy-file-request-link', id });
-export const canaries = () => ask<Canary[]>({ type: 'canaries' });
+export const canaries = () => ask<CanaryList>({ type: 'canaries' });
+/** The 50 newest hits on a canary. */
+export const canaryHits = (id: string) => ask<CanaryHit[]>({ type: 'canary-hits', id });
 export const createCanary = (kind: CanaryKind, name: string, username: string | null) =>
   ask<Canary>({ type: 'create-canary', kind, name, username });
 export const deleteCanary = (id: string) => ask<void>({ type: 'delete-canary', id });

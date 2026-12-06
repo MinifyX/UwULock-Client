@@ -407,6 +407,24 @@ export type Canary = {
   itemName: string | null;
 };
 
+/** The canaries and how many the account may have (null: no limit given). */
+export type CanaryList = { data: Canary[]; limit: number | null };
+
+/** One hit on a canary: `event` is `opened`, `submitted` or `login`. */
+export type CanaryHit = {
+  id: string;
+  date: string | null;
+  event: string;
+  ip: string | null;
+  place: string | null;
+  userAgent: string | null;
+  username: string | null;
+  /** The address was blocked for real accounts. */
+  blocked: boolean;
+  /** Not blocked: the owner logged in from it lately. */
+  spared: boolean;
+};
+
 /** A value of an item that can go into a Send; `label` is a custom field's own name. */
 export type ShareableField = { name: string; label?: string };
 
@@ -484,6 +502,8 @@ export type ItemSummary = {
   hasUsername: boolean;
   broken: boolean;
   revisionDate: string | null;
+  /** The honeypot canary the item is marked with (uwu-api §25.1). */
+  canary?: string | null;
 };
 
 export type Folder = { id: string; name: string };
@@ -766,7 +786,8 @@ export type PageRequest =
   | { type: 'copy-file-request-link'; id: string }
   | { type: 'canaries' }
   | { type: 'create-canary'; kind: CanaryKind; name: string; username: string | null }
-  | { type: 'delete-canary'; id: string };
+  | { type: 'delete-canary'; id: string }
+  | { type: 'canary-hits'; id: string };
 
 export type TabItems = {
   url: string | null;

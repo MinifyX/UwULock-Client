@@ -380,5 +380,16 @@
   "(ohne Eintrag)": "(no item)",
   "{n} Zugriffe": "{n} hits",
   "zuletzt {date}": "last {date}",
-  "Fallen-Links und -Logins, die dich warnen, wenn jemand sie benutzt": "Trap links and logins that warn you when someone uses them"
+  "Fallen-Links und -Logins, die dich warnen, wenn jemand sie benutzt": "Trap links and logins that warn you when someone uses them",
+  "Link geöffnet": "Link opened",
+  "Anmeldung abgeschickt": "Sign-in submitted",
+  "Anmeldeversuch": "Sign-in attempt",
+  "als {name}": "as {name}",
+  "Adresse gesperrt": "address blocked",
+  "nicht gesperrt (deine Adresse)": "not blocked (your address)",
+  "{used} von {limit} Ködern benutzt": "{used} of {limit} canaries used",
+  "Treffer": "Hits",
+  "Noch keine Treffer.": "No hits yet.",
+  "Alle Köder sind vergeben. Lösch erst einen.": "All canaries are in use. Delete one first.",
+  "Köder löschen": "Delete canary"
 }
