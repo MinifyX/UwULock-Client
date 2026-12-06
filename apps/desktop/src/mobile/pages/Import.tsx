@@ -5,7 +5,7 @@
  * progress, what came in. The steps are the same (lib/importFlow.ts).
  */
 
-import { ICONS, ListRow, ListSection } from '@uwusuite/design';
+import { ICONS, ListRow, ListSection, UploadButton } from '@uwusuite/design';
 import { useEffect, useRef, useState } from 'react';
 import {
   importCounts,
@@ -21,6 +21,7 @@ import { SOURCES, sourceLabel, summarize, type Parsed, type Source } from '../..
 import { checkFileSize } from '../../lib/import/limits';
 import { skippedText } from '../../lib/import/run';
 import { useImportFlow, type ImportFlow } from '../../lib/importFlow';
+import { useUploadFlash } from '../../lib/uploadStatus';
 import { useNav } from '../state';
 import { BigButton, ChoiceSheet, FieldInput, Page } from '../ui';
 
@@ -131,9 +132,13 @@ export function ImportPage({ initial }: { initial?: Parsed }) {
 
 function PickStep({ flow }: { flow: ImportFlow }) {
   useLanguage();
-  const input = useRef<HTMLInputElement>(null);
   const [choosing, setChoosing] = useState(false);
   const reading = flow.step.name === 'reading';
+  const [name, setName] = useState<string>();
+  const [flash, setFlash] = useUploadFlash();
+  useEffect(() => {
+    if (flow.error) setFlash('error');
+  }, [flow.error, setFlash]);
   const options: { value: Source | 'auto'; label: string }[] = [
     { value: 'auto', label: t('Automatisch erkennen') },
     ...SOURCES.map((option) => ({ value: option.value, label: t(option.label) })),
@@ -153,23 +158,18 @@ function PickStep({ flow }: { flow: ImportFlow }) {
           disabled={reading}
           onClick={() => setChoosing(true)}
         />
-        <input
-          ref={input}
-          type="file"
-          hidden
-          onChange={(event) => {
-            const file = event.target.files?.[0];
-            event.target.value = '';
-            void flow.pick(file);
-          }}
-        />
-        <ListRow
-          icon={ICONS.file}
-          iconTone="solid"
-          title={reading ? t('Liest …') : t('Datei wählen …')}
-          disabled={reading}
-          onClick={() => input.current?.click()}
-        />
+        <div className="flex justify-center p-3">
+          <UploadButton
+            status={reading ? 'uploading' : flash}
+            fileName={name}
+            error={flow.error ?? undefined}
+            onFiles={([file]) => {
+              if (!file) return;
+              setName(file.name);
+              void flow.pick(file);
+            }}
+          />
+        </div>
       </ListSection>
       {flow.error && (
         <p className="m-error" role="alert">

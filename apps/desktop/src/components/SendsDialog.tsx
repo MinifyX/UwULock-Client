@@ -7,9 +7,9 @@
  * web vault's (or Bitwarden's).
  */
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { listen } from '@tauri-apps/api/event';
-import { Button, Icon, IconButton, ICONS, Tag } from '@uwusuite/design';
+import { Button, Icon, IconButton, ICONS, Tag, UploadButton } from '@uwusuite/design';
 import { copyGenerated } from '../lib/api';
 import { errorText, toastError } from '../lib/errors';
 import { when } from '../lib/format';
@@ -29,6 +29,7 @@ import {
   sendFileLimit,
 } from '../lib/sendModel';
 import { deleteSend, removeSendAuth, saveSend, sends, stageSendFile } from '../lib/sends';
+import { useUploadFlash } from '../lib/uploadStatus';
 import { getSettings } from '../lib/settings';
 import { toast } from '../lib/toast';
 import { has, sendOptions, useUwu, type SendOptions } from '../lib/uwu';
@@ -439,7 +440,7 @@ function SendEditor({
   );
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const input = useRef<HTMLInputElement>(null);
+  const [flash, setFlash] = useUploadFlash();
   const set = (patch: Partial<SendForm>) => setForm((current) => ({ ...current, ...patch }));
   const maxBytes = sendFileLimit(uwu.limits?.maxFileBytes);
 
@@ -552,29 +553,25 @@ function SendEditor({
       ) : (
         <div className="field">
           <span>{t('Datei')}</span>
-          <input
-            ref={input}
-            type="file"
-            hidden
-            onChange={(event) => {
-              const picked = event.target.files?.[0] ?? null;
-              event.target.value = '';
-              if (picked && maxBytes && picked.size > maxBytes) {
+          <UploadButton
+            className="justify-self-start"
+            status={busy ? 'uploading' : flash}
+            fileName={file?.name}
+            label={file ? `${file.name} (${size(file.size)})` : undefined}
+            error={error ?? undefined}
+            onFiles={([picked]) => {
+              if (!picked) return;
+              if (maxBytes && picked.size > maxBytes) {
                 setError(t('Die Datei ist zu groß: höchstens {size}.', { size: size(maxBytes) }));
+                setFlash('error');
                 return;
               }
               setError(null);
               setFile(picked);
-              set({ fileName: picked?.name ?? null });
+              set({ fileName: picked.name });
+              setFlash('done');
             }}
           />
-          <Button
-            className="justify-self-start"
-            icon={ICONS.upload}
-            onClick={() => input.current?.click()}
-          >
-            {file ? `${file.name} (${size(file.size)})` : t('Datei wählen …')}
-          </Button>
         </div>
       )}
       {kind === 0 && (

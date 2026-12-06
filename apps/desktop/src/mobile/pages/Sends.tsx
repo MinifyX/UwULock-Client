@@ -9,7 +9,16 @@
  */
 
 import { listen } from '@tauri-apps/api/event';
-import { Fab, haptic, ICONS, ListRow, ListSection, NavButton, Stepper } from '@uwusuite/design';
+import {
+  Fab,
+  haptic,
+  ICONS,
+  ListRow,
+  ListSection,
+  NavButton,
+  Stepper,
+  UploadButton,
+} from '@uwusuite/design';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { copyGenerated } from '../../lib/api';
 import { errorText, toastError } from '../../lib/errors';
@@ -40,6 +49,7 @@ import {
 import { getSettings } from '../../lib/settings';
 import { note } from '../../lib/toast';
 import { has, sendOptions, useUwu, type SendOptions } from '../../lib/uwu';
+import { useUploadFlash } from '../../lib/uploadStatus';
 import { sendStatusText } from '../../components/SendsDialog';
 import { useMobile, useNav } from '../state';
 import {
@@ -485,7 +495,7 @@ function SendEditor({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [dirty, setDirty] = useState(false);
-  const input = useRef<HTMLInputElement>(null);
+  const [flash, setFlash] = useUploadFlash();
   const set = (patch: Partial<SendForm>) => {
     setDirty(true);
     setForm((current) => ({ ...current, ...patch }));
@@ -651,31 +661,28 @@ function SendEditor({
         </ListSection>
       ) : (
         <ListSection>
-          <input
-            ref={input}
-            type="file"
-            hidden
-            onChange={(event) => {
-              const picked = event.target.files?.[0] ?? null;
-              event.target.value = '';
-              if (picked && maxBytes && picked.size > maxBytes) {
-                setError(
-                  t('Die Datei ist zu groß: höchstens {size}.', { size: fileSize(maxBytes) }),
-                );
-                return;
-              }
-              setError(null);
-              setFile(picked);
-              set({ fileName: picked?.name ?? null });
-            }}
-          />
-          <ListRow
-            icon={ICONS.file}
-            iconTone="neutral"
-            title={file ? file.name : t('Datei wählen …')}
-            value={file ? fileSize(file.size) : undefined}
-            onClick={() => input.current?.click()}
-          />
+          <div className="flex justify-center p-3">
+            <UploadButton
+              status={busy ? 'uploading' : flash}
+              fileName={file?.name}
+              label={file ? `${file.name} (${fileSize(file.size)})` : undefined}
+              error={error ?? undefined}
+              onFiles={([picked]) => {
+                if (!picked) return;
+                if (maxBytes && picked.size > maxBytes) {
+                  setError(
+                    t('Die Datei ist zu groß: höchstens {size}.', { size: fileSize(maxBytes) }),
+                  );
+                  setFlash('error');
+                  return;
+                }
+                setError(null);
+                setFile(picked);
+                set({ fileName: picked.name });
+                setFlash('done');
+              }}
+            />
+          </div>
         </ListSection>
       )}
 
