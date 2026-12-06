@@ -50,7 +50,7 @@ export type Status = {
    */
   hello: boolean | null;
   /**
-   * What it unlocks with: `windowsHello`; `fingerprint`, `face`, `iris` or
+   * What it unlocks with: `windowsHello`; `immurok` (Linux); `fingerprint`, `face`, `iris` or
    * `biometric` (Android); `faceId`, `touchId` or `opticId` (iOS).
    */
   helloKind: string | null;

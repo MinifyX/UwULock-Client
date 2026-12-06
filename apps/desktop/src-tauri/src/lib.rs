@@ -26,6 +26,8 @@
 mod commands;
 mod hello;
 mod host;
+#[cfg(target_os = "linux")]
+mod immurok;
 mod passkeys;
 #[cfg(mobile)]
 mod phone;

@@ -35,6 +35,22 @@ impl TauriHost {
     }
 }
 
+#[cfg(target_os = "linux")]
+fn immurok_failure(refusal: crate::immurok::Refusal) -> Failure {
+    use crate::immurok::Refusal;
+    match refusal {
+        Refusal::Cancelled(message) => Failure::new("biometric-cancelled", message),
+        Refusal::Missing => Failure::new(
+            "biometric-changed",
+            format!(
+                "The immurok doesn't know this account's key any more. {}",
+                uwulock_app::hello::AGAIN
+            ),
+        ),
+        Refusal::Failed(message) => Failure::new("hello", message),
+    }
+}
+
 #[cfg(mobile)]
 fn phone_failure(error: tauri_plugin_uwulock_mobile::Error) -> Failure {
     let kind = match error.code.as_deref() {
@@ -177,7 +193,11 @@ impl Host for TauriHost {
         {
             crate::hello::platform::available().then(|| "windowsHello".to_string())
         }
-        #[cfg(not(any(mobile, windows)))]
+        #[cfg(target_os = "linux")]
+        {
+            crate::immurok::available().then(|| "immurok".to_string())
+        }
+        #[cfg(not(any(mobile, windows, target_os = "linux")))]
         None
     }
 
@@ -207,7 +227,12 @@ impl Host for TauriHost {
                 .map(Zeroizing::new)
                 .map_err(|message| Failure::new("hello", message))
         }
-        #[cfg(not(any(mobile, windows)))]
+        #[cfg(target_os = "linux")]
+        {
+            let _ = (challenge, prompt);
+            crate::immurok::secret(name, create).map_err(immurok_failure)
+        }
+        #[cfg(not(any(mobile, windows, target_os = "linux")))]
         {
             let _ = (name, challenge, create, prompt);
             Err(Failure::new(
@@ -224,6 +249,10 @@ impl Host for TauriHost {
         }
         #[cfg(windows)]
         crate::hello::platform::delete(name);
+        // An immurok only deletes after a finger, which nobody expects when
+        // switching it off or logging out. The entry stays and opens
+        // nothing: the copy it sealed is gone, and switching on again
+        // replaces it.
         #[cfg(not(any(mobile, windows)))]
         let _ = name;
     }

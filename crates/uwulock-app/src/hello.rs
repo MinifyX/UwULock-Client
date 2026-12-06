@@ -22,8 +22,12 @@
 //! Keychain group. There it works like a phone: 32 random bytes in the
 //! Keychain, the copy kept as `t1:<the user key under their key>`. A Touch ID
 //! prompt alone, with the key kept elsewhere on disk, would be a door in front
-//! of an open window — so the other Mac builds offer none. Linux has no common
-//! equivalent.
+//! of an open window — so the other Mac builds offer none.
+//!
+//! Linux has no common equivalent of its own; there it is an immurok, the
+//! fingerprint key over Bluetooth (the desktop app's `immurok.rs`): 32 random
+//! bytes in the device's own storage, read back only after a finger on its
+//! sensor, the copy kept as `k1:<the user key under their key>`.
 //!
 //! On Android and iOS the phone keeps the secret itself (`phone`, the
 //! `tauri-plugin-uwulock-mobile` plugin): 32 random bytes in the Android
@@ -38,14 +42,14 @@
 //! Hello, Touch ID's Keychain item and the phone's plugin live with the app
 //! around this crate. What is sealed with them, and how it is kept, is here.
 
-#[cfg(not(any(mobile, target_os = "macos")))]
+#[cfg(not(any(mobile, target_os = "macos", target_os = "linux")))]
 use base64::{engine::general_purpose::STANDARD as B64, Engine as _};
 use parking_lot::RwLock;
-#[cfg(not(any(mobile, target_os = "macos")))]
+#[cfg(not(any(mobile, target_os = "macos", target_os = "linux")))]
 use rand::RngCore as _;
 use serde::Deserialize;
 use uwulock_bitwarden::{EncString, Error, SymmetricKey};
-#[cfg(not(any(mobile, target_os = "macos")))]
+#[cfg(not(any(mobile, target_os = "macos", target_os = "linux")))]
 use zeroize::Zeroizing;
 
 use crate::host::Host;
@@ -130,7 +134,10 @@ pub fn name(account_id: &str) -> String {
 }
 
 /// What Hello signs: the account and the enrolment's random bytes.
-#[cfg_attr(any(mobile, target_os = "macos"), allow(dead_code))]
+#[cfg_attr(
+    any(mobile, target_os = "macos", target_os = "linux"),
+    allow(dead_code)
+)]
 fn challenge(account_id: &str, random: &[u8]) -> Vec<u8> {
     let mut out = format!("uwulock-hello-v2:{account_id}:").into_bytes();
     out.extend_from_slice(random);
@@ -151,6 +158,9 @@ const PHONE: &str = "m1:";
 /// How a Mac's copy is kept: `t1:<the user key under Touch ID's key>`.
 #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
 const MAC: &str = "t1:";
+/// How an immurok's copy is kept: `k1:<the user key under the device's key>`.
+#[cfg_attr(not(target_os = "linux"), allow(dead_code))]
+const IMMUROK: &str = "k1:";
 
 fn split(stored: &str) -> Option<(&str, &str)> {
     stored.strip_prefix(PREFIX)?.split_once(':')
@@ -163,6 +173,8 @@ pub(crate) fn is_outdated(stored: &str) -> bool {
         !stored.starts_with(PHONE)
     } else if cfg!(target_os = "macos") {
         !stored.starts_with(MAC)
+    } else if cfg!(target_os = "linux") {
+        !stored.starts_with(IMMUROK)
     } else {
         split(stored).is_none()
     }
@@ -185,7 +197,7 @@ fn opened(sealed: &str, secret: &[u8; 32]) -> Result<SymmetricKey, Failure> {
 
 /// Switching it on: a new key on the device, and the user key sealed under
 /// what it gives. Blocks while the system asks the person.
-#[cfg(not(any(mobile, target_os = "macos")))]
+#[cfg(not(any(mobile, target_os = "macos", target_os = "linux")))]
 pub(crate) fn seal(
     host: &dyn Host,
     account_id: &str,
@@ -206,7 +218,7 @@ pub(crate) fn seal(
 }
 
 /// Unlocking: the system asks the person, and the sealed copy opens.
-#[cfg(not(any(mobile, target_os = "macos")))]
+#[cfg(not(any(mobile, target_os = "macos", target_os = "linux")))]
 pub(crate) fn open(
     host: &dyn Host,
     account_id: &str,
@@ -240,7 +252,7 @@ pub(crate) fn open(
 
 /// Switching it on: a new secret on the device (Touch ID's Keychain item, the
 /// phone's Keystore or Keychain), and the user key sealed under it.
-#[cfg(any(mobile, target_os = "macos"))]
+#[cfg(any(mobile, target_os = "macos", target_os = "linux"))]
 pub(crate) fn seal(
     host: &dyn Host,
     account_id: &str,
@@ -254,14 +266,20 @@ pub(crate) fn seal(
 
 /// Unlocking: the device hands out its secret after the person, and the
 /// sealed copy opens.
-#[cfg(any(mobile, target_os = "macos"))]
+#[cfg(any(mobile, target_os = "macos", target_os = "linux"))]
 pub(crate) fn open(
     host: &dyn Host,
     account_id: &str,
     stored: &str,
     prompt: &Prompt,
 ) -> Result<SymmetricKey, Failure> {
-    let device = if cfg!(mobile) { "phone" } else { "Mac" };
+    let device = if cfg!(mobile) {
+        "phone"
+    } else if cfg!(target_os = "linux") {
+        "immurok"
+    } else {
+        "Mac"
+    };
     let sealed = stored.strip_prefix(local_prefix()).ok_or_else(|| {
         Failure::new(
             "biometric-changed",
@@ -272,10 +290,12 @@ pub(crate) fn open(
     opened(sealed, &secret)
 }
 
-#[cfg(any(mobile, target_os = "macos"))]
+#[cfg(any(mobile, target_os = "macos", target_os = "linux"))]
 fn local_prefix() -> &'static str {
     if cfg!(mobile) {
         PHONE
+    } else if cfg!(target_os = "linux") {
+        IMMUROK
     } else {
         MAC
     }
@@ -310,7 +330,7 @@ mod tests {
     }
 
     #[test]
-    #[cfg(not(target_os = "macos"))]
+    #[cfg(not(any(target_os = "macos", target_os = "linux")))]
     fn copies_from_before_the_random_challenge_are_outdated() {
         let old = EncString::encrypt(&[1; 64], &key_from(&[7; 32])).to_string();
         assert!(is_outdated(&old));

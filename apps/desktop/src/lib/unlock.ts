@@ -1,6 +1,6 @@
 /**
- * Unlocking without the master password: Windows Hello or Touch ID on a computer, a
- * fingerprint or face on a phone (`helloKind` in the status). The words for
+ * Unlocking without the master password: Windows Hello or Touch ID on a computer (an
+ * immurok on Linux), a fingerprint or face on a phone (`helloKind` in the status). The words for
  * each, and for the phone's own dialog.
  */
 
@@ -12,6 +12,8 @@ export function unlockLabel(kind: string | null): string {
   switch (kind) {
     case 'windowsHello':
       return t('Mit Windows Hello entsperren');
+    case 'immurok':
+      return t('Mit immurok entsperren');
     case 'fingerprint':
       return t('Mit Fingerabdruck entsperren');
     case 'face':
@@ -32,6 +34,10 @@ export function unlockDescription(kind: string | null): string {
   if (kind === 'windowsHello')
     return t(
       'Gesicht, Finger oder PIN statt des Master-Passworts. Nach einem Neustart von UwULock geht das auch.',
+    );
+  if (kind === 'immurok')
+    return t(
+      'Finger auf den immurok statt des Master-Passworts. Der Schlüssel dafür liegt auf dem immurok, nicht auf diesem Computer.',
     );
   return t(
     'Statt des Master-Passworts. Der Schlüssel dafür liegt geschützt auf diesem Gerät und gilt nicht mehr, sobald ein Finger oder Gesicht dazukommt.',

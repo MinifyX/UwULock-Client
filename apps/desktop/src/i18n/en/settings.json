@@ -51,5 +51,7 @@
   "Mello sieht dann nur, ob der Tresor gesperrt ist, wie viele Einträge er hat und wie viele Passwörter schwach oder mehrfach benutzt sind – nie Namen, Adressen, Benutzernamen oder Passwörter. Nur auf diesem Computer erreichbar.": "Mello then only sees whether the vault is locked, how many entries it has and how many passwords are weak or reused – never names, addresses, usernames or passwords. Only reachable on this computer.",
   "Token für Mello": "Token for Mello",
   "In Mello unter Integrationen → UwULock eintragen. Adresse: {url}": "Enter it in Mello under Integrations → UwULock. Address: {url}",
-  "Neuer Token": "New token"
+  "Neuer Token": "New token",
+  "Mit immurok entsperren": "Unlock with immurok",
+  "Finger auf den immurok statt des Master-Passworts. Der Schlüssel dafür liegt auf dem immurok, nicht auf diesem Computer.": "Your finger on the immurok instead of the master password. The key for it is kept on the immurok, not on this computer."
 }

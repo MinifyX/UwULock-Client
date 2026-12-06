@@ -72,13 +72,13 @@ fn dpapi(data: &[u8], seal: bool) -> Result<zeroize::Zeroizing<Vec<u8>>, String>
 }
 
 #[cfg(not(windows))]
-#[cfg_attr(any(mobile, target_os = "macos"), allow(dead_code))]
+#[cfg_attr(any(mobile, target_os = "macos", target_os = "linux"), allow(dead_code))]
 pub(crate) fn protect(_data: &[u8]) -> Result<Vec<u8>, String> {
     Err("DPAPI is only on Windows.".into())
 }
 
 #[cfg(not(windows))]
-#[cfg_attr(any(mobile, target_os = "macos"), allow(dead_code))]
+#[cfg_attr(any(mobile, target_os = "macos", target_os = "linux"), allow(dead_code))]
 pub(crate) fn unprotect(_data: &[u8]) -> Result<zeroize::Zeroizing<Vec<u8>>, String> {
     Err("DPAPI is only on Windows.".into())
 }
