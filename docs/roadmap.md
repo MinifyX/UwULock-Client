@@ -58,6 +58,9 @@ Still to come:
       vault's SSH keys (and UwUSSH's) through `SSH_AUTH_SOCK`, every signature
       confirmed or under a short grant, the private key never leaves the app;
       an ssh config from UwUSSH's hosts ([ssh-agent.md](ssh-agent.md))
+- [x] Unlocking with an immurok (fingerprint key) in the desktop app on Linux
+- [ ] The same in the browser extension, through a native messaging host
+      ([immurok-extension.md](immurok-extension.md))
 - Autotype into other windows (Ctrl+Alt+A), a quick-search window from the
   tray
 - Import from Bitwarden JSON, KeePass, browser CSV; encrypted export
