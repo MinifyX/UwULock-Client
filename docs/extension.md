@@ -12,7 +12,7 @@ base, two packages, both on every
 | Chrome, Edge, Brave, Vivaldi, Opera (Chromium 116 or newer)    | `UwULock-extension-chromium.zip` |
 | Firefox 140 or newer (Developer Edition, Nightly, LibreWolf …) | `UwULock-extension-firefox.xpi`  |
 
-The easiest way is the store: [Chrome Web Store](https://chromewebstore.google.com/search/UwULock) (also for Edge, Brave, Vivaldi, Opera)
+The easiest way is the store: [Chrome Web Store](https://chromewebstore.google.com/detail/icjdghbibojhpfcnomnonhkggflbaobn) (also for Edge, Brave, Vivaldi, Opera)
 and [addons.mozilla.org](https://addons.mozilla.org/firefox/addon/uwulock/). Store installs update themselves; a new release reaches
 the stores once their review is done. The release files below are for trying a beta early, and
 they don't update themselves: install the newer file from the next release the same way. `SHA256SUMS.txt` on the
@@ -260,7 +260,7 @@ Firefox. Beide Pakete liegen bei jedem
 [Release](https://github.com/MinifyX/UwULock-Client/releases) (ab 0.3.0-beta.1):
 `UwULock-extension-chromium.zip` für Chromium-Browser (ab Version 116),
 `UwULock-extension-firefox.xpi` für Firefox (ab 140). Am einfachsten geht es über
-den Store: [Chrome Web Store](https://chromewebstore.google.com/search/UwULock) (auch für Edge, Brave, Vivaldi, Opera) und
+den Store: [Chrome Web Store](https://chromewebstore.google.com/detail/icjdghbibojhpfcnomnonhkggflbaobn) (auch für Edge, Brave, Vivaldi, Opera) und
 [addons.mozilla.org](https://addons.mozilla.org/firefox/addon/uwulock/). Aus dem Store aktualisiert sie sich selbst; ein neues Release kommt
 dort an, sobald die Prüfung durch ist. Die Release-Dateien sind zum frühen Ausprobieren einer
 Beta und aktualisieren sich nicht selbst: Die neuere Datei aus dem nächsten Release installierst du
