@@ -247,6 +247,7 @@ const uwu = {
     'reminders',
     'file-requests',
     'masked-addresses',
+    'honeypot',
     'send-domains',
     'send-emails',
     'sends',
@@ -506,6 +507,43 @@ const requests = [
   }),
 ];
 
+type MockCanary = {
+  id: string;
+  type: string;
+  url: string | null;
+  email: string | null;
+  created: string;
+  hits: number;
+  lastHit: string | null;
+  itemId: string | null;
+  itemName: string | null;
+};
+
+let canaryList: MockCanary[] = [
+  {
+    id: 'c1',
+    type: 'link',
+    url: 'https://lock.example.com/h/k3x9q2',
+    email: null,
+    created: iso(20),
+    hits: 1,
+    lastHit: iso(2),
+    itemId: null,
+    itemName: 'Köder Backup-Link',
+  },
+  {
+    id: 'c2',
+    type: 'login',
+    url: null,
+    email: 'trap@mail.example.com',
+    created: iso(10),
+    hits: 0,
+    lastHit: null,
+    itemId: null,
+    itemName: 'Köder Login',
+  },
+];
+
 const masked = [
   {
     id: 'm1',
@@ -759,6 +797,26 @@ const handlers: Record<string, (args: Record<string, unknown>) => unknown> = {
     status: 'ok',
   }),
   masked_addresses: () => masked,
+  canaries: () => canaryList,
+  create_canary: (a) => {
+    const kind = String(a.kind);
+    const c: MockCanary = {
+      id: `c${Date.now()}`,
+      type: kind,
+      url: kind === 'link' ? 'https://lock.example.com/h/new123' : null,
+      email: kind === 'login' ? 'trap2@mail.example.com' : null,
+      created: iso(0),
+      hits: 0,
+      lastHit: null,
+      itemId: null,
+      itemName: String(a.name),
+    };
+    canaryList = [c, ...canaryList];
+    return c;
+  },
+  delete_canary: (a) => {
+    canaryList = canaryList.filter((c) => c.id !== a.id);
+  },
   icon_library: () => ({
     updated: iso(1),
     sources: [

@@ -36,6 +36,7 @@ vi.mock('../src/background/clipboard', () => ({
 type Summary = { id: string; host: string | null; organizationId: string | null };
 let items: Summary[] = [];
 let extrasState = 'open';
+let index: unknown[] = [];
 const core = {
   openExtras: vi.fn((_keys: string) => JSON.stringify({ state: extrasState })),
   openIcons: vi.fn((icons: string) =>
@@ -68,7 +69,11 @@ const core = {
   ),
   items: vi.fn(() => JSON.stringify(items)),
   open: vi.fn((_text: string) => undefined),
-  autofillIndex: vi.fn(() => '[]'),
+  autofillIndex: vi.fn(() => JSON.stringify(index)),
+  generate: vi.fn((_options: string) => JSON.stringify({ password: 'generated-pw' })),
+  sealDraft: vi.fn((_id: string, draft: string, _now: string) =>
+    JSON.stringify({ type: 1, name: '2.name', draft: JSON.parse(draft) }),
+  ),
   deletePasskey: vi.fn((_id: string, _index: number, _credentialId?: string) =>
     JSON.stringify({ cipher: { type: 1, name: '2.name', login: { fido2Credentials: [] } } }),
   ),
@@ -156,6 +161,7 @@ beforeEach(() => {
   routes = [];
   copied.length = 0;
   items = [];
+  index = [];
   extrasState = 'open';
   for (const key of Object.keys(local)) delete local[key];
   for (const fn of Object.values(core)) fn.mockClear();
@@ -663,5 +669,87 @@ describe('deleting a passkey', () => {
     await expect(vault.deletePasskey('item-1', 0, null)).rejects.toMatchObject({
       kind: 'locked',
     });
+  });
+});
+
+// ── Honeypot canaries ─────────────────────────────────────
+
+describe('honeypot canaries', () => {
+  const honeypot = () =>
+    account({ uwu: { ...account().uwu!, features: [...account().uwu!.features, 'honeypot'] } });
+  const login = (id: string, subtitle: string | null, uris: string[]) => ({
+    id,
+    kind: 'login',
+    name: id,
+    subtitle,
+    favorite: false,
+    reprompt: true,
+    hasTotp: false,
+    hasPassword: true,
+    hasUsername: true,
+    uris: uris.map((uri) => ({ uri, match: null })),
+  });
+  const LINK = 'https://lock.example.com/c/t0k3n';
+  const TRAP = 'trap.7@masked.example.com';
+  const serverList = {
+    object: 'list',
+    data: [
+      { id: 'c1', type: 'link', url: LINK, email: null, hits: 2, lastHit: '2026-12-01T10:00:00Z' },
+      { id: 'c2', type: 'login', url: null, email: TRAP, hits: 0, lastHit: null },
+    ],
+  };
+
+  it('keep their items out of autofill, and only those', async () => {
+    index = [
+      login('link-item', 'nyu', [` ${LINK} `]),
+      login('login-item', 'Trap.7@Masked.example.com', [WEB]),
+      login('near-miss', 'nyu', [`${LINK}/more`]),
+      login('plain', 'nyu@example.com', [WEB]),
+    ];
+    route('GET', `${WEB}/uwu/v1/honeypot/canaries`, () => json(serverList));
+    await vault.open(honeypot(), JSON.stringify({ profile: { id: 'u1' } }));
+    await vi.waitFor(() => expect(vault.knownCanaries()).toHaveLength(2));
+    expect(vault.autofillIndex().map((e) => e.id)).toEqual(['near-miss', 'plain']);
+    expect(vault.fullIndex()).toHaveLength(4);
+
+    const list = await extras.canaries(honeypot());
+    expect(list.map((c) => [c.id, c.itemId])).toEqual([
+      ['c1', 'link-item'],
+      ['c2', 'login-item'],
+    ]);
+
+    vault.closed();
+    expect(vault.knownCanaries()).toEqual([]);
+  });
+
+  it('are left alone without the feature', async () => {
+    index = [login('link-item', 'nyu', [LINK])];
+    await vault.open(account(), JSON.stringify({ profile: { id: 'u1' } }));
+    expect(vault.autofillIndex()).toHaveLength(1);
+    expect(calls.some((c) => c.url.includes('/honeypot/'))).toBe(false);
+    await expect(extras.canaries(account())).rejects.toMatchObject({ kind: 'uwu:feature_off' });
+  });
+
+  it('are deleted again when their item cannot be saved', async () => {
+    await vault.open(honeypot(), JSON.stringify({ profile: { id: 'u1' } }));
+    route('POST', `${WEB}/uwu/v1/honeypot/canaries`, () =>
+      json({ id: 'c9', type: 'link', url: LINK, email: null, hits: 0 }),
+    );
+    route('POST', `${WEB}/api/ciphers`, () => json({ message: 'Nope.' }, 500));
+    route(
+      'DELETE',
+      `${WEB}/uwu/v1/honeypot/canaries/c9`,
+      () => new Response(null, { status: 204 }),
+    );
+    await expect(extras.createCanary(honeypot(), 'link', ' Bait ', 'nyu')).rejects.toBeDefined();
+
+    const draft = JSON.parse(core.sealDraft.mock.calls[0]![1]);
+    expect(draft).toMatchObject({
+      name: 'Bait',
+      reprompt: true,
+      login: { username: 'nyu', password: 'generated-pw', uris: [{ uri: LINK }] },
+    });
+    expect(calls.some((c) => c.method === 'DELETE' && c.url.endsWith('/canaries/c9'))).toBe(true);
+    expect(vault.knownCanaries()).toEqual([]);
   });
 });

@@ -25,7 +25,7 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use uwulock_bitwarden::api::{parse_sync, PasswordLogin, TwoFactorAnswer};
 use uwulock_bitwarden::crypto::{self, decrypt_user_key};
 use uwulock_bitwarden::delta::UwuState;
-use uwulock_bitwarden::uwu::Info;
+use uwulock_bitwarden::uwu::{Canary, Info};
 use uwulock_bitwarden::vault::{Field, FieldKind, Item, ItemKind, LoginUri, Secret, WIFI_SSID};
 use uwulock_bitwarden::wire;
 use uwulock_bitwarden::{
@@ -106,6 +106,9 @@ pub(crate) struct Unlocked {
     pub(crate) health: crate::health::Cache,
     /// UwUSSH's and UwURDP's spaces, opened in this unlock.
     pub(crate) suite: crate::suite::Cache,
+    /// The honeypot's canaries, to keep their items out of every autofill.
+    /// Only in memory: their addresses stay off the disk.
+    pub(crate) canaries: Vec<Canary>,
 }
 
 impl Unlocked {
@@ -121,6 +124,7 @@ impl Unlocked {
             extras_cache: Default::default(),
             health: Default::default(),
             suite: Default::default(),
+            canaries: Vec::new(),
         }
     }
 
@@ -330,7 +334,15 @@ impl VaultState {
     /// is locked, `Err` without an account.
     pub fn active_items(&self) -> Result<Option<(String, Vec<Item>)>> {
         let (id, _) = self.active_account()?;
-        let items = self.unlocked.read().get(&id).map(|u| u.vault.items.clone());
+        // Canary items never go to a platform's login list.
+        let items = self.unlocked.read().get(&id).map(|u| {
+            u.vault
+                .items
+                .iter()
+                .filter(|item| !crate::extras::is_canary(item, &u.canaries))
+                .cloned()
+                .collect()
+        });
         Ok(items.map(|items| (id, items)))
     }
 
@@ -1861,6 +1873,11 @@ async fn sync_inner(state: &VaultState, id: &str) -> Result<()> {
     } else {
         (client.sync(&access).await?, UwuState::default())
     };
+    // Best effort: on a failure the canaries known so far stay.
+    let canaries = match &info {
+        Some(info) if info.has("honeypot") => client.canaries(&access).await.ok(),
+        _ => Some(Vec::new()),
+    };
     let sync = parse_sync(&text)?;
     let vault = Vault::open(&sync, &user_key)?;
     let _cache_write = state.cache_write.lock();
@@ -1892,6 +1909,9 @@ async fn sync_inner(state: &VaultState, id: &str) -> Result<()> {
             unlocked.extras = None;
         }
         unlocked.info = info;
+        if let Some(canaries) = canaries {
+            unlocked.canaries = canaries;
+        }
     }
     Ok(())
 }
@@ -3121,8 +3141,16 @@ impl App {
         let client = state.client(account.server.clone())?;
         let access = access_token(state, &account_id).await?;
         if permanent {
+            let canary = crate::extras::canary_of(state, &account_id, &id);
             client.delete_cipher(&access, &id).await?;
             patch_cache(state, &account_id, Patch::RemoveCipher(id))?;
+            // The contract asks clients to take the canary along when they can tell.
+            if let Some(canary) = canary {
+                if let Err(error) = client.delete_canary(&access, &canary).await {
+                    tracing::warn!(%error, "the canary stayed on the server");
+                }
+                crate::extras::forget_canary(state, &account_id, &canary);
+            }
         } else {
             client.trash_cipher(&access, &id).await?;
             patch_cache(state, &account_id, Patch::Trash(id))?;

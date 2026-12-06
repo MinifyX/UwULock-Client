@@ -11,13 +11,13 @@ enum SidebarItem: Hashable, Sendable {
     case organization(String)
     case collection(String)
     case uwuSSH, uwuRDP
-    case sends, fileRequests, maskedAddresses
+    case sends, fileRequests, maskedAddresses, canaries
     case trash
 
     /// Whether the place is a list of items (`Filter` of lib/filters.ts).
     var isItemFilter: Bool {
         switch self {
-        case .passwordCheck, .uwuSSH, .uwuRDP, .sends, .fileRequests, .maskedAddresses: false
+        case .passwordCheck, .uwuSSH, .uwuRDP, .sends, .fileRequests, .maskedAddresses, .canaries: false
         default: true
         }
     }
@@ -37,6 +37,7 @@ enum SidebarItem: Hashable, Sendable {
         case .sends: .send
         case .fileRequests: .inbox
         case .maskedAddresses: .maskedAddress
+        case .canaries: .securityKey
         case .trash: .delete
         }
     }
@@ -55,6 +56,7 @@ enum SidebarItem: Hashable, Sendable {
         case .sends: vt("Sends")
         case .fileRequests: vt("Dateianfragen")
         case .maskedAddresses: vt("Maskierte Adressen")
+        case .canaries: vt("Köder-Einträge")
         case .trash: vt("Papierkorb")
         case .folder, .organization, .collection: nil
         }

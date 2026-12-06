@@ -135,6 +135,7 @@ struct VaultFeaturePage: View {
         case .sends: SendsView()
         case .fileRequests: FileRequestsView()
         case .maskedAddresses: MaskedAddressesView()
+        case .canaries: CanariesView()
         default: EmptyView()
         }
     }

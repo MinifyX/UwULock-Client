@@ -1,0 +1,4 @@
+{
+  "de": "- Neu mit UwULock Server: Köder-Einträge. Ein Köder-Link oder ein Köder-Login liegt wie ein normaler Eintrag im Tresor, wird aber nie automatisch ausgefüllt. Benutzt ihn jemand, meldet der Server das als Sicherheitshinweis – so merkst du, wenn jemand in deinen Tresor geschaut hat\n- Köder-Einträge legst du in der Seitenleiste unter „Köder-Einträge“ an, auf dem Handy, in der Erweiterung und in der Apple-App genauso. Sie erscheinen nur, wenn der Server sie anbietet",
+  "en": "- New with UwULock Server: canary items. A canary link or canary login sits in your vault like any other item but is never filled in automatically. If someone uses it, the server raises a security notice, so you notice when someone has looked into your vault\n- Create them in the sidebar under “Canary items”, on your phone, in the extension and in the Apple app too. They only show up when your server offers them"
+}

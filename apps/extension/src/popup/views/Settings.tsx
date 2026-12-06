@@ -72,10 +72,12 @@ export function SettingsView({
   status,
   onAddAccount,
   onFileRequests,
+  onCanaries,
 }: {
   status: Status;
   onAddAccount: () => void;
   onFileRequests: () => void;
+  onCanaries: () => void;
 }) {
   const settings = useSettings();
   const [pinOpen, setPinOpen] = useState(false);
@@ -322,6 +324,18 @@ export function SettingsView({
                 description={t('Deine Links, über die dir jemand Dateien schickt')}
               >
                 <Button size="sm" onClick={onFileRequests}>
+                  {t('Anzeigen')}
+                </Button>
+              </Row>
+            )}
+            {uwuFeature(status, 'honeypot') && (
+              <Row
+                label={t('Köder-Einträge')}
+                description={t(
+                  'Fallen-Links und -Logins, die dich warnen, wenn jemand sie benutzt',
+                )}
+              >
+                <Button size="sm" onClick={onCanaries}>
                   {t('Anzeigen')}
                 </Button>
               </Row>

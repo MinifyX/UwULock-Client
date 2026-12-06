@@ -522,6 +522,26 @@ pub(crate) mod extras {
     }
 
     #[tauri::command]
+    pub(crate) async fn canaries(handle: AppHandle) -> Result<Vec<CanaryView>> {
+        app(&handle).canaries().await
+    }
+
+    #[tauri::command]
+    pub(crate) async fn create_canary(
+        handle: AppHandle,
+        kind: String,
+        name: String,
+        username: Option<String>,
+    ) -> Result<CanaryView> {
+        app(&handle).create_canary(kind, name, username).await
+    }
+
+    #[tauri::command]
+    pub(crate) async fn delete_canary(handle: AppHandle, id: String) -> Result<()> {
+        app(&handle).delete_canary(id).await
+    }
+
+    #[tauri::command]
     pub(crate) async fn send_options(handle: AppHandle) -> Result<SendOptions> {
         app(&handle).send_options().await
     }

@@ -215,6 +215,7 @@ struct ExtrasSettingsSection: View {
         case .reminders: featureString("Erinnerungen")
         case .fileRequests: featureString("Dateianfragen")
         case .maskedAddresses: featureString("Maskierte Adressen")
+        case .honeypot: featureString("Köder-Einträge")
         case .sendDomains: featureString("Eigene Send-Domains")
         case .sendEmails: featureString("Sends per E-Mail")
         case .sends: featureString("Sends")

@@ -389,6 +389,24 @@ export type MaskedConnection = {
 
 export type MaskedAddress = { id: string; email: string; forDomain: string | null };
 
+export type CanaryKind = 'link' | 'login';
+
+/**
+ * A honeypot canary (§25) and the vault item holding it (null when it isn't in this vault):
+ * a link (`url`) placed as bait, or a login (`email`) for this server with a trap address.
+ */
+export type Canary = {
+  id: string;
+  type: CanaryKind;
+  url: string | null;
+  email: string | null;
+  created: string | null;
+  hits: number;
+  lastHit: string | null;
+  itemId: string | null;
+  itemName: string | null;
+};
+
 /** A value of an item that can go into a Send; `label` is a custom field's own name. */
 export type ShareableField = { name: string; label?: string };
 
@@ -745,7 +763,10 @@ export type PageRequest =
   | { type: 'share-fields'; id: string }
   | { type: 'share-item'; id: string; options: ShareOptions }
   | { type: 'file-requests' }
-  | { type: 'copy-file-request-link'; id: string };
+  | { type: 'copy-file-request-link'; id: string }
+  | { type: 'canaries' }
+  | { type: 'create-canary'; kind: CanaryKind; name: string; username: string | null }
+  | { type: 'delete-canary'; id: string };
 
 export type TabItems = {
   url: string | null;

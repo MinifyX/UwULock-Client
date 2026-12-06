@@ -60,6 +60,7 @@ export type Feature =
   | 'reminders'
   | 'file-requests'
   | 'masked-addresses'
+  | 'honeypot'
   | 'send-domains'
   | 'send-emails'
   | 'sends'
@@ -410,6 +411,28 @@ export const setMaskedState = (id: string, state: 'enabled' | 'disabled') =>
 export const linkMaskedAddress = (id: string, cipherId: string) =>
   invoke<MaskedAddress>('update_masked_address', { id, addressState: null, link: cipherId });
 export const deleteMaskedAddress = (id: string) => invoke<void>('delete_masked_address', { id });
+
+// ── Honeypot canaries ──────────────────────────────────────
+
+export type CanaryKind = 'link' | 'login';
+
+export type Canary = {
+  id: string;
+  type: CanaryKind;
+  url: string | null;
+  email: string | null;
+  created: string | null;
+  hits: number;
+  lastHit: string | null;
+  /** The vault item that holds it, if it is in this vault. */
+  itemId: string | null;
+  itemName: string | null;
+};
+
+export const canaries = () => invoke<Canary[]>('canaries');
+export const createCanary = (kind: CanaryKind, name: string, username: string | null) =>
+  invoke<Canary>('create_canary', { kind, name, username });
+export const deleteCanary = (id: string) => invoke<void>('delete_canary', { id });
 
 // ── Sharing as a Send ──────────────────────────────────────
 

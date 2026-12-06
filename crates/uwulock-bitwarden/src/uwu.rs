@@ -533,6 +533,23 @@ pub struct MaskedAddress {
     pub cipher_id: Option<String>,
 }
 
+/// A canary (§25.1): a link or an address that gives an attacker away.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct Canary {
+    pub id: String,
+    /// `link` or `login`.
+    #[serde(rename = "type")]
+    pub kind: String,
+    /// The trap link (`link`).
+    pub url: Option<String>,
+    /// The trap address (`login`).
+    pub email: Option<String>,
+    pub created: Option<String>,
+    pub hits: u32,
+    pub last_hit: Option<String>,
+}
+
 /// What a new masked address is for (`POST /uwu/v1/masked/addresses`).
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -987,6 +1004,34 @@ impl Client {
         self.uwu_delete(access_token, &format!("/masked/addresses/{}", uwu_path(id)))
             .await
             .map(drop)
+    }
+
+    // ── Canaries (§25.1) ───────────────────────────────────
+
+    pub async fn canaries(&self, access_token: &str) -> UwuResult<Vec<Canary>> {
+        self.uwu_list(access_token, "/honeypot/canaries").await
+    }
+
+    /// A new canary of `kind` (`link` or `login`).
+    pub async fn create_canary(&self, access_token: &str, kind: &str) -> UwuResult<Canary> {
+        read(
+            self.uwu_post(
+                access_token,
+                "/honeypot/canaries",
+                &serde_json::json!({ "type": kind }),
+            )
+            .await?,
+            "canary",
+        )
+    }
+
+    pub async fn delete_canary(&self, access_token: &str, id: &str) -> UwuResult<()> {
+        self.uwu_delete(
+            access_token,
+            &format!("/honeypot/canaries/{}", uwu_path(id)),
+        )
+        .await
+        .map(drop)
     }
 
     // ── Send domains (§14.2) ───────────────────────────────

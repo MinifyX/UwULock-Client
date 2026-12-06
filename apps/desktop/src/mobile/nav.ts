@@ -34,6 +34,7 @@ export type Route =
   | { page: 'requests' }
   | { page: 'request'; id: string }
   | { page: 'masked' }
+  | { page: 'canaries' }
   | { page: 'suite'; space: SuiteSpace }
   | { page: 'check' }
   | { page: 'findings'; group: FindingGroup }
@@ -150,7 +151,14 @@ export function tabOf(route: Route): Tab {
 export type Columns = { list: Route; detail: Route | null };
 
 /** Pages that fill the list column; everything else opens beside it. */
-const LIST_PAGES = new Set<Route['page']>(['list', 'sends', 'requests', 'masked', 'suite']);
+const LIST_PAGES = new Set<Route['page']>([
+  'list',
+  'sends',
+  'requests',
+  'masked',
+  'canaries',
+  'suite',
+]);
 
 export function isListPage(route: Route): boolean {
   return LIST_PAGES.has(route.page);

@@ -83,6 +83,7 @@ enum UwuFeature: String, Codable, Sendable, CaseIterable {
     case reminders
     case fileRequests = "file-requests"
     case maskedAddresses = "masked-addresses"
+    case honeypot
     case sendDomains = "send-domains"
     case sendEmails = "send-emails"
     case sends
@@ -219,6 +220,20 @@ struct MaskedAddress: Codable, Sendable, Equatable, Hashable, Identifiable {
     var createdAt: String?
     var lastMessageAt: String?
     var cipherId: String?
+    var itemName: String?
+}
+
+/// A canary (Köder): a link or a login the server watches. `type` is `link` or `login`;
+/// `url` (link) or `email` (login) is the bait; `itemId`/`itemName` the vault item holding it.
+struct Canary: Codable, Sendable, Equatable, Hashable, Identifiable {
+    var id: String
+    var type: String
+    var url: String?
+    var email: String?
+    var created: String?
+    var hits: Int
+    var lastHit: String?
+    var itemId: String?
     var itemName: String?
 }
 

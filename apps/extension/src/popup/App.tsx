@@ -13,6 +13,7 @@ import { setIconsEnabled } from './icons';
 import { toast, toastError, ToastView, useSettings, useStatus, uwuFeature } from './lib';
 import { Detail } from './views/Detail';
 import { Editor, type EditorTarget } from './views/Editor';
+import { CanariesView } from './views/Canaries';
 import { FileRequestsView } from './views/FileRequests';
 import { Generator } from './views/Generator';
 import { LockView } from './views/Lock';
@@ -30,6 +31,7 @@ export type Layer =
   | { kind: 'edit'; target: EditorTarget }
   | { kind: 'share'; id: string }
   | { kind: 'file-requests' }
+  | { kind: 'canaries' }
   | null;
 
 export function App() {
@@ -50,6 +52,10 @@ export function App() {
   useEffect(() => {
     if (!fileRequestsOn && layer?.kind === 'file-requests') setLayer(null);
   }, [fileRequestsOn, layer?.kind]);
+  const honeypotOn = uwuFeature(status, 'honeypot');
+  useEffect(() => {
+    if (!honeypotOn && layer?.kind === 'canaries') setLayer(null);
+  }, [honeypotOn, layer?.kind]);
 
   // Icons come from UwULock Server only: own ones, or its automatic ones.
   const icons = Boolean(
@@ -147,6 +153,7 @@ export function App() {
           />
         )}
         {layer?.kind === 'file-requests' && <FileRequestsView onBack={() => setLayer(null)} />}
+        {layer?.kind === 'canaries' && <CanariesView onBack={() => setLayer(null)} />}
         {layer?.kind === 'edit' && (
           <Editor
             status={status}
@@ -170,6 +177,7 @@ export function App() {
             status={status}
             onAddAccount={() => setAdding(true)}
             onFileRequests={() => setLayer({ kind: 'file-requests' })}
+            onCanaries={() => setLayer({ kind: 'canaries' })}
           />
         )}
       </main>

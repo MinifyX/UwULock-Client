@@ -496,7 +496,9 @@ async fn refresh(app: &App) -> Result<Option<String>> {
             .vault
             .items
             .iter()
-            .filter(|item| sealed::listed_login(item))
+            .filter(|item| {
+                sealed::listed_login(item) && !crate::extras::is_canary(item, &unlocked.canaries)
+            })
             .cloned()
             .collect();
         all_logins = unlocked

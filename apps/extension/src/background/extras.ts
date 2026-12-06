@@ -13,6 +13,8 @@
  */
 
 import type {
+  Canary,
+  CanaryKind,
   FileRequestEntry,
   FileRequests,
   MaskedAddress,
@@ -25,6 +27,7 @@ import type {
 import * as clipboard from './clipboard';
 import { ApiError, request, uwu } from './http';
 import { endpoints } from './server';
+import { settings } from './settings';
 import type { Account } from './store';
 import { hasFeature } from './uwu';
 import * as vault from './vault';
@@ -322,4 +325,83 @@ export async function copyFileRequestLink(account: Account, id: string): Promise
     core.fileRequestLink(JSON.stringify(found), base, domain !== null),
   );
   await clipboard.copy(link);
+}
+
+// ── Honeypot canaries (§25) ───────────────────────────────
+
+function withItem(canary: vault.ServerCanary): Canary {
+  const item = vault.fullIndex().find((entry) => vault.isCanary(entry, [canary]));
+  return { ...canary, itemId: item?.id ?? null, itemName: item?.name ?? null };
+}
+
+export async function canaries(account: Account): Promise<Canary[]> {
+  if (!hasFeature(account, 'honeypot')) featureOff();
+  const list = vault.parseCanaries(await uwu(account, '/honeypot/canaries'));
+  vault.setCanaries(list);
+  return list.map(withItem);
+}
+
+/**
+ * A new canary and the item holding it, as the desktop app makes them: a login that asks for the
+ * master password again, with a fresh password — for `link` the trap's address (and a username
+ * if given), for `login` the trap's mail address and this server. No canary without its item:
+ * if saving fails, the canary is deleted again.
+ */
+export async function createCanary(
+  account: Account,
+  kind: CanaryKind,
+  name: string,
+  username: string | null,
+): Promise<Canary> {
+  if (!hasFeature(account, 'honeypot')) featureOff();
+  if (kind !== 'link' && kind !== 'login') throw { kind: 'invalid', message: 'Unknown kind.' };
+  const [created] = vault.parseCanaries({
+    data: [await uwu(account, '/honeypot/canaries', { body: { type: kind } })],
+  });
+  if (!created || !(created.type === 'link' ? created.url : created.email))
+    throw { kind: 'server', message: 'The server answered without a canary.' };
+  // Known before the item exists, so the sync after saving already keeps it out of autofill.
+  vault.setCanaries([created, ...vault.knownCanaries().filter((c) => c.id !== created.id)]);
+  const user = typeof username === 'string' ? username.trim().slice(0, 200) : '';
+  try {
+    const options = JSON.stringify((await settings()).generator.password);
+    const { password } = await callJson<{ password: string }>((core) => core.generate(options));
+    await vault.saveItem(null, {
+      kind: 'login',
+      name: (typeof name === 'string' ? name.trim().slice(0, 200) : '') || 'Canary',
+      notes: null,
+      favorite: false,
+      reprompt: true,
+      folderId: null,
+      login: {
+        username: created.type === 'link' ? user : created.email,
+        password,
+        totp: null,
+        uris: [
+          {
+            uri: created.type === 'link' ? created.url! : endpoints(account.server).web,
+            match: null,
+          },
+        ],
+      },
+      fields: [],
+    });
+  } catch (error) {
+    vault.setCanaries(vault.knownCanaries().filter((c) => c.id !== created.id));
+    await uwu(account, `/honeypot/canaries/${encodeURIComponent(created.id)}`, {
+      method: 'DELETE',
+    }).catch(() => undefined);
+    throw error;
+  }
+  return withItem(created);
+}
+
+/** Deletes a canary, then moves the item holding it to the trash. */
+export async function deleteCanary(account: Account, id: string): Promise<void> {
+  if (!hasFeature(account, 'honeypot')) featureOff();
+  await uwu(account, `/honeypot/canaries/${encodeURIComponent(id)}`, { method: 'DELETE' });
+  const canary = vault.knownCanaries().find((c) => c.id === id);
+  const items = canary ? vault.fullIndex().filter((entry) => vault.isCanary(entry, [canary])) : [];
+  for (const item of items) await vault.deleteItem(item.id, false);
+  vault.setCanaries(vault.knownCanaries().filter((c) => c.id !== id));
 }

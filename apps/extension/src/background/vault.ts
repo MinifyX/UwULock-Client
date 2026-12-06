@@ -9,6 +9,7 @@
  */
 
 import type {
+  Canary,
   Draft,
   ItemDetail,
   ItemSummary,
@@ -18,9 +19,9 @@ import type {
 } from '../shared/protocol';
 import { equivalentDomains, type EquivalentDomains, NO_EQUIVALENTS } from '../shared/uri';
 import { changed } from './events';
-import { ApiError, failure, MAX_SYNC_BYTES, request, whenFeatureOff } from './http';
+import { ApiError, failure, MAX_SYNC_BYTES, request, uwu, whenFeatureOff } from './http';
 import * as live from './live';
-import { uwuInfo } from './uwu';
+import { hasFeature, uwuInfo } from './uwu';
 import { type Account, account as storedAccount, cacheSync, updateAccount } from './store';
 import { call, callJson } from './wasm';
 
@@ -78,8 +79,77 @@ export function syncState() {
   return { syncing, error: syncError };
 }
 
-export function autofillIndex(): IndexEntry[] {
+/** A canary as the server lists it; the item fields are filled in by extras.ts. */
+export type ServerCanary = Omit<Canary, 'itemId' | 'itemName'>;
+
+/** The account's honeypot canaries: their items are never offered for filling. */
+let canaryList: ServerCanary[] = [];
+
+/** Whether an index entry is the vault side of a canary (as the app layer's `is_canary`). */
+export function isCanary(entry: IndexEntry, list: ServerCanary[] = canaryList): boolean {
+  if (entry.kind !== 'login') return false;
+  return list.some(
+    (canary) =>
+      (!!canary.url && !!entry.uris?.some((u) => u.uri.trim() === canary.url!.trim())) ||
+      (!!canary.email &&
+        entry.subtitle?.trim().toLowerCase() === canary.email.trim().toLowerCase()),
+  );
+}
+
+/** Every entry, canary items included: only to tell which item holds a canary. */
+export function fullIndex(): IndexEntry[] {
   return index;
+}
+
+/** What autofill, the menus and passkeys may offer: everything but canary items. */
+export function autofillIndex(): IndexEntry[] {
+  return canaryList.length ? index.filter((entry) => !isCanary(entry)) : index;
+}
+
+export function knownCanaries(): ServerCanary[] {
+  return canaryList;
+}
+
+export function setCanaries(list: ServerCanary[]): void {
+  canaryList = list;
+}
+
+/** The server's canary list (`GET /uwu/v1/honeypot/canaries`), checked for shape. */
+export function parseCanaries(answer: unknown): ServerCanary[] {
+  const data = (answer as { data?: unknown } | null)?.data;
+  if (!Array.isArray(data)) return [];
+  const text = (v: unknown) => (typeof v === 'string' && v !== '' ? v : null);
+  return data.flatMap((c: Record<string, unknown> | null) =>
+    c && text(c.id)
+      ? [
+          {
+            id: String(c.id),
+            type: c.type === 'login' ? ('login' as const) : ('link' as const),
+            url: text(c.url),
+            email: text(c.email),
+            created: text(c.created),
+            hits: typeof c.hits === 'number' ? c.hits : 0,
+            lastHit: text(c.lastHit),
+          },
+        ]
+      : [],
+  );
+}
+
+/**
+ * Fetches the canaries, best effort: a failure keeps what was known. Canary items ask for the
+ * master password again anyway, so autofill refuses them even before this is in.
+ */
+async function loadCanaries(account: Account): Promise<void> {
+  const closingsThen = closings;
+  try {
+    const answer = await uwu(account, '/honeypot/canaries');
+    if (closingsThen !== closings) return;
+    canaryList = parseCanaries(answer);
+    changed();
+  } catch {
+    // Kept as it was.
+  }
 }
 
 export function domains(): EquivalentDomains {
@@ -99,6 +169,8 @@ export async function open(account: Account, text: string): Promise<void> {
     equivalents = NO_EQUIVALENTS;
   }
   index = await callJson<IndexEntry[]>((core) => core.autofillIndex());
+  if (hasFeature(account, 'honeypot')) void loadCanaries(account);
+  else canaryList = [];
   opened += 1;
   live.start(account);
   changed();
@@ -107,6 +179,7 @@ export async function open(account: Account, text: string): Promise<void> {
 /** The vault closed: forget the index too. */
 export function closed() {
   index = [];
+  canaryList = [];
   equivalents = NO_EQUIVALENTS;
   current = null;
   userId = null;
