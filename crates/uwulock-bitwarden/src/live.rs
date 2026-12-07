@@ -123,6 +123,9 @@ fn tls() -> Arc<rustls::ClientConfig> {
     for cert in native.certs {
         let _ = roots.add(cert);
     }
+    // ring has no post-quantum key exchange (deprecated since rustls 0.23.48), but it
+    // is what reqwest uses here too and builds for every target without cmake.
+    #[allow(deprecated)]
     let provider = Arc::new(rustls::crypto::ring::default_provider());
     let config = rustls::ClientConfig::builder_with_provider(provider)
         .with_safe_default_protocol_versions()
