@@ -1,0 +1,4 @@
+{
+  "de": "- Sicherheitsupdates: Bibliotheken, auf denen UwULock aufbaut, sind auf dem neuesten Stand (unter anderem das Update-System unter Windows, TLS und die App-Grundlage Tauri)",
+  "en": "- Security updates: libraries UwULock builds on are up to date (among them the Windows updater, TLS and the Tauri app framework)"
+}
