@@ -113,6 +113,15 @@ impl UwuLockCore {
     }
 }
 
+/// `UwULock mcp`: the stdio bridge to the running app's MCP server, for clients that start a
+/// program (`uwulock_app::mcp::bridge`). Swift's `main` calls it when the first argument is
+/// `mcp`, with the same data folder the app uses, before anything else starts; it returns when
+/// stdin ends, with the exit code. No window, no core: only stdin, stdout and stderr.
+#[uniffi::export]
+pub fn mcp_bridge(data_dir: String) -> i32 {
+    uwulock_app::mcp::bridge::run(std::path::Path::new(&data_dir))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

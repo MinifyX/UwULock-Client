@@ -41,6 +41,8 @@ enum CoreEvent: Sendable {
     case moveFailed(CoreFailure)
     /// A browser asks for a passkey: `id` for `passkey_request`; `0` when it went away.
     case passkeyRequest(id: UInt64)
+    /// The MCP server's questions changed: read `mcp_request` again.
+    case mcpRequest
     /// Another program stands in for UwULock; `nil` when it no longer does.
     case passkeyProviderWarning(PasskeyProviderWarning?)
     /// An event this app doesn't know yet, with its JSON.
@@ -73,6 +75,7 @@ enum CoreEvent: Sendable {
             case "move-finished": read(MoveFinished.self).map(CoreEvent.moveFinished)
             case "move-failed": read(CoreFailure.self).map(CoreEvent.moveFailed)
             case "passkey-request": read(UInt64.self).map { .passkeyRequest(id: $0) }
+            case "mcp-request": .mcpRequest
             case "passkey-provider-warning":
                 json == "null" ? .passkeyProviderWarning(nil)
                     : read(PasskeyProviderWarning.self).map(CoreEvent.passkeyProviderWarning)

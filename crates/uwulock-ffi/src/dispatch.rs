@@ -46,9 +46,11 @@ pub(crate) enum Now {
     PasskeyRequest,
     PasskeyProviderStatus,
     SetPasskeyProvider(passkeys::SetPasskeyProvider),
-    MelloLink,
-    SetMelloLink(mello::SetMelloLink),
-    MelloLinkRenew,
+    McpServer,
+    SetMcpServer(mcp::SetMcpServer),
+    McpServerRenew,
+    McpRequest,
+    McpAnswer(mcp::McpAnswer),
     OpenProjectPage(system::OpenProjectPage),
     OpenItemUri(system::OpenItemUri),
     OpenWebVault,
@@ -277,9 +279,11 @@ pub(crate) const COMMANDS: &[&str] = &[
     "passkey_answer",
     "passkey_provider_status",
     "set_passkey_provider",
-    "mello_link",
-    "set_mello_link",
-    "mello_link_renew",
+    "mcp_server",
+    "set_mcp_server",
+    "mcp_server_renew",
+    "mcp_request",
+    "mcp_answer",
     "safari_extension_status",
     "safari_extension_open",
     "open_project_page",
@@ -442,9 +446,11 @@ pub(crate) fn parse(command: &str, json: &str) -> Result<Call, Failure> {
         "passkey_answer" => Call::Later(Later::PasskeyAnswer(args(command, json)?)),
         "passkey_provider_status" => Call::Now(Now::PasskeyProviderStatus),
         "set_passkey_provider" => Call::Now(Now::SetPasskeyProvider(args(command, json)?)),
-        "mello_link" => Call::Now(Now::MelloLink),
-        "set_mello_link" => Call::Now(Now::SetMelloLink(args(command, json)?)),
-        "mello_link_renew" => Call::Now(Now::MelloLinkRenew),
+        "mcp_server" => Call::Now(Now::McpServer),
+        "set_mcp_server" => Call::Now(Now::SetMcpServer(args(command, json)?)),
+        "mcp_server_renew" => Call::Now(Now::McpServerRenew),
+        "mcp_request" => Call::Now(Now::McpRequest),
+        "mcp_answer" => Call::Now(Now::McpAnswer(args(command, json)?)),
         "safari_extension_status" => Call::Later(Later::SafariExtensionStatus),
         "safari_extension_open" => Call::Later(Later::SafariExtensionOpen),
         "open_project_page" => Call::Now(Now::OpenProjectPage(args(command, json)?)),
@@ -507,9 +513,11 @@ pub(crate) fn run_now(app: &App, call: Now) -> Result<String, Failure> {
         Now::PasskeyRequest => json(app.passkey_request()),
         Now::PasskeyProviderStatus => json(app.passkey_provider_status()),
         Now::SetPasskeyProvider(a) => json(app.set_passkey_provider(a.settings)?),
-        Now::MelloLink => json(app.mello_link()),
-        Now::SetMelloLink(a) => json(app.set_mello_link(a.enabled)?),
-        Now::MelloLinkRenew => json(app.mello_link_renew()?),
+        Now::McpServer => json(app.mcp_server()),
+        Now::SetMcpServer(a) => json(app.set_mcp_server(a.enabled)?),
+        Now::McpServerRenew => json(app.mcp_server_renew()?),
+        Now::McpRequest => json(app.mcp_request()),
+        Now::McpAnswer(a) => json(app.mcp_answer(a.id, a.answer)?),
         Now::OpenProjectPage(a) => json(
             app.open_project_page(a.page)
                 .map_err(|message| Failure::new("unknown", message))?,
@@ -1365,15 +1373,22 @@ pub(crate) mod passkeys {
 
 /// The arguments, with the types the Tauri command's module uses.
 #[allow(unused_imports)]
-pub(crate) mod mello {
+pub(crate) mod mcp {
     use serde::Deserialize;
-    use uwulock_app::mello::*;
+    use uwulock_app::mcp::*;
     use uwulock_app::{Failure, Result};
 
     #[derive(Deserialize)]
     #[serde(rename_all = "camelCase")]
-    pub(crate) struct SetMelloLink {
+    pub(crate) struct SetMcpServer {
         pub(crate) enabled: bool,
+    }
+
+    #[derive(Deserialize)]
+    #[serde(rename_all = "camelCase")]
+    pub(crate) struct McpAnswer {
+        pub(crate) id: u64,
+        pub(crate) answer: Answer,
     }
 }
 
@@ -1586,9 +1601,11 @@ mod tests {
         ("passkey_answer", r#"{"id": 1, "allow": true}"#),
         ("passkey_provider_status", r#"{}"#),
         ("set_passkey_provider", r#"{"settings": {}}"#),
-        ("mello_link", r#"{}"#),
-        ("set_mello_link", r#"{"enabled": true}"#),
-        ("mello_link_renew", r#"{}"#),
+        ("mcp_server", r#"{}"#),
+        ("set_mcp_server", r#"{"enabled": true}"#),
+        ("mcp_server_renew", r#"{}"#),
+        ("mcp_request", r#"{}"#),
+        ("mcp_answer", r#"{"id": 1, "answer": "allow"}"#),
         ("safari_extension_status", r#"{}"#),
         ("safari_extension_open", r#"{}"#),
         ("open_project_page", r#"{"page": "x"}"#),

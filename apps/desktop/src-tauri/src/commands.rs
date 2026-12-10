@@ -989,27 +989,37 @@ pub(crate) mod passkeys {
     }
 }
 
-pub(crate) mod mello {
+pub(crate) mod mcp {
     #[allow(unused_imports)]
     use super::{app, App, AppHandle, State};
     #[allow(unused_imports)]
-    use uwulock_app::mello::*;
+    use uwulock_app::mcp::*;
     #[allow(unused_imports)]
     use uwulock_app::{Failure, Result};
 
     #[tauri::command]
-    pub(crate) fn mello_link(app: State<'_, App>) -> LinkView {
-        app.mello_link()
+    pub(crate) fn mcp_server(app: State<'_, App>) -> ServerView {
+        app.mcp_server()
     }
 
     #[tauri::command]
-    pub(crate) fn set_mello_link(app: State<'_, App>, enabled: bool) -> Result<LinkView> {
-        app.set_mello_link(enabled)
+    pub(crate) fn set_mcp_server(app: State<'_, App>, enabled: bool) -> Result<ServerView> {
+        app.set_mcp_server(enabled)
     }
 
     #[tauri::command]
-    pub(crate) fn mello_link_renew(app: State<'_, App>) -> Result<LinkView> {
-        app.mello_link_renew()
+    pub(crate) fn mcp_server_renew(app: State<'_, App>) -> Result<ServerView> {
+        app.mcp_server_renew()
+    }
+
+    #[tauri::command]
+    pub(crate) fn mcp_request(app: State<'_, App>) -> Option<RequestView> {
+        app.mcp_request()
+    }
+
+    #[tauri::command]
+    pub(crate) fn mcp_answer(app: State<'_, App>, id: u64, answer: Answer) -> Result<()> {
+        app.mcp_answer(id, answer)
     }
 }
 

@@ -55,14 +55,37 @@ struct SafariView: Codable, Sendable, Equatable, Hashable {
     var enabled: Bool?
 }
 
-/// The read-only link for Mello on 127.0.0.1 (docs/mello.md): counts only, off by default.
-struct MelloLink: Codable, Sendable, Equatable, Hashable {
+/// The MCP server on 127.0.0.1 for AI assistants (docs/mcp.md): off by default.
+struct McpServer: Codable, Sendable, Equatable, Hashable {
     var enabled: Bool
     /// Listening right now.
     var running: Bool
+    var port: Int
+    /// The endpoint: `http://127.0.0.1:<port>/mcp`.
     var url: String
-    /// Only while the link is on.
+    /// Only while the server is on.
     var token: String?
     /// Why it isn't listening, e.g. the port is taken.
     var problem: String?
+    /// This program's absolute path, for the stdio config (`args: ["mcp"]`).
+    var command: String?
+}
+
+/// A tool call of an MCP client that waits for the person's yes (`mcp_request`).
+struct McpRequest: Codable, Sendable, Equatable, Hashable, Identifiable {
+    var id: UInt64
+    /// The client's own name for itself: unchecked, may be empty.
+    var client: String
+    /// `get_username`, `get_password`, `get_totp`, `create_login` or `update_password`.
+    var tool: String
+    /// The item's name, or the new item's name for `create_login`.
+    var item: String?
+    /// Only for `create_login`.
+    var username: String?
+    var uri: String?
+    var folder: String?
+    /// A password will be written (it never reaches the app's UI).
+    var password: Bool
+    /// More questions after this one.
+    var waiting: Int
 }

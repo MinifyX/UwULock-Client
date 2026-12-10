@@ -1,52 +1,12 @@
 {
   "sourceLanguage": "de",
   "strings": {
-    "Mello verbinden": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Connect Mello"
-          }
-        }
-      }
-    },
-    "Mello sieht dann nur, ob der Tresor gesperrt ist, wie viele Einträge er hat und wie viele Passwörter schwach oder mehrfach benutzt sind – nie Namen, Adressen, Benutzernamen oder Passwörter. Nur auf diesem Computer erreichbar.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mello then only sees whether the vault is locked, how many entries it has and how many passwords are weak or reused – never names, addresses, usernames or passwords. Only reachable on this computer."
-          }
-        }
-      }
-    },
-    "Token für Mello": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Token for Mello"
-          }
-        }
-      }
-    },
     "Neuer Token": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "New token"
-          }
-        }
-      }
-    },
-    "In Mello unter Integrationen → UwULock eintragen. Adresse: %@": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Enter it in Mello under Integrations → UwULock. Address: %@"
           }
         }
       }
@@ -1424,6 +1384,216 @@
           "stringUnit": {
             "state": "translated",
             "value": "The same extension as in Chrome and Firefox, with its own sign-in. Turn it on under Settings → Apps → Safari → Extensions → UwULock. In Safari, passkeys and passwords come from this app."
+          }
+        }
+      }
+    },
+    "KI-Assistenten (MCP)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI assistants (MCP)"
+          }
+        }
+      }
+    },
+    "Token": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Token"
+          }
+        }
+      }
+    },
+    "Einrichtung für Claude Desktop (stdio)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Setup for Claude Desktop (stdio)"
+          }
+        }
+      }
+    },
+    "Einrichtung über HTTP": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Setup over HTTP"
+          }
+        }
+      }
+    },
+    "Lässt KI-Assistenten wie Claude Desktop oder Claude Code über das Model Context Protocol mit UwULock arbeiten. Sie finden Einträge deines persönlichen Tresors nur über Namen und Adressen. Benutzernamen, Passwörter und Codes lesen oder Einträge anlegen und ändern geht nur, wenn du jede einzelne Anfrage hier erlaubst. Nur auf diesem Computer erreichbar.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lets AI assistants such as Claude Desktop or Claude Code work with UwULock through the Model Context Protocol. They find items of your personal vault by name and address only. Reading usernames, passwords and codes, or creating and changing items, only works when you allow each single request here. Only reachable on this computer."
+          }
+        }
+      }
+    },
+    "Adresse: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Address: %@"
+          }
+        }
+      }
+    },
+    "Beide Wege brauchen ein laufendes UwULock. Bei stdio steht kein Token in der Einrichtung.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Both ways need UwULock running. With stdio, the setup holds no token."
+          }
+        }
+      }
+    },
+    "Anfrage eines KI-Assistenten": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Request from an AI assistant"
+          }
+        }
+      }
+    },
+    "Erlauben": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allow"
+          }
+        }
+      }
+    },
+    "Ablehnen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deny"
+          }
+        }
+      }
+    },
+    "Unbekanntes Programm": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unknown program"
+          }
+        }
+      }
+    },
+    "„%@“ (Name vom Programm selbst angegeben, nicht geprüft) möchte:": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” (name given by the program itself, not checked) wants to:"
+          }
+        }
+      }
+    },
+    "den Benutzernamen von „%@“ lesen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "read the username of “%@”"
+          }
+        }
+      }
+    },
+    "das Passwort von „%@“ lesen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "read the password of “%@”"
+          }
+        }
+      }
+    },
+    "den Einmalcode von „%@“ lesen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "read the one-time code of “%@”"
+          }
+        }
+      }
+    },
+    "das Passwort von „%@“ ändern": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "change the password of “%@”"
+          }
+        }
+      }
+    },
+    "den Eintrag „%@“ anlegen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "create the item “%@”"
+          }
+        }
+      }
+    },
+    "Benutzername: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Username: %@"
+          }
+        }
+      }
+    },
+    "Ordner: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Folder: %@"
+          }
+        }
+      }
+    },
+    "mit Passwort": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "with a password"
+          }
+        }
+      }
+    },
+    "Danach warten noch %lld weitere Anfragen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld more requests wait after this one."
           }
         }
       }
