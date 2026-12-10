@@ -36,7 +36,7 @@ import { textSizeOptions } from '../lib/appearance';
 import { Modal } from './Modal';
 import { ImportSetting } from './ImportDialog';
 import { MoveSetting } from './MoveDialog';
-import { MelloSettings } from './MelloSettings';
+import { McpSettings } from './McpSettings';
 import { PasskeySettings } from './PasskeySettings';
 import { SshAgentSettings } from './SshAgentSettings';
 
@@ -293,7 +293,7 @@ function Security({ status, onClose }: { status: Status; onClose: () => void }) 
       )}
       <PasskeySettings Row={Row} Toggle={Toggle} />
       {!isMobile() && <SshAgentSettings Row={Row} Toggle={Toggle} />}
-      <MelloSettings Row={Row} Toggle={Toggle} />
+      <McpSettings Row={Row} Toggle={Toggle} />
       <Row
         label={t('Jetzt sperren')}
         description={

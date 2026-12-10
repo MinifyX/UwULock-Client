@@ -616,6 +616,31 @@ const COLORS = [
   '#0d7a8a',
 ];
 
+let mcp = {
+  enabled: false,
+  running: false,
+  port: 8748,
+  url: 'http://127.0.0.1:8748/mcp',
+  token: null as string | null,
+  problem: null,
+  command: '/usr/bin/uwulock',
+};
+
+// The MCP dialog shows with `?mcp` in the address.
+let mcpRequest: unknown = new URLSearchParams(location.search).has('mcp')
+  ? {
+      id: 1,
+      client: 'Claude Desktop',
+      tool: 'create_login',
+      item: 'Example Shop',
+      username: 'nyu@example.com',
+      uri: 'https://shop.example.com',
+      folder: 'Einkaufen',
+      password: true,
+      waiting: 1,
+    }
+  : null;
+
 let sshRequest: unknown = new URLSearchParams(location.search).has('ssh')
   ? {
       id: 1,
@@ -750,13 +775,19 @@ const handlers: Record<string, (args: Record<string, unknown>) => unknown> = {
     sshStatus = { ...sshStatus, config: { ...sshStatus.config, written: true } };
     return sshStatus;
   },
-  mello_link: () => ({
-    enabled: false,
-    running: false,
-    url: 'http://127.0.0.1:8748',
-    token: null,
-    problem: null,
-  }),
+  mcp_server: () => mcp,
+  set_mcp_server: ({ enabled }) =>
+    (mcp = {
+      ...mcp,
+      enabled: Boolean(enabled),
+      running: Boolean(enabled),
+      token: enabled ? 'a1b2c3d4'.repeat(8) : null,
+    }),
+  mcp_server_renew: () => (mcp = { ...mcp, token: 'e5f6a7b8'.repeat(8) }),
+  mcp_request: () => mcpRequest,
+  mcp_answer: () => {
+    mcpRequest = null;
+  },
   sends: () => sends,
   send_options: () => ({ emails: true, domains: [], defaultDomainId: null }),
   file_requests: () => requests,

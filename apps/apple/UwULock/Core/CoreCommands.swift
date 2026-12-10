@@ -760,21 +760,31 @@ extension Core {
         try await run("safari_extension_open")
     }
 
-    // MARK: Mello
+    // MARK: MCP
 
-    /// The read-only link for Mello (docs/mello.md).
-    func melloLink() async throws -> MelloLink {
-        try await call("mello_link")
+    /// The MCP server for AI assistants (docs/mcp.md).
+    func mcpServer() async throws -> McpServer {
+        try await call("mcp_server")
     }
 
-    /// Switches the link for Mello on or off; the first switch on makes the token.
-    func setMelloLink(enabled: Bool) async throws -> MelloLink {
-        try await call("set_mello_link", ["enabled": enabled])
+    /// Switches the MCP server on or off; the first switch on makes the token.
+    func setMcpServer(enabled: Bool) async throws -> McpServer {
+        try await call("set_mcp_server", ["enabled": enabled])
     }
 
-    /// A new token for Mello; Mello has to be paired again.
-    func melloLinkRenew() async throws -> MelloLink {
-        try await call("mello_link_renew")
+    /// A new token; clients with the old one have to be set up again.
+    func mcpServerRenew() async throws -> McpServer {
+        try await call("mcp_server_renew")
+    }
+
+    /// The first tool call that waits for the person's yes, if any.
+    func mcpRequest() async throws -> McpRequest? {
+        try await call("mcp_request")
+    }
+
+    /// Allows or denies a waiting tool call.
+    func mcpAnswer(id: UInt64, allow: Bool) async throws {
+        try await run("mcp_answer", ["id": id, "answer": allow ? "allow" : "deny"])
     }
 
     // MARK: System

@@ -11,8 +11,8 @@ struct SecuritySettings: View {
     @State private var helloBusy = false
     @State private var helloProblem: String?
     #if os(macOS)
-    @State private var mello: MelloLink?
-    @State private var melloProblem: String?
+    @State private var mcp: McpServer?
+    @State private var mcpProblem: String?
     #endif
 
     var body: some View {
@@ -64,8 +64,8 @@ struct SecuritySettings: View {
             }
 
             #if os(macOS)
-            if let mello {
-                melloSection(mello)
+            if let mcp {
+                mcpSection(mcp)
             }
             #endif
 
@@ -88,52 +88,78 @@ struct SecuritySettings: View {
         .onChange(of: clipboardClear) { model.applySecurity() }
         .onChange(of: lockWithSystem) { model.applySecurity() }
         #if os(macOS)
-        .task { mello = try? await model.core.melloLink() }
+        .task { mcp = try? await model.core.mcpServer() }
         #endif
     }
 
     #if os(macOS)
-    /// Mello's read-only link (MelloSettings.tsx, docs/mello.md).
-    private func melloSection(_ link: MelloLink) -> some View {
+    /// The MCP server for AI assistants (docs/mcp.md).
+    private func mcpSection(_ server: McpServer) -> some View {
         Section {
-            Toggle(prefStr("Mello verbinden"), isOn: Binding(get: { link.enabled }, set: { on in
-                changeMello { try await model.core.setMelloLink(enabled: on) }
+            Toggle(prefStr("KI-Assistenten (MCP)"), isOn: Binding(get: { server.enabled }, set: { on in
+                changeMcp { try await model.core.setMcpServer(enabled: on) }
             }))
-            if link.enabled, let token = link.token {
-                LabeledContent(prefStr("Token für Mello")) {
+            if server.enabled, let token = server.token {
+                LabeledContent(prefStr("Token")) {
                     HStack {
                         Button(prefStr("Kopieren")) {
                             Task { try? await model.core.copyGenerated(text: token) }
                         }
                         Button(prefStr("Neuer Token")) {
-                            changeMello { try await model.core.melloLinkRenew() }
+                            changeMcp { try await model.core.mcpServerRenew() }
                         }
+                    }
+                }
+                if let command = server.command {
+                    LabeledContent(prefStr("Einrichtung für Claude Desktop (stdio)")) {
+                        Button(prefStr("Kopieren")) {
+                            let config = Self.mcpConfig(["command": command, "args": ["mcp"]])
+                            Task { try? await model.core.copyText(text: config) }
+                        }
+                    }
+                }
+                LabeledContent(prefStr("Einrichtung über HTTP")) {
+                    Button(prefStr("Kopieren")) {
+                        let config = Self.mcpConfig([
+                            "type": "http", "url": server.url,
+                            "headers": ["Authorization": "Bearer \(token)"],
+                        ])
+                        Task { try? await model.core.copyGenerated(text: config) }
                     }
                 }
             }
         } footer: {
             VStack(alignment: .leading, spacing: UwUSpacing.xxs) {
-                Text(prefStr("Mello sieht dann nur, ob der Tresor gesperrt ist, wie viele Einträge er hat und wie viele Passwörter schwach oder mehrfach benutzt sind – nie Namen, Adressen, Benutzernamen oder Passwörter. Nur auf diesem Computer erreichbar."))
-                if link.enabled {
-                    Text(prefStr("In Mello unter Integrationen → UwULock eintragen. Adresse: \(link.url)"))
+                Text(prefStr("Lässt KI-Assistenten wie Claude Desktop oder Claude Code über das Model Context Protocol mit UwULock arbeiten. Sie finden Einträge deines persönlichen Tresors nur über Namen und Adressen. Benutzernamen, Passwörter und Codes lesen oder Einträge anlegen und ändern geht nur, wenn du jede einzelne Anfrage hier erlaubst. Nur auf diesem Computer erreichbar."))
+                if server.enabled {
+                    Text(prefStr("Adresse: \(server.url)"))
+                    Text(prefStr("Beide Wege brauchen ein laufendes UwULock. Bei stdio steht kein Token in der Einrichtung."))
                 }
-                if link.enabled, let problem = link.problem {
+                if server.enabled, let problem = server.problem {
                     Text(problem).foregroundStyle(.uwuDangerInk)
                 }
-                if let melloProblem {
-                    Text(melloProblem).foregroundStyle(.uwuDangerInk)
+                if let mcpProblem {
+                    Text(mcpProblem).foregroundStyle(.uwuDangerInk)
                 }
             }
         }
     }
 
-    private func changeMello(_ action: @escaping () async throws -> MelloLink) {
-        melloProblem = nil
+    /// A client's `mcpServers` config with UwULock's entry, as JSON to paste.
+    private static func mcpConfig(_ entry: [String: Any]) -> String {
+        let config: [String: Any] = ["mcpServers": ["uwulock": entry]]
+        let options: JSONSerialization.WritingOptions = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
+        guard let data = try? JSONSerialization.data(withJSONObject: config, options: options) else { return "" }
+        return String(decoding: data, as: UTF8.self)
+    }
+
+    private func changeMcp(_ action: @escaping () async throws -> McpServer) {
+        mcpProblem = nil
         Task {
             do {
-                mello = try await action()
+                mcp = try await action()
             } catch {
-                melloProblem = Core.failure(error).authMessage
+                mcpProblem = Core.failure(error).authMessage
             }
         }
     }

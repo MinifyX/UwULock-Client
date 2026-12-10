@@ -29,7 +29,8 @@
 //! - [`ssh_agent`] — an ssh-agent for `ssh`, `git` and Claude Code with the
 //!   vault's SSH keys, every signature confirmed
 //! - [`safari`] — the Safari extension the Apple builds carry: switched on?
-//! - [`mello`] — counts for Mello (MelloAI-Desktop) on loopback, opt-in
+//! - [`mcp`] — an MCP server on loopback for AI assistants (opt-in): counts
+//!   and search freely, every secret and every write only after a yes
 //! - [`sends`], [`wifi`] — Sends; Wi-Fi networks handed to the phone
 //! - [`host`] — what the program around it does; [`runtime`] — where the
 //!   async work runs
@@ -47,7 +48,7 @@ pub mod hello;
 pub mod host;
 pub mod importing;
 pub mod live;
-pub mod mello;
+pub mod mcp;
 pub mod moving;
 pub mod passkeys;
 pub mod phone;
@@ -91,7 +92,7 @@ struct Inner {
     vault: VaultState,
     passkeys: Provider,
     ssh_agent: Agent,
-    mello: mello::Link,
+    mcp: mcp::Server,
     listeners: RwLock<Vec<(ListenerId, String, Listener)>>,
     next_listener: AtomicU64,
 }
@@ -102,7 +103,7 @@ impl App {
     pub fn new(storage: Storage, host: Arc<dyn Host>) -> App {
         let passkeys = Provider::new(storage.dir());
         let ssh_agent = Agent::new(storage.dir());
-        let mello = mello::Link::new(storage.dir());
+        let mcp = mcp::Server::new(storage.dir());
         let vault = VaultState::new(storage);
         vault.attach(host.clone());
         App(Arc::new(Inner {
@@ -110,14 +111,14 @@ impl App {
             vault,
             passkeys,
             ssh_agent,
-            mello,
+            mcp,
             listeners: RwLock::new(Vec::new()),
             next_listener: AtomicU64::new(1),
         }))
     }
 
     /// Starts the background work: syncing, live changes, the extras, the
-    /// screen lock watch, the passkey providers and the Mello link the settings
+    /// screen lock watch, the passkey providers and the MCP server the settings
     /// switched on and,
     /// on a computer, asking what biometrics there are. On a phone the
     /// biometrics are asked once the page is there (`vault_status`).
@@ -128,7 +129,7 @@ impl App {
         session_lock::start(self);
         passkeys::start(self);
         ssh_agent::start(self);
-        mello::start(self);
+        mcp::start(self);
         #[cfg(desktop)]
         hello::probe(self);
     }
@@ -153,8 +154,8 @@ impl App {
         &self.0.ssh_agent
     }
 
-    pub(crate) fn mello(&self) -> &mello::Link {
-        &self.0.mello
+    pub(crate) fn mcp(&self) -> &mcp::Server {
+        &self.0.mcp
     }
 
     /// Tells the app's own listeners, then the page. A payload that doesn't

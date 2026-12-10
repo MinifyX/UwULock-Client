@@ -7,7 +7,22 @@ import AppKit
 import Sparkle
 #endif
 
+/// The entry point. `UwULock mcp` (macOS) is the stdio bridge to the running app's MCP server
+/// for clients that start a program (docs/mcp.md): it never starts the UI, the core or the
+/// vault, and ends when stdin does.
 @main
+@MainActor
+enum Launcher {
+    static func main() {
+        #if os(macOS) && RUST_CORE && canImport(UwuLockFFI)
+        if CommandLine.arguments.dropFirst().first == "mcp" {
+            exit(mcpBridge(dataDir: Core.defaultDataDirectory().path))
+        }
+        #endif
+        UwULockApp.main()
+    }
+}
+
 struct UwULockApp: App {
     @State private var model = AppModel()
     #if DIRECT && canImport(Sparkle)
@@ -26,6 +41,7 @@ struct UwULockApp: App {
         WindowGroup(id: "main") {
             RootView()
                 .modifier(AuthRequestAlert())
+                .modifier(McpRequestAlert())
                 .background(ActivityTracker { model.noteActivity() })
                 .themed()
                 .environment(model)

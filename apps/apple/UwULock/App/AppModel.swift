@@ -53,6 +53,8 @@ final class AppModel {
     var loginNotice: String?
     /// Another device asks to log in with this account (the `auth-request` event).
     var authRequest: String?
+    /// An MCP client's tool call that waits for a yes (the `mcp-request` event).
+    var mcpRequest: McpRequest?
     /// Counts login flows: an answer for an older one (cancelled SSO, "Zurück") is dropped.
     @ObservationIgnored private var flow = 0
     @ObservationIgnored private var lastTouch = Date.distantPast
@@ -108,6 +110,7 @@ final class AppModel {
             switch event {
             case .vaultStatus(let status): show(status)
             case .authRequest(let id): authRequest = id
+            case .mcpRequest: mcpRequest = try? await core.mcpRequest()
             default: break
             }
         }

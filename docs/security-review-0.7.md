@@ -68,6 +68,9 @@ Checked without finding: `health_ignore` with `kind: null`, `health_excluded`, `
 the Mello loopback parser (size cap, Host/Origin checks, constant-time token), the `revisionDate`
 conflict check, `patch_cache` lock re-check, CI secrets on pull requests, SHA-pinned actions.
 
+Note (10.12.2026): the Mello link is gone. Its hardened loopback listener lives on in the general
+MCP server (`crates/uwulock-app/src/mcp/`, `docs/mcp.md`), which needs its own review before release.
+
 ## Against 2026-09
 
 L5 (clipboard on quit) and L8 (zeroisation gaps) still apply in the native app in the same way
