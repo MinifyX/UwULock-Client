@@ -138,6 +138,15 @@ struct ItemForm: Equatable {
         fields = (detail.fields ?? []).map(Self.row)
     }
 
+    /// A key from a 2FA QR code: the one-time code, and the name and username where empty.
+    mutating func take(_ account: ScannedAccount) {
+        totp = .typed(account.totp)
+        if name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            name = [account.issuer, account.account, vt("Einmal-Code")].first { !$0.isEmpty } ?? ""
+        }
+        if username.isEmpty { username = account.account }
+    }
+
     /// `draftOf`: what goes back to the core.
     func draft(kind: ItemKind) -> Draft {
         let draftKind = DraftKind(rawValue: kind.rawValue) ?? .note

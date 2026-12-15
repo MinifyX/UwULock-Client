@@ -16,6 +16,7 @@ protocol VaultBackend: AnyObject {
     func copyGenerated(text: String) async throws
     func copyText(text: String) async throws
     func totpCode(id: String) async throws -> TotpCode
+    func scanOtp(text: String) async throws -> OtpScan
     func itemPasskeys(id: String) async throws -> [PasskeyInfo]
     func deletePasskey(id: String, index: Int, credentialId: String?) async throws
     func saveItem(id: String?, draft: Draft) async throws -> String
@@ -229,6 +230,13 @@ final class FixtureVaultBackend: VaultBackend {
         return TotpCode(
             code: String(format: "%06d", seed), remaining: remaining, period: 30,
             next: String(format: "%06d", (seed &+ 7919) % 1_000_000), showNext: remaining <= 5)
+    }
+
+    func scanOtp(text: String) async throws -> OtpScan {
+        guard text.lowercased().hasPrefix("otpauth://totp/") else {
+            throw CoreFailure(kind: "not-otp", message: "not-otp")
+        }
+        return OtpScan(accounts: [ScannedAccount(issuer: "Example", account: "nyu@example.com", totp: text)], skipped: 0)
     }
 
     func itemPasskeys(id: String) async throws -> [PasskeyInfo] {

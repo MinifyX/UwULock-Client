@@ -32,6 +32,7 @@
 //! - [`mcp`] — an MCP server on loopback for AI assistants (opt-in): counts
 //!   and search freely, every secret and every write only after a yes
 //! - [`sends`], [`wifi`] — Sends; Wi-Fi networks handed to the phone
+//! - `qr_image` (feature `qr-image`, the Tauri app) — QR codes in a picture
 //! - [`host`] — what the program around it does; [`runtime`] — where the
 //!   async work runs
 //!
@@ -52,6 +53,8 @@ pub mod mcp;
 pub mod moving;
 pub mod passkeys;
 pub mod phone;
+#[cfg(feature = "qr-image")]
+pub mod qr_image;
 pub mod runtime;
 pub mod safari;
 pub mod sends;

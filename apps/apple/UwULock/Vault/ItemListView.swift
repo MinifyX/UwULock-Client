@@ -123,6 +123,13 @@ struct NewItemMenu: View {
                     Label(kind.label, uwuIcon: kind.icon)
                 }
             }
+            #if os(iOS)
+            Menu {
+                OtpScanButtons { vault.scanOtp($0, in: place) }
+            } label: {
+                Label(vt("Aus QR-Code (2FA)"), uwuIcon: .qrCode)
+            }
+            #endif
             Divider()
             Button {
                 vault.folderRequest = FolderRequest(folder: nil)

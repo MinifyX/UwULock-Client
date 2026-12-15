@@ -171,6 +171,57 @@
         }
       }
     },
+    "%lld Schlüssel übersprungen – UwULock kann nur zeitbasierte Codes (TOTP).": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Schlüssel übersprungen – UwULock kann nur zeitbasierte Codes (TOTP)."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skipped %lld keys – UwULock only supports time-based codes (TOTP)."
+          }
+        }
+      }
+    },
+    "%lld Logins anlegen": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Logins anlegen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add %lld logins"
+          }
+        }
+      }
+    },
+    "%lld Logins angelegt ✧": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Logins angelegt ✧"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Added %lld logins ✧"
+          }
+        }
+      }
+    },
     "%lld Treffer": {
       "extractionState": "manual",
       "localizations": {
@@ -579,6 +630,40 @@
         }
       }
     },
+    "Aus QR-Code (2FA)": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aus QR-Code (2FA)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "From QR code (2FA)"
+          }
+        }
+      }
+    },
+    "Aus Fotos": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aus Fotos"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "From Photos"
+          }
+        }
+      }
+    },
     "Bearbeiten": {
       "extractionState": "manual",
       "localizations": {
@@ -766,6 +851,40 @@
         }
       }
     },
+    "Das Bild ließ sich nicht lesen.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Bild ließ sich nicht lesen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The picture couldn't be read."
+          }
+        }
+      }
+    },
+    "Das ist kein QR-Code für die Zwei-Faktor-Anmeldung.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das ist kein QR-Code für die Zwei-Faktor-Anmeldung."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That's not a two-step login QR code."
+          }
+        }
+      }
+    },
     "Dateianfragen": {
       "extractionState": "manual",
       "localizations": {
@@ -796,6 +915,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Your vault is still empty. Add the first item at the top right."
+          }
+        }
+      }
+    },
+    "Der QR-Code enthält mehrere Konten. Leg sie über „Neuer Eintrag → Aus QR-Code (2FA)“ an.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der QR-Code enthält mehrere Konten. Leg sie über „Neuer Eintrag → Aus QR-Code (2FA)“ an."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The QR code holds several accounts. Add them with “New item → From QR code (2FA)”."
           }
         }
       }
@@ -847,6 +983,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "The server's domain, or a note on which certificate applies."
+          }
+        }
+      }
+    },
+    "Die Kamera kann hier keine QR-Codes lesen. Nimm stattdessen ein Bild aus Fotos.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Kamera kann hier keine QR-Codes lesen. Nimm stattdessen ein Bild aus Fotos."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The camera can't read QR codes here. Pick a picture from Photos instead."
           }
         }
       }
@@ -1021,6 +1174,23 @@
         }
       }
     },
+    "Einmal-Code": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einmal-Code"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One-time code"
+          }
+        }
+      }
+    },
     "Einmal-Code (TOTP)": {
       "extractionState": "manual",
       "localizations": {
@@ -1034,6 +1204,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "One-time code (TOTP)"
+          }
+        }
+      }
+    },
+    "Einmal-Code scannen": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einmal-Code scannen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan one-time code"
           }
         }
       }
@@ -1752,6 +1939,23 @@
         }
       }
     },
+    "In diesem Bild ist kein QR-Code für die Zwei-Faktor-Anmeldung.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In diesem Bild ist kein QR-Code für die Zwei-Faktor-Anmeldung."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This picture has no two-step login QR code."
+          }
+        }
+      }
+    },
     "In Ordner verschieben": {
       "extractionState": "manual",
       "localizations": {
@@ -1833,6 +2037,57 @@
           "stringUnit": {
             "state": "translated",
             "value": "Yes/no"
+          }
+        }
+      }
+    },
+    "Kamera": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kamera"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Camera"
+          }
+        }
+      }
+    },
+    "Kamera nicht verfügbar": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kamera nicht verfügbar"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Camera unavailable"
+          }
+        }
+      }
+    },
+    "Je Konto wird ein Login mit Einmal-Code angelegt.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je Konto wird ein Login mit Einmal-Code angelegt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Each account becomes a login with a one-time code."
           }
         }
       }
@@ -2003,6 +2258,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Not set"
+          }
+        }
+      }
+    },
+    "Konten übernehmen": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Konten übernehmen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add accounts"
+          }
+        }
+      }
+    },
+    "Keiner der Schlüssel lässt sich übernehmen – UwULock kann nur zeitbasierte Codes (TOTP).": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keiner der Schlüssel lässt sich übernehmen – UwULock kann nur zeitbasierte Codes (TOTP)."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "None of the keys can be used – UwULock only supports time-based codes (TOTP)."
           }
         }
       }
@@ -3214,6 +3503,23 @@
         }
       }
     },
+    "QR-Code scannen": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "QR-Code scannen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan QR code"
+          }
+        }
+      }
+    },
     "Regulärer Ausdruck": {
       "extractionState": "manual",
       "localizations": {
@@ -3261,6 +3567,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Remote Desktop (UwURDP)"
+          }
+        }
+      }
+    },
+    "Richte die Kamera auf den QR-Code für die Zwei-Faktor-Anmeldung.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Richte die Kamera auf den QR-Code für die Zwei-Faktor-Anmeldung."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Point the camera at the two-step login QR code."
           }
         }
       }
@@ -3686,6 +4009,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "UwU apps"
+          }
+        }
+      }
+    },
+    "UwULock darf die Kamera nicht nutzen. Erlaube es in den Einstellungen, oder nimm ein Bild aus Fotos.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "UwULock darf die Kamera nicht nutzen. Erlaube es in den Einstellungen, oder nimm ein Bild aus Fotos."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "UwULock isn't allowed to use the camera. Allow it in Settings, or pick a picture from Photos."
           }
         }
       }

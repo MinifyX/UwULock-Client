@@ -176,6 +176,12 @@ extension Core {
         try await call("totp_code", ["id": id])
     }
 
+    /// A scanned QR code's two-step keys: one `otpauth://totp/…`, or Google
+    /// Authenticator's export with several. Throws kind `not-otp` for any other code.
+    func scanOtp(text: String) async throws -> OtpScan {
+        try await call("scan_otp", ["text": text])
+    }
+
     /// The passkeys of a login, nothing secret.
     func itemPasskeys(id: String) async throws -> [PasskeyInfo] {
         try await call("item_passkeys", ["id": id])

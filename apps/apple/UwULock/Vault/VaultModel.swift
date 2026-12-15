@@ -33,6 +33,18 @@ struct EditorRequest: Identifiable, Equatable {
     var itemId: String?
     var kind: ItemKind
     var folderId: String?
+    /// A new login from a 2FA QR code: its name, username and one-time code filled in.
+    var scanned: ScannedAccount?
+}
+
+/// Where a 2FA QR code comes from (the phone only): the camera or a picture in Photos.
+enum OtpScanSource: Hashable {
+    case camera, photos
+}
+
+/// Google Authenticator's export with several keys, as a sheet.
+extension OtpScan: Identifiable {
+    var id: Self { self }
 }
 
 /// The folder dialog: a new folder (`folder` nil) or a new name for one.
@@ -71,6 +83,10 @@ final class VaultModel {
     var showGenerator = false
     /// The import's sheet (the Mac's menu "Tresor → Importieren …").
     var showImport = false
+    /// "Aus QR-Code (2FA)": the scan for new logins.
+    var otpScan: OtpScanSource?
+    /// Several keys from one QR code, waiting to be confirmed.
+    var otpAccounts: OtpScan?
     /// The last items opened (mobile Search's "Zuletzt geöffnet"), in memory only.
     private(set) var recent: [String] = []
 
@@ -78,6 +94,7 @@ final class VaultModel {
     @ObservationIgnored private var latest = 0
     @ObservationIgnored private var accountId: String?
     @ObservationIgnored private var iconTask: Task<Void, Never>?
+    @ObservationIgnored private var otpFolderId: String?
 
     init(backend: VaultBackend) {
         self.backend = backend
@@ -395,5 +412,52 @@ final class VaultModel {
     func edit(_ item: ItemSummary) {
         guard !item.broken else { return }
         editor = EditorRequest(itemId: item.id, kind: item.kind, folderId: item.folderId)
+    }
+
+    // MARK: 2FA QR codes
+
+    /// Scans a 2FA QR code for new logins, in the folder on screen.
+    func scanOtp(_ source: OtpScanSource, in place: SidebarItem?) {
+        otpFolderId = nil
+        if case .folder(let id) = place { otpFolderId = id }
+        otpScan = source
+    }
+
+    /// What the scan found: one key opens the editor filled in, several ask first.
+    func scanned(_ scan: OtpScan) {
+        switch scan.accounts.count {
+        case 0:
+            say(vt("Keiner der Schlüssel lässt sich übernehmen – UwULock kann nur zeitbasierte Codes (TOTP)."), tone: .danger)
+        case 1:
+            editor = EditorRequest(itemId: nil, kind: .login, folderId: otpFolderId, scanned: scan.accounts[0])
+            if scan.skipped > 0 { say(Self.skippedText(scan.skipped)) }
+        default:
+            otpAccounts = scan
+        }
+    }
+
+    /// A login per key of a confirmed export; stops at the first that fails.
+    func addScanned(_ scan: OtpScan) {
+        let folderId = otpFolderId ?? ""
+        Task {
+            var added = 0
+            for account in scan.accounts {
+                var form = ItemForm(kind: .login)
+                form.folderId = folderId
+                form.take(account)
+                do {
+                    _ = try await backend.saveItem(id: nil, draft: form.draft(kind: .login))
+                    added += 1
+                } catch {
+                    show(error)
+                    return
+                }
+            }
+            say(vt("\(added) Logins angelegt ✧"), tone: .success)
+        }
+    }
+
+    static func skippedText(_ skipped: Int) -> String {
+        vt("\(skipped) Schlüssel übersprungen – UwULock kann nur zeitbasierte Codes (TOTP).")
     }
 }

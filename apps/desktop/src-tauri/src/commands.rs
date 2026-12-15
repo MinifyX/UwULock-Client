@@ -195,6 +195,14 @@ pub(crate) mod vault {
     }
 
     #[tauri::command]
+    pub(crate) fn scan_otp(
+        app: State<'_, App>,
+        text: String,
+    ) -> Result<uwulock_core::otp_scan::Scan> {
+        app.scan_otp(text)
+    }
+
+    #[tauri::command]
     pub(crate) fn generate_password(
         app: State<'_, App>,
         options: generator::Options,

@@ -1,5 +1,5 @@
 //! The commands only the Tauri app has: updates, where this copy came from,
-//! the system bars' colours. Links out of the app are uwulock-app's
+//! the system bars' colours, QR codes in a picture. Links out of the app are uwulock-app's
 //! (commands.rs).
 //!
 //! The updater is the desktop's own (`self_update`, build.rs): a phone gets new
@@ -85,6 +85,25 @@ pub(crate) fn set_appearance(dark: bool) {
     });
     #[cfg(desktop)]
     let _ = dark;
+}
+
+/// The texts of the QR codes in a picture the page hands over as raw bytes
+/// (a screenshot from the phone's photo picker); `scan_otp` reads them.
+/// Decoding takes a moment: on a blocking thread, not the IPC one.
+#[tauri::command]
+pub(crate) async fn decode_qr_image(
+    request: tauri::ipc::Request<'_>,
+) -> uwulock_app::Result<Vec<String>> {
+    let tauri::ipc::InvokeBody::Raw(bytes) = request.body() else {
+        return Err(uwulock_app::Failure::new(
+            "invalid",
+            "The picture didn't arrive as bytes.",
+        ));
+    };
+    let bytes = bytes.clone();
+    uwulock_app::runtime::spawn_blocking(move || uwulock_app::qr_image::decode(&bytes))
+        .await
+        .map_err(|e| uwulock_app::Failure::new("failed", e.to_string()))?
 }
 
 /// On Windows, DLLs loaded by name at runtime resolve from System32 only, never

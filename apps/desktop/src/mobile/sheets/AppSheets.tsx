@@ -46,6 +46,7 @@ export function AppSheets() {
           id={edit.value.id}
           kind={edit.value.type}
           folderId={edit.value.folderId}
+          scanned={edit.value.scanned}
         />
       )}
       {share.value && (

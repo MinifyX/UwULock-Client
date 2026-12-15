@@ -8,7 +8,8 @@
 //! - [`commands`] — the IPC commands, one per method of the app
 //! - [`host`] — events to the page, the window, the clipboard, biometrics,
 //!   the phone's plugin
-//! - [`system`] — what only the Tauri app has: updates, the system bars
+//! - [`system`] — what only the Tauri app has: updates, the system bars, QR
+//!   codes in a picture
 //! - [`hello`] — Windows Hello's signature
 //! - [`session_lock`] — whether the screen is locked; Linux's logind and
 //!   screen saver
@@ -59,7 +60,8 @@ pub fn run() {
     #[cfg(mobile)]
     let builder = builder
         .plugin(tauri_plugin_uwulock_mobile::init())
-        .plugin(tauri_plugin_haptics::init());
+        .plugin(tauri_plugin_haptics::init())
+        .plugin(tauri_plugin_barcode_scanner::init());
 
     builder
         .setup(|app| {
@@ -121,6 +123,7 @@ pub fn run() {
             commands::vault::copy_generated,
             commands::vault::copy_text,
             commands::vault::totp_code,
+            commands::vault::scan_otp,
             commands::vault::generate_password,
             commands::vault::item_passkeys,
             commands::vault::delete_passkey,
@@ -212,6 +215,7 @@ pub fn run() {
             commands::system::open_item_uri,
             commands::system::open_web_vault,
             system::set_appearance,
+            system::decode_qr_image,
             commands::wifi::wifi_connect,
             commands::wifi::wifi_settings,
             commands::passkeys::passkey_request,

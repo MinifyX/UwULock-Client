@@ -4,6 +4,13 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <!-- The barcode scanner plugin asks for the camera (two-step QR codes) and makes it a
+         requirement; a phone without one still gets UwULock and picks a screenshot instead. -->
+    <uses-feature
+        android:name="android.hardware.camera.any"
+        android:required="false"
+        tools:node="replace" />
+
     <!-- Nothing is backed up or carried to another phone: the vault comes back from the server,
          and the key for unlocking with a fingerprint is bound to this phone's keystore. -->
     <application

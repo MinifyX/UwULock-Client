@@ -138,6 +138,20 @@ struct TotpCode: Codable, Sendable, Equatable, Hashable {
     var showNext: Bool
 }
 
+/// What a scanned QR code holds for two-step login (`scanOtp`).
+struct OtpScan: Codable, Sendable, Equatable, Hashable {
+    var accounts: [ScannedAccount]
+    /// Keys that can't be used: HOTP, MD5, a broken secret.
+    var skipped: Int
+}
+
+/// One key from a QR code; `totp` is the `otpauth://totp/…` key a login stores.
+struct ScannedAccount: Codable, Sendable, Equatable, Hashable {
+    var issuer: String
+    var account: String
+    var totp: String
+}
+
 /// An address of a login as the editor sends it.
 struct UriDraft: Codable, Sendable, Equatable, Hashable {
     var uri: String
