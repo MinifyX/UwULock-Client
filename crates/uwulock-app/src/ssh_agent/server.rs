@@ -147,6 +147,9 @@ pub(crate) fn listen<B: Backend>(backend: Arc<B>, path: String) -> Result<Runnin
     }
     #[cfg(windows)]
     {
+        // Tokio's pipe needs a runtime to register with; the app calls this
+        // from its setup and from settings commands, outside any.
+        let _runtime = crate::runtime::current().enter();
         let only_me = super::pipe::OnlyMe::new()?;
         // Someone else holding the name gets refused here rather than
         // served: SSH_AUTH_SOCK would point at their pipe.

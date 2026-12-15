@@ -24,7 +24,7 @@ pub fn shared() -> Handle {
         .clone()
 }
 
-fn current() -> Handle {
+pub(crate) fn current() -> Handle {
     Handle::try_current().unwrap_or_else(|_| shared())
 }
 
