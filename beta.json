@@ -1,35 +1,35 @@
 {
-  "version": "0.7.0-beta.10",
-  "notes": "{\"de\":\"- Sicherheitsupdates: Bibliotheken, auf denen UwULock aufbaut, sind auf dem neuesten Stand (unter anderem das Update-System unter Windows, TLS und die App-Grundlage Tauri)\",\"en\":\"- Security updates: libraries UwULock builds on are up to date (among them the Windows updater, TLS and the Tauri app framework)\"}",
-  "pub_date": "2026-12-07T10:33:12Z",
+  "version": "0.7.0-beta.13",
+  "notes": "{\"de\":\"- iPhone, iPad und Android: 2FA per QR-Code einrichten – mit der Kamera oder aus einem Screenshot, direkt am Einmal-Code-Feld oder als neuer Eintrag\\n- Google-Authenticator-Export: alle Konten aus dem QR-Code auf einmal übernehmen\",\"en\":\"- iPhone, iPad and Android: set up 2FA from a QR code – with the camera or from a screenshot, right at the one-time code field or as a new item\\n- Google Authenticator export: bring over every account from the QR code at once\"}",
+  "pub_date": "2026-12-15T23:43:09Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRVW4ybkpRZE1mcXQ3MmRTQ3c5VUxCVzhwaE1COG5MbkdpeTlXbXl0VVpSdDVtOEJFbnVSMzJkcnA4NXN4d25MRlBzSU1vY1Y1UkpRTHZGTDRVZExnSmUyaEdyUHVqcXcwPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2NjM4NTAzCWZpbGU6VXdVTG9jay1TZXR1cC0wLjcuMC1iZXRhLjEwLmV4ZQpLT1E4MlZyRjIxTTF6U2M3NGJ1a1F0d3ExK3lWRm53eWFGME1URnZHYjRCQ1pGcG0zbTAvOEM5clJtaHUzY0xQb3pYNCtoWkh0RVFVRmFzUVhwRW9Cdz09Cg==",
-      "url": "https://github.com/MinifyX/UwULock-Client/releases/download/v0.7.0-beta.10/UwULock-windows-x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRVW4ybkpRZE1mcW1kVE84UW0wMUdlYktGZ2NLdmRmUVdhT1loNE1CeEtDOXNMMXhlUzNReEFvQVFOaTZ6Q2Fsa3JpMjJabDd1TTJvenRVeUhNM3NvalFOOXFEVTlBM0F3PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3Mzc4MDgwCWZpbGU6VXdVTG9jay1TZXR1cC0wLjcuMC1iZXRhLjEzLmV4ZQpjc1V5QnRsR0IweEQ2Q2VkazQwakkrMFBYOVZLU3NhVE1aZ2k2YWV2dVdDKzl6aFd2a3o1aHdXbDBXL1NCK0x3S2xCRmJjMUZWSm8xdEVhZFZqbWpBZz09Cg==",
+      "url": "https://github.com/MinifyX/UwULock-Client/releases/download/v0.7.0-beta.13/UwULock-windows-x64-setup.exe"
     },
     "windows-aarch64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRVW4ybkpRZE1mcXFGK3BzTVVOU2JSYTRCYWhNdEE1d2hiUVZodStSMmxISlVWc1RFcm1zUnZVVTQrdk9CZ3pqZFp2em9vZjJpM2JBUlh4Ulg3UWMxcEc0M3h0Q0M4VkE4PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2NjM4NTAzCWZpbGU6VXdVTG9jay1TZXR1cC0wLjcuMC1iZXRhLjEwLXdpbmRvd3MtYXJtNjQuZXhlClNVRnorS1BHQmY1TGdHbkhhWlBJNEJvT0hUYkV0Z1lMNitKU1VQVmtQb2ZHSXBhZWxuZ3IyNU84MlhrcytweHVNZXRSN1l5VmQybFlVdEcrbDR4M0JnPT0K",
-      "url": "https://github.com/MinifyX/UwULock-Client/releases/download/v0.7.0-beta.10/UwULock-windows-arm64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRVW4ybkpRZE1mcWo4VG43T3RiY3ZTV3hhdEo4TUtvR3BCdFoyU0VUTUJYTlJPemZ6UkIySHhLMldzcTFwcDluMXA1VjRjeFZpNGR1UFUxbFNOb0pHMnhQVlV6OW5BWkFjPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3Mzc4MDgxCWZpbGU6VXdVTG9jay1TZXR1cC0wLjcuMC1iZXRhLjEzLXdpbmRvd3MtYXJtNjQuZXhlCktYZm5Iek9KYnJFRUp1NmE5ZkRKaTVhR3haWmUxaGJGZ1RsUk4vYXN5YlIwRlpFWUM5WFoxRDJmaXhUZjZ6SlJndmpUTVYzeHpSVDN6b3lKVnExcEJ3PT0K",
+      "url": "https://github.com/MinifyX/UwULock-Client/releases/download/v0.7.0-beta.13/UwULock-windows-arm64-setup.exe"
     },
     "linux-x86_64-deb": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRVW4ybkpRZE1mcWxWOFVudlVaZ3VITEZRejRDM0lHRkV5TERsczNvTzRjRzU2OFF4d1ZqbGNNZzRhQy9RQVpKZlVSMWtpL0VpWnNoaU1ZeDdVbHZZOGltUGVJNk5tdEFrPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2NjM4NTA0CWZpbGU6VXdVTG9jay0wLjcuMC1iZXRhLjEwLWxpbnV4LXg4Nl82NC5kZWIKcGR4TjhPY0JiMys1TjZJRk9Rb3pzRDBmV0JWMUdrMXkxZ2hyM0dqODVoOWxMREdhaW0vZi9WTFhmY2ZVcEJDS3NMTS9YU1MxK01EWHVnVENVZ0FtQ3c9PQo=",
-      "url": "https://github.com/MinifyX/UwULock-Client/releases/download/v0.7.0-beta.10/UwULock-linux-x64.deb"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRVW4ybkpRZE1mcW9pdERLL01yN01scmNqbzNtSVh3dzZDZ1F0cTFGRVEwRUt0dWZKNG5DSFUyNEdPbFRneG9BV2RnRXAza1cwTGhab2VoMVVKRjdDNEhNU05Eb3hXdlFnPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3Mzc4MDgxCWZpbGU6VXdVTG9jay0wLjcuMC1iZXRhLjEzLWxpbnV4LXg4Nl82NC5kZWIKZEZzTnFxaVQ3ZDUvQWp5WmJVUTdmT1JqYnAwb3BrOE5Kd1laWjZvT0s2MmQyU09zNHBLYUpNQzk0RVRKU0pHYVpFd1VHNXZxMndpSlIyL1dYRCtwRFE9PQo=",
+      "url": "https://github.com/MinifyX/UwULock-Client/releases/download/v0.7.0-beta.13/UwULock-linux-x64.deb"
     },
     "linux-x86_64-rpm": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRVW4ybkpRZE1mcXNoV2FrN05UT3FrT2RKN0ludXBzZEk0TkpmZ2QrdzU0SXBhU0JydlFkV2d2NTJCSmI5TVJBdFJML2xXVVBWMldUQ0hXVGdmVGdNTWpqT3JtbVZzd2cwPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2NjM4NTA0CWZpbGU6VXdVTG9jay0wLjcuMC1iZXRhLjEwLWxpbnV4LXg4Nl82NC5ycG0KaVJnYm9WZ3htV291QjNucHBad01oelkrdWtpVkVFTWs1SzVTZStVdUhkTHJRWWpLTE1CRXNyeStxck0vRkdrckJ3emQ1eDJCWjdvbnBVNFNyZVNnQWc9PQo=",
-      "url": "https://github.com/MinifyX/UwULock-Client/releases/download/v0.7.0-beta.10/UwULock-linux-x64.rpm"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRVW4ybkpRZE1mcXN3aU5vN202RUFSa0pTblBmc01YVzNJdTJIMit6NFo5Q2FjNllRQVltK2E2VWdIQW52YWZkQ3Z4dGp4N3ZGcjNmNHZtRG1tcm9MZXFFMDhPNmpRbVFnPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3Mzc4MDgxCWZpbGU6VXdVTG9jay0wLjcuMC1iZXRhLjEzLWxpbnV4LXg4Nl82NC5ycG0KdENUS2VhSlZtc2d4Y01GYjQ3Q3JSSWNreHk3RWV0L1hMRDVjVWZPN2w0cWczR3E3RUhwN09vWlVYeXliOTNZaWxpOXNzQkI4SXZCYTNiMy9xVGg0Q2c9PQo=",
+      "url": "https://github.com/MinifyX/UwULock-Client/releases/download/v0.7.0-beta.13/UwULock-linux-x64.rpm"
     },
     "linux-aarch64-deb": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRVW4ybkpRZE1mcW9KOWhxckNNblVyYlkwdCtNTHhKV21TUitqeFVMTDVyZjBNWjhNSVNxY0oxTVR1c2N4TllOR0xpRlFHZUNDZ0NoNFprM0s3WUVnTXZBQi9JR2ZzQXc0PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2NjM4NTA1CWZpbGU6VXdVTG9jay0wLjcuMC1iZXRhLjEwLWxpbnV4LWFhcmNoNjQuZGViCk5QM1EwQVpKQzhDMmhPVU5OM3FHUGg0U1JGeXdYMGRDc3JBUUFzZEVTVHRhSUxycGZRd3h1TTFXdGN2WDhpV3M2R0xDUjkvZDdhbkRWNkM3bkwzOUNBPT0K",
-      "url": "https://github.com/MinifyX/UwULock-Client/releases/download/v0.7.0-beta.10/UwULock-linux-arm64.deb"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRVW4ybkpRZE1mcXJlUkYyM3pYb0VHd0RhcHNUM2pJby9oSnV5Z1VjUjA1WE8zQ3duK0xyYlZiZ2ZpZTljNXVJckZnYi9PWUU5YXNwTEVlWmNubWhVMy9BdUk4T1R4YkFRPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3Mzc4MDgyCWZpbGU6VXdVTG9jay0wLjcuMC1iZXRhLjEzLWxpbnV4LWFhcmNoNjQuZGViCk9RSHYrZWkvTndqQmMzK2NwS0N6eWUrdk1RZ1BqNVdFQTBXS2tYcG9hWlFNaFVnc2FtMVViNGIvdjRINy9zeUxtazBGRjFqM0VpcGpkU2lUcExFdURBPT0K",
+      "url": "https://github.com/MinifyX/UwULock-Client/releases/download/v0.7.0-beta.13/UwULock-linux-arm64.deb"
     },
     "linux-aarch64-rpm": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRVW4ybkpRZE1mcXQ3QjMxazdIaFRmZmFNYlJ5WEV6QXl1dFhvbFRFbEhGMXpMQUo4b1czZWFKQXlzaTVCTWJBL3I0elJ3M0xZRlY5bWdKQW5hYkN3WTdpeW12SjRvaEFJPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2NjM4NTA1CWZpbGU6VXdVTG9jay0wLjcuMC1iZXRhLjEwLWxpbnV4LWFhcmNoNjQucnBtCk84S0l0OWtnWFdhYWErdWhkWS80WVM1Z21OZDNlL21SNy9MUW5UYUtiek9sTHJielBXWGI3Q2EvL2tKY0hDN2J3WjFMdzBsUnd2czdDRXc1cjk1UEJRPT0K",
-      "url": "https://github.com/MinifyX/UwULock-Client/releases/download/v0.7.0-beta.10/UwULock-linux-arm64.rpm"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRVW4ybkpRZE1mcXBvcVB6WktxTVF1NHpwa21kZXBsWWV3aTd3Z29NZXR1Ymx6RmxNcUMrL29QTnRUNlR5WHpuUlpCTkROZzZKbXBHOUZuUlFMN0ZlUzB3amh1YzkxQlFFPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3Mzc4MDgyCWZpbGU6VXdVTG9jay0wLjcuMC1iZXRhLjEzLWxpbnV4LWFhcmNoNjQucnBtCjZXK3RZZHpDVHNpdExVOW1Ka29DaGlyOUhzQXRjTkFWZ1ZZN1dtNW9aRnF1MFg4RE5iTGxra2NSZ1lvUXlib1l1TlNJQVNnRHZXWlF6QitEWkFvcERBPT0K",
+      "url": "https://github.com/MinifyX/UwULock-Client/releases/download/v0.7.0-beta.13/UwULock-linux-arm64.rpm"
     },
     "linux-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRVW4ybkpRZE1mcXR5eEhvb1N0Q2loSW1NMWZ0S1RxWEZUVkxXWlM1T3FBcjlkcEdOTkhhZ3VIMzEyUm5JOUtEejByZ05GV2JNNHcyQ1lwV3ZSV21FRU8yQnBGM2FrYmdjPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2NjM4NTA2CWZpbGU6VXdVTG9jay1TZXR1cC0wLjcuMC1iZXRhLjEwLWxpbnV4LXg2NC5BcHBJbWFnZQprbDEzYzUrNi9TTmJZK280c2FmRmpnZWpkMEx5YVErWDhQTkVXMlBYKy9WYk1ab21vQ2wzR1lNOCtBN2dSN1gxSEUybnJqd3psZVRwOGpaTFB6T2tEQT09Cg==",
-      "url": "https://github.com/MinifyX/UwULock-Client/releases/download/v0.7.0-beta.10/UwULock-update-linux-x64.AppImage"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRVW4ybkpRZE1mcXJqWGNqQkNiOWtoRUcwaVR2V2ZpSFZ6TGZxNy9Wbm1YYk4wTE11VlJLczVHcTZYQXRnWUFOclNRU3NRcTlkaUVGK3VtR0ZWZUVBY2FZbUduYkN1K1E0PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3Mzc4MDgzCWZpbGU6VXdVTG9jay1TZXR1cC0wLjcuMC1iZXRhLjEzLWxpbnV4LXg2NC5BcHBJbWFnZQpHWkJzNkhkczFqcWFzUXBMVG5CR1FyQUdzRjdHWFBTRmM0c2ZWNEdsNzFpaUQycHo1cXdwYlVzM1NpaTUvU05Oc2tWK1J0dGNpNmFKYSsxNkRZMkFEUT09Cg==",
+      "url": "https://github.com/MinifyX/UwULock-Client/releases/download/v0.7.0-beta.13/UwULock-update-linux-x64.AppImage"
     }
   }
 }
