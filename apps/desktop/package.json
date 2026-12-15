@@ -15,6 +15,7 @@
   },
   "dependencies": {
     "@tauri-apps/api": "~2.12.5",
+    "@tauri-apps/plugin-barcode-scanner": "~2.4.6",
     "@uwusuite/design": "https://github.com/MinifyX/UwUSuite-Design/releases/download/v1.19.0/uwusuite-design-1.19.0.tgz",
     "lucide-react": "^1.52.0",
     "react": "^18.3.1",

@@ -2511,6 +2511,17 @@ pub struct TotpCode {
 }
 
 impl App {
+    /// A scanned QR code's two-step keys (`otpauth://totp/…`, or Google
+    /// Authenticator's export with several), for a new login or the
+    /// authenticator key of one being edited. Needs no unlocked vault.
+    pub fn scan_otp(&self, text: String) -> Result<uwulock_core::otp_scan::Scan> {
+        let text = Zeroizing::new(text);
+        uwulock_core::otp_scan::read(&text)
+            .ok_or_else(|| Failure::new("not-otp", "This QR code holds no authenticator key."))
+    }
+}
+
+impl App {
     pub fn totp_code(&self, id: String) -> Result<TotpCode> {
         let state = self.vault();
         state.with_unlocked(|u| {

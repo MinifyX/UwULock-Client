@@ -721,6 +721,19 @@ const handlers: Record<string, (args: Record<string, unknown>) => unknown> = {
     const remaining = 30 - (Math.floor(Date.now() / 1000) % 30);
     return { code: '482913', remaining, period: 30, next: '105277', showNext: remaining <= 10 };
   },
+  scan_otp: () => ({
+    accounts: [
+      {
+        issuer: 'Example',
+        account: 'nyu@example.com',
+        totp: 'otpauth://totp/Example:nyu%40example.com?secret=JBSWY3DPEHPK3PXP&issuer=Example',
+      },
+    ],
+    skipped: 0,
+  }),
+  decode_qr_image: () => [
+    'otpauth://totp/Example:nyu%40example.com?secret=JBSWY3DPEHPK3PXP&issuer=Example',
+  ],
   item_passkeys: ({ id }) =>
     id === 'github'
       ? [

@@ -198,7 +198,7 @@ impl Codes {
     }
 }
 
-fn plain<S: serde::Serializer>(
+pub(crate) fn plain<S: serde::Serializer>(
     value: &Zeroizing<String>,
     serializer: S,
 ) -> Result<S::Ok, S::Error> {

@@ -5,6 +5,8 @@
 //! - [`wire`] — what the server sends, as it sends it
 //! - [`vault`] — the sync, decrypted: items, folders, collections
 //! - [`totp`] — codes for items with an authenticator key
+//! - [`otp_scan`] — a scanned two-step QR code (`otpauth://`, Google
+//!   Authenticator's export) as authenticator keys
 //! - [`passkey`] — passkeys that sign in, in Bitwarden's format: a WebAuthn
 //!   authenticator's keys, authenticator data and signatures
 //! - [`generator`] — passwords and passphrases
@@ -40,6 +42,7 @@ pub mod file_request;
 pub mod generator;
 pub mod health;
 pub mod import;
+pub mod otp_scan;
 pub mod passkey;
 pub mod send;
 pub mod ssh_agent;

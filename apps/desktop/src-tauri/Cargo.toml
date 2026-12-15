@@ -27,7 +27,7 @@ tauri-build = { version = "2", features = [] }
 uwulock-bitwarden.workspace = true
 uwulock-core.workspace = true
 uwulock-authenticator.workspace = true
-uwulock-app.workspace = true
+uwulock-app = { workspace = true, features = ["qr-image"] }
 
 base64.workspace = true
 parking_lot.workspace = true
@@ -61,6 +61,9 @@ tauri-plugin-updater = { version = "2", optional = true }
 [target.'cfg(target_os = "android")'.dependencies]
 tauri-plugin-uwulock-mobile = { path = "../../../crates/tauri-plugin-uwulock-mobile" }
 tauri-plugin-haptics = "~2.3.3"
+# The camera for a two-step QR code (the page calls @tauri-apps/plugin-barcode-scanner).
+# Android only: on a computer a code comes as a picture (decode_qr_image).
+tauri-plugin-barcode-scanner = "~2.4.6"
 jni = "0.21"
 reqwest = { version = "0.12", default-features = false, features = ["rustls-tls-webpki-roots"] }
 

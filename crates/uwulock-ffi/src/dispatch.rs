@@ -34,6 +34,7 @@ pub(crate) enum Now {
     CopyGenerated(vault::CopyGenerated),
     CopyText(vault::CopyText),
     TotpCode(vault::TotpCode),
+    ScanOtp(vault::ScanOtp),
     GeneratePassword(vault::GeneratePassword),
     ItemPasskeys(vault::ItemPasskeys),
     UwuExtrasKeySeen,
@@ -185,6 +186,7 @@ pub(crate) const COMMANDS: &[&str] = &[
     "copy_generated",
     "copy_text",
     "totp_code",
+    "scan_otp",
     "generate_password",
     "item_passkeys",
     "delete_passkey",
@@ -346,6 +348,7 @@ pub(crate) fn parse(command: &str, json: &str) -> Result<Call, Failure> {
         "copy_generated" => Call::Now(Now::CopyGenerated(args(command, json)?)),
         "copy_text" => Call::Now(Now::CopyText(args(command, json)?)),
         "totp_code" => Call::Now(Now::TotpCode(args(command, json)?)),
+        "scan_otp" => Call::Now(Now::ScanOtp(args(command, json)?)),
         "generate_password" => Call::Now(Now::GeneratePassword(args(command, json)?)),
         "item_passkeys" => Call::Now(Now::ItemPasskeys(args(command, json)?)),
         "delete_passkey" => Call::Later(Later::DeletePasskey(args(command, json)?)),
@@ -496,6 +499,7 @@ pub(crate) fn run_now(app: &App, call: Now) -> Result<String, Failure> {
         Now::CopyGenerated(a) => json(app.copy_generated(a.text)?),
         Now::CopyText(a) => json(app.copy_text(a.text)?),
         Now::TotpCode(a) => json(app.totp_code(a.id)?),
+        Now::ScanOtp(a) => json(app.scan_otp(a.text)?),
         Now::GeneratePassword(a) => json(app.generate_password(a.options)?),
         Now::ItemPasskeys(a) => json(app.item_passkeys(a.id)?),
         Now::UwuExtrasKeySeen => json(app.uwu_extras_key_seen()?),
@@ -816,6 +820,12 @@ pub(crate) mod vault {
     #[serde(rename_all = "camelCase")]
     pub(crate) struct TotpCode {
         pub(crate) id: String,
+    }
+
+    #[derive(Deserialize)]
+    #[serde(rename_all = "camelCase")]
+    pub(crate) struct ScanOtp {
+        pub(crate) text: String,
     }
 
     #[derive(Deserialize)]
@@ -1456,6 +1466,7 @@ mod tests {
         ("copy_generated", r#"{"text": "x"}"#),
         ("copy_text", r#"{"text": "x"}"#),
         ("totp_code", r#"{"id": "x"}"#),
+        ("scan_otp", r#"{"text": "x"}"#),
         (
             "generate_password",
             r#"{"options": {"length": 20, "lowercase": true, "uppercase": true, "digits": true, "symbols": false, "avoidAmbiguous": false}}"#,

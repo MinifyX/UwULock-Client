@@ -7,6 +7,9 @@ license.workspace = true
 repository.workspace = true
 rust-version.workspace = true
 
+[features]
+qr-image = ["dep:image", "dep:rqrr"]
+
 [dependencies]
 uwulock-bitwarden.workspace = true
 uwulock-core.workspace = true
@@ -24,6 +27,15 @@ tracing.workspace = true
 url = "2"
 uuid.workspace = true
 zeroize.workspace = true
+# QR codes in a picture (qr_image): only the Tauri app, whose phone picks a
+# screenshot. The native Apple app reads them with Vision and leaves this out.
+image = { version = "0.25", default-features = false, features = [
+  "png",
+  "jpeg",
+  "webp",
+  "gif",
+], optional = true }
+rqrr = { version = "0.11", default-features = false, optional = true }
 
 # Files saved from a file request get `com.apple.quarantine` (setxattr).
 [target.'cfg(target_os = "macos")'.dependencies]
@@ -42,3 +54,6 @@ windows-sys = { workspace = true, features = [
   "Win32_System_Pipes",
   "Win32_System_Threading",
 ] }
+
+[dev-dependencies]
+qrcode = { version = "0.14", default-features = false }

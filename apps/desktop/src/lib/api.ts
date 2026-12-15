@@ -304,6 +304,23 @@ export const copyGenerated = (text: string) => invoke<void>('copy_generated', { 
 /** Not secret (the AutoFill protocol): a plain copy that isn't cleared. */
 export const copyText = (text: string) => invoke<void>('copy_text', { text });
 export const totpCode = (id: string) => invoke<TotpCode>('totp_code', { id });
+/** One two-step key from a QR code; `totp` is the `otpauth://totp/…` key a login stores. */
+export type ScannedAccount = { issuer: string; account: string; totp: string };
+/** `skipped`: keys that can't be used (HOTP, MD5, a broken secret). */
+export type OtpScan = { accounts: ScannedAccount[]; skipped: number };
+/**
+ * A scanned QR code's two-step keys: one `otpauth://totp/…`, or Google
+ * Authenticator's export with several. Fails with `not-otp` for any other code.
+ */
+export const scanOtp = (text: string) => invoke<OtpScan>('scan_otp', { text });
+/**
+ * The texts of the QR codes in a picture (a screenshot from the photo picker),
+ * handed to Rust as raw bytes; empty if there is none. Read them with {@link scanOtp}.
+ */
+export async function decodeQrImage(file: Blob): Promise<string[]> {
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  return invoke<string[]>('decode_qr_image', bytes);
+}
 export const generatePassword = (options: GeneratorOptions) =>
   invoke<Generated>('generate_password', { options });
 export const itemPasskeys = (id: string) => invoke<PasskeyInfo[]>('item_passkeys', { id });

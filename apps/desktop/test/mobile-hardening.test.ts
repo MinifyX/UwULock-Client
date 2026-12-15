@@ -94,7 +94,16 @@ test('the phone plugin is reachable from Rust only, and window controls only on 
   // The app's own title bar on Windows and Linux (macOS has the native app, apps/apple).
   assert.deepEqual(desktop.platforms, ['linux', 'windows']);
   assert.ok((desktop.permissions as string[]).every((p) => p.startsWith('core:window:')));
-  // Android only gets the haptics plugin's feedback.
+  // Android only gets the haptics plugin's feedback and the camera for a two-step QR code
+  // (no vibration or app settings from the scanner).
   assert.deepEqual(phone.platforms, ['android']);
-  assert.ok((phone.permissions as string[]).every((p) => p.startsWith('haptics:')));
+  const scanner = [
+    'barcode-scanner:allow-scan',
+    'barcode-scanner:allow-cancel',
+    'barcode-scanner:allow-check-permissions',
+    'barcode-scanner:allow-request-permissions',
+  ];
+  assert.ok(
+    (phone.permissions as string[]).every((p) => p.startsWith('haptics:') || scanner.includes(p)),
+  );
 });
