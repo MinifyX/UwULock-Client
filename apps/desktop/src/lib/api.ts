@@ -318,6 +318,9 @@ export const scanOtp = (text: string) => invoke<OtpScan>('scan_otp', { text });
  * handed to Rust as raw bytes; empty if there is none. Read them with {@link scanOtp}.
  */
 export async function decodeQrImage(file: Blob): Promise<string[]> {
+  // Rust refuses more than 30 MB too; checked here first so a huge file isn't read into the page.
+  if (file.size > 30 * 1024 * 1024)
+    throw { kind: 'too-large', message: 'The picture is too large.' };
   const bytes = new Uint8Array(await file.arrayBuffer());
   return invoke<string[]>('decode_qr_image', bytes);
 }

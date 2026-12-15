@@ -155,7 +155,11 @@ fn read_parameters(data: &[u8]) -> Option<ScannedAccount> {
     } else {
         format!("{}:{}", percent_encode(&issuer), percent_encode(&account))
     };
-    let mut totp = Zeroizing::new(String::with_capacity(64 + label.len() + secret.len() * 2));
+    // Room for all of it up front: growing would leave a copy of the secret behind.
+    // Fixed parts ≤ 67 bytes, the issuer parameter ≤ the label, base32 ≤ 1.6 × secret + 8.
+    let mut totp = Zeroizing::new(String::with_capacity(
+        96 + 2 * label.len() + secret.len() * 2,
+    ));
     totp.push_str("otpauth://totp/");
     totp.push_str(&label);
     totp.push_str("?secret=");
@@ -475,6 +479,19 @@ mod tests {
         let again = read(&second.totp).unwrap();
         assert_eq!(again.accounts[0].issuer, "Shop");
         assert_eq!(again.accounts[0].account, "bob");
+    }
+
+    #[test]
+    fn the_key_is_built_without_growing() {
+        // A long issuer full of characters that percent-encode to three bytes each.
+        let issuer = "é ".repeat(100);
+        let text = migration(&[parameters(b"12345678901234567890", "a", &issuer, [1, 1, 2])]);
+        let scan = read(&text).unwrap();
+        let totp = &scan.accounts[0].totp;
+        let label = format!("{}:a", percent_encode(issuer.trim()));
+        // Still the capacity it started with: no reallocation left a copy of the secret.
+        assert_eq!(totp.capacity(), 96 + 2 * label.len() + 20 * 2);
+        assert!(totp.len() <= totp.capacity());
     }
 
     #[test]

@@ -14,8 +14,9 @@ use crate::vault::{Failure, Result};
 const MAX_FILE: usize = 30 * 1024 * 1024;
 /// Width and height a decoder may claim (a 100-megapixel camera is ~12000).
 const MAX_SIDE: u32 = 16_000;
-/// What decoding one picture may allocate.
-const MAX_ALLOC: u64 = 512 * 1024 * 1024;
+/// What decoding one picture may allocate: a 50-megapixel photo (~150 MB as
+/// RGB) fits, and a phone isn't pushed out of memory.
+const MAX_ALLOC: u64 = 256 * 1024 * 1024;
 /// The longer side the QR search runs on: plenty for a code that fills a
 /// fair part of the picture, and quick on a phone.
 const SEARCH_SIDE: u32 = 2048;
@@ -24,8 +25,9 @@ const SEARCH_SIDE: u32 = 2048;
 /// the order found, each once. Empty if there is none.
 pub fn decode(bytes: &[u8]) -> Result<Vec<String>> {
     let unreadable = || Failure::new("invalid", "The picture couldn't be read.");
+    let too_large = || Failure::new("too-large", "The picture is too large.");
     if bytes.len() > MAX_FILE {
-        return Err(Failure::new("too-large", "The picture is too large."));
+        return Err(too_large());
     }
     let mut reader = image::ImageReader::new(Cursor::new(bytes))
         .with_guessed_format()
@@ -35,7 +37,10 @@ pub fn decode(bytes: &[u8]) -> Result<Vec<String>> {
     limits.max_image_height = Some(MAX_SIDE);
     limits.max_alloc = Some(MAX_ALLOC);
     reader.limits(limits);
-    let mut picture = reader.decode().map_err(|_| unreadable())?;
+    let mut picture = reader.decode().map_err(|e| match e {
+        image::ImageError::Limits(_) => too_large(),
+        _ => unreadable(),
+    })?;
     if picture.width().max(picture.height()) > SEARCH_SIDE {
         picture = picture.thumbnail(SEARCH_SIDE, SEARCH_SIDE);
     }
@@ -105,6 +110,19 @@ mod tests {
         let mut huge = png.clone();
         huge[16..20].copy_from_slice(&100_000u32.to_be_bytes());
         huge[20..24].copy_from_slice(&100_000u32.to_be_bytes());
-        assert!(decode(&huge).is_err());
+        // The IHDR chunk's CRC (type + data, bytes 12..29), so the header itself is valid.
+        let crc = huge[12..29].iter().fold(!0u32, |mut crc, &byte| {
+            crc ^= u32::from(byte);
+            for _ in 0..8 {
+                crc = if crc & 1 == 1 {
+                    (crc >> 1) ^ 0xedb8_8320
+                } else {
+                    crc >> 1
+                };
+            }
+            crc
+        });
+        huge[29..33].copy_from_slice(&(!crc).to_be_bytes());
+        assert_eq!(decode(&huge).unwrap_err().kind(), "too-large");
     }
 }
