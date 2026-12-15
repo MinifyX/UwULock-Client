@@ -85,6 +85,16 @@ AutoFill, no Safari extension, no Wi-Fi _Connect_.
   sheet whether to add the network, Android 10 suggests it; on the iPhone iOS
   asks in its own sheet (signed builds only, see
   [The phone plugin](#the-phone-plugin)). The QR code and copying work everywhere.
+- **Two-step QR codes (Android).** The scan button at a login's one-time code
+  field, or **New item → From QR code (2FA)**, reads an `otpauth://totp/…` code
+  with the camera (`tauri-plugin-barcode-scanner`, which draws the camera behind
+  the then transparent web view; the page hides everything but its frame and
+  cancel button meanwhile) or from a picture in the gallery (a screenshot, to
+  set up two-step login on the same phone; decoded in Rust, no HEIC). New item
+  fills a login with issuer, account and key. Google Authenticator's export
+  (`otpauth-migration://`) lists its accounts and, once confirmed, creates one
+  login each through the import. HOTP keys are skipped and counted: logins only
+  keep time-based codes. The camera is optional in the manifest.
 
 ## Building
 
@@ -248,3 +258,8 @@ Autofill, keine Safari-Erweiterung, kein WLAN-_Verbinden_.
   Fenster; das braucht die Berechtigung _Hotspot Configuration_ des signierten
   Builds, eine selbst signierte IPA bekommt sie nicht. QR-Code und Kopieren
   gehen überall.
+- **2FA per QR-Code (Android):** Der Scan-Knopf am Feld _Einmal-Code (TOTP)_
+  oder _Neuer Eintrag → Aus QR-Code (2FA)_ liest den Code mit der Kamera oder
+  aus einem Bild der Galerie (Screenshot, um 2FA auf demselben Handy
+  einzurichten). Der Export aus Google Authenticator legt nach Bestätigung je
+  Konto einen Login an; HOTP-Schlüssel werden übersprungen und genannt.

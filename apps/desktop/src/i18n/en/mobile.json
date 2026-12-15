@@ -18,5 +18,22 @@
   "Auf diesem Gerät ist ein Fingerabdruck oder Gesicht dazugekommen, deshalb gilt das Entsperren damit nicht mehr. Entsperre mit dem Master-Passwort und schalte es in den Einstellungen wieder ein.": "A fingerprint or face was added on this device, so unlocking with it no longer works. Unlock with the master password and switch it on again in the settings.",
   "Ordner und Typen": "Folders and types",
   "Diese Ausgabe kommt aus dem App Store und bekommt neue Versionen von dort.": "This copy comes from the App Store and gets new versions from there.",
-  "deinen Tresor zu entsperren": "unlock your vault"
+  "deinen Tresor zu entsperren": "unlock your vault",
+  "Zwei-Faktor-Schlüssel": "Two-step key",
+  "Dieser QR-Code enthält keinen Schlüssel für Einmal-Codes.": "This QR code holds no key for one-time codes.",
+  "Das Bild ist zu groß.": "The picture is too large.",
+  "Das Bild lässt sich nicht lesen.": "The picture can't be read.",
+  "1 Schlüssel übersprungen: UwULock kann nur zeitbasierte Codes (TOTP).": "1 key skipped: UwULock only does time-based codes (TOTP).",
+  "{n} Schlüssel übersprungen: UwULock kann nur zeitbasierte Codes (TOTP).": "{n} keys skipped: UwULock only does time-based codes (TOTP).",
+  "Auf dem Bild ist kein QR-Code zu sehen.": "There's no QR code in this picture.",
+  "QR-Code scannen": "Scan QR code",
+  "UwULock darf die Kamera nicht nutzen. Erlaube sie in den Android-Einstellungen unter Apps → UwULock → Berechtigungen – oder nimm einen Screenshot des QR-Codes und wähle ihn aus der Galerie.": "UwULock may not use the camera. Allow it in Android's settings under Apps → UwULock → Permissions – or take a screenshot of the QR code and pick it from the gallery.",
+  "Mit der Kamera": "With the camera",
+  "Halte die Kamera auf den QR-Code.": "Point the camera at the QR code.",
+  "Der QR-Code enthält mehrere Konten; eingetragen ist das erste.": "The QR code holds several accounts; the first one was filled in.",
+  "{n} Logins angelegt ✧": "{n} logins created ✧",
+  "Aus QR-Code (2FA)": "From QR code (2FA)",
+  "{n} Konten gefunden": "{n} accounts found",
+  "UwULock legt für jedes Konto einen Login mit seinem Einmal-Code an.": "UwULock creates a login with its one-time code for each account.",
+  "{n} Logins anlegen": "Create {n} logins"
 }

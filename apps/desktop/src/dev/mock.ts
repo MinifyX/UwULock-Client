@@ -721,16 +721,31 @@ const handlers: Record<string, (args: Record<string, unknown>) => unknown> = {
     const remaining = 30 - (Math.floor(Date.now() / 1000) % 30);
     return { code: '482913', remaining, period: 30, next: '105277', showNext: remaining <= 10 };
   },
-  scan_otp: () => ({
-    accounts: [
-      {
-        issuer: 'Example',
-        account: 'nyu@example.com',
-        totp: 'otpauth://totp/Example:nyu%40example.com?secret=JBSWY3DPEHPK3PXP&issuer=Example',
-      },
-    ],
-    skipped: 0,
-  }),
+  // A Google Authenticator export (`otpauth-migration://…`) holds several accounts.
+  scan_otp: ({ text }) => {
+    const key = (issuer: string, account: string) => ({
+      issuer,
+      account,
+      totp: `otpauth://totp/${issuer}:${encodeURIComponent(account)}?secret=JBSWY3DPEHPK3PXP&issuer=${issuer}`,
+    });
+    return String(text).startsWith('otpauth-migration:')
+      ? {
+          accounts: [
+            key('Example', 'nyu@example.com'),
+            key('Forum', 'nyu'),
+            key('Shop', 'nyu@example.org'),
+          ],
+          skipped: 1,
+        }
+      : { accounts: [key('Example', 'nyu@example.com')], skipped: 0 };
+  },
+  // The camera (Android): allowed, and a code turns up after a moment.
+  'plugin:barcode-scanner|check_permissions': () => ({ camera: 'granted' }),
+  'plugin:barcode-scanner|request_permissions': () => ({ camera: 'granted' }),
+  'plugin:barcode-scanner|scan': async () => {
+    await new Promise((resolve) => setTimeout(resolve, 3000));
+    return { content: 'otpauth-migration://offline?data=AA', format: 'QR_CODE', bounds: null };
+  },
   decode_qr_image: () => [
     'otpauth://totp/Example:nyu%40example.com?secret=JBSWY3DPEHPK3PXP&issuer=Example',
   ],

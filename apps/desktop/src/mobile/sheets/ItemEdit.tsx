@@ -15,6 +15,7 @@ import {
   vaultItem,
   type FieldKind,
   type ItemKind,
+  type ScannedAccount,
   type ItemSummary,
 } from '../../lib/api';
 import { errorText, toastError } from '../../lib/errors';
@@ -36,6 +37,7 @@ import {
   KIND_LABEL,
   SECURITY_LABEL,
 } from '../../lib/items';
+import { scannedForm } from '../../lib/otpScan';
 import { note } from '../../lib/toast';
 import {
   applyIconChoice,
@@ -55,6 +57,7 @@ import {
 } from '../../components/ItemExtras';
 import { ItemTile } from '../../components/ItemTile';
 import { playNyu } from '../../components/nyu/stage';
+import { skippedNote, useOtpScan } from '../qrScan';
 import { useMobile } from '../state';
 import { EditSurface, FieldInput, GlyphTile, RowButton, Toggle, useConfirm } from '../ui';
 import { IconPicker } from './IconPicker';
@@ -150,19 +153,26 @@ export function ItemEditSheet({
   id,
   kind,
   folderId,
+  scanned,
 }: {
   open: boolean;
   onClose: () => void;
   id: string | null;
   kind: ItemKind;
   folderId?: string | null;
+  scanned?: ScannedAccount;
 }) {
   useLanguage();
   const { data, openInTab, android } = useMobile();
   const uwu = useUwu();
   const summary: ItemSummary | null = id ? (data.byId(id) ?? null) : null;
-  const [form, setForm] = useState<Form>(() => ({ ...emptyForm(kind), folderId: folderId ?? '' }));
-  const [initial, setInitial] = useState(() => JSON.stringify(form));
+  const blank = (): Form => ({ ...emptyForm(kind), folderId: folderId ?? '' });
+  // A scanned key counts as typed: closing asks before it is lost.
+  const [form, setForm] = useState<Form>(() => ({
+    ...blank(),
+    ...(scanned && scannedForm(scanned)),
+  }));
+  const [initial, setInitial] = useState(() => JSON.stringify(blank()));
   const [loading, setLoading] = useState(Boolean(id));
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -236,6 +246,20 @@ export function ItemEditSheet({
       toastError(e);
     }
   };
+
+  // The TOTP field's scan button: the key goes in, the rest of the form stays.
+  const qr = useOtpScan((found) => {
+    const first = found.accounts[0];
+    const skipped = skippedNote(found.skipped);
+    if (!first) {
+      if (skipped) note(skipped, { tone: 'error' });
+      return;
+    }
+    set({ totp: { mode: 'value', value: first.totp } });
+    if (found.accounts.length > 1)
+      note(t('Der QR-Code enthält mehrere Konten; eingetragen ist das erste.'));
+    else if (skipped) note(skipped);
+  });
 
   const mask = async () => {
     try {
@@ -401,6 +425,15 @@ export function ItemEditSheet({
                     onChange={(totp) => set({ totp })}
                     itemId={id}
                     field="totp-secret"
+                    extra={
+                      android ? (
+                        <RowButton
+                          icon={ICONS.qrCode}
+                          label={t('QR-Code scannen')}
+                          onClick={qr.start}
+                        />
+                      ) : undefined
+                    }
                   />
                 </ListSection>
                 <ListSection header={t('Websites')}>
@@ -845,6 +878,7 @@ export function ItemEditSheet({
         />
       )}
       {confirm.element}
+      {android && qr.element}
     </>
   );
 }

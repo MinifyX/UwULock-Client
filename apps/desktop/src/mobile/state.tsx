@@ -26,6 +26,7 @@ import {
   vaultItems,
   vaultOverview,
   type ItemKind,
+  type ScannedAccount,
   type ItemSummary,
   type Overview,
   type Status,
@@ -129,8 +130,14 @@ export function useVaultData(status: Status): VaultData {
 export type AppSheet =
   /** "Neuer Eintrag": which kind. */
   | { kind: 'new' }
-  /** The editor: an item (`id`) or a new one of `type`. */
-  | { kind: 'edit'; id: string | null; type: ItemKind; folderId?: string | null }
+  /** The editor: an item (`id`) or a new one of `type`; `scanned` fills a new login from a QR code. */
+  | {
+      kind: 'edit';
+      id: string | null;
+      type: ItemKind;
+      folderId?: string | null;
+      scanned?: ScannedAccount;
+    }
   /** "Als Send teilen". */
   | { kind: 'share'; id: string }
   /** The account switcher. */
