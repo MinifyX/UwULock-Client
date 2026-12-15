@@ -16,6 +16,7 @@ struct ItemEditorView: View {
     @State private var masking = false
     @State private var confirmClose = false
     @State private var nextKey = 1000
+    @State private var otpSource: OtpScanSource?
     @FocusState private var nameFocused: Bool
 
     enum GeneratorTarget: Identifiable {
@@ -27,8 +28,10 @@ struct ItemEditorView: View {
         self.request = request
         var form = ItemForm(kind: request.kind)
         form.folderId = request.folderId ?? ""
-        _form = State(initialValue: form)
         _initial = State(initialValue: form)
+        // Filled in from a QR code: unsaved, so closing still asks.
+        if let scanned = request.scanned { form.take(scanned) }
+        _form = State(initialValue: form)
         _loading = State(initialValue: request.itemId != nil)
     }
 
@@ -68,6 +71,8 @@ struct ItemEditorView: View {
         }
         #if os(macOS)
         .frame(minWidth: 520, idealWidth: 600, minHeight: 560, idealHeight: 720)
+        #else
+        .otpScanner(source: $otpSource, onScan: { scanned($0) }, onError: { failure = $0 })
         #endif
         .interactiveDismissDisabled(dirty || busy)
         .confirmationDialog(vt("Wirklich schließen?"), isPresented: $confirmClose, titleVisibility: .visible) {
@@ -139,6 +144,19 @@ struct ItemEditorView: View {
                     : found.message
             }
         }
+    }
+
+    /// A QR code for the one-time code field: one key only (an export with several goes
+    /// through "Neuer Eintrag").
+    private func scanned(_ scan: OtpScan) {
+        guard scan.accounts.count == 1, let account = scan.accounts.first else {
+            failure = scan.accounts.isEmpty
+                ? vt("Keiner der Schlüssel lässt sich übernehmen – UwULock kann nur zeitbasierte Codes (TOTP).")
+                : vt("Der QR-Code enthält mehrere Konten. Leg sie über „Neuer Eintrag → Aus QR-Code (2FA)“ an.")
+            return
+        }
+        failure = nil
+        form.take(account)
     }
 
     private func key() -> Int {
@@ -258,7 +276,16 @@ struct ItemEditorView: View {
                 .help(vt("Passwort-Generator"))
             }
             SecretField(label: vt("Einmal-Code (TOTP)"), secret: $form.totp, itemId: itemId, field: "totp-secret",
-                        hint: vt("Der Schlüssel aus der App: Base32 oder eine otpauth://-Adresse."))
+                        hint: vt("Der Schlüssel aus der App: Base32 oder eine otpauth://-Adresse.")) {
+                #if os(iOS)
+                Menu {
+                    OtpScanButtons { otpSource = $0 }
+                } label: {
+                    UwUIcon(.qrCode, size: .sm, label: Text(vt("Einmal-Code scannen")))
+                }
+                .buttonStyle(.borderless)
+                #endif
+            }
         }
         Section(vt("Websites")) {
             ForEach($form.uris) { $row in

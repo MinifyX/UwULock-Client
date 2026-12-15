@@ -20,6 +20,12 @@ struct VaultDialogs: ViewModifier {
             .sheet(isPresented: $vault.showImport) {
                 ImportFlowView()
             }
+            .sheet(item: $vault.otpAccounts) { scan in
+                OtpAccountsSheet(scan: scan)
+            }
+            #if os(iOS)
+            .otpScanner(source: $vault.otpScan, onScan: { vault.scanned($0) }, onError: { vault.say($0, tone: .danger) })
+            #endif
             .alert(
                 vault.folderRequest?.folder == nil ? vt("Neuer Ordner") : vt("Ordner umbenennen"),
                 isPresented: Binding(
@@ -127,6 +133,52 @@ private struct ConfirmDeleteSheet: View {
         #else
         .frame(width: 440, height: 260)
         #endif
+    }
+}
+
+/// Google Authenticator's export: the accounts it holds, then a login for each.
+private struct OtpAccountsSheet: View {
+    let scan: OtpScan
+    @Environment(VaultModel.self) private var vault
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    ForEach(Array(scan.accounts.enumerated()), id: \.offset) { _, account in
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(account.issuer.isEmpty ? vt("(ohne Namen)") : account.issuer)
+                                .uwuFont(.body, weight: .medium)
+                            if !account.account.isEmpty {
+                                Text(account.account).uwuFont(.subheadline).foregroundStyle(.secondary)
+                            }
+                        }
+                        .accessibilityElement(children: .combine)
+                    }
+                } footer: {
+                    Text(scan.skipped > 0
+                        ? VaultModel.skippedText(scan.skipped)
+                        : vt("Je Konto wird ein Login mit Einmal-Code angelegt."))
+                }
+            }
+            .formStyle(.grouped)
+            .navigationTitle(vt("Konten übernehmen"))
+            #if os(iOS)
+            .navigationBarTitleDisplayMode(.inline)
+            #endif
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(vt("Abbrechen"), role: .cancel) { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(vt("\(scan.accounts.count) Logins anlegen")) {
+                        vault.addScanned(scan)
+                        dismiss()
+                    }
+                }
+            }
+        }
     }
 }
 
