@@ -65,8 +65,10 @@ adb shell am start -W -n "$package/.MainActivity"
 until_ok 15 foreground || fail "UwULock didn't come back after back"
 
 adb logcat -d > "$out/logcat.txt"
+# Not ours: System UI, and `uiautomator dump` itself (its UiAutomation thread
+# sometimes dies on the emulator while dump_ui retries).
 if grep -E "FATAL EXCEPTION|UnsatisfiedLinkError|panicked at|SIGABRT|Abort message" "$out/logcat.txt" \
-  | grep -v "com.android.systemui" > "$out/crashes.txt"; then
+  | grep -v -e "com.android.systemui" -e "FATAL EXCEPTION: UiAutomation" > "$out/crashes.txt"; then
   fail "Crash in the log, see crashes.txt"
   cat "$out/crashes.txt"
 fi
