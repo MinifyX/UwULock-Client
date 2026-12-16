@@ -7,3 +7,7 @@ packages:
 # `--frozen-lockfile` it refuses by failing, so CI cannot install without it.
 allowBuilds:
   esbuild: true
+
+# Babel pins semver ^6.3.1; 6.3.1 has a ReDoS in range parsing (Dependabot #54).
+overrides:
+  semver@6: ^6.3.2
