@@ -1,6 +1,6 @@
 import { Icon, ICONS } from '@uwusuite/design';
 import { useEffect, useMemo, useState } from 'react';
-import { NyuScene } from '@desktop/components/nyu/scenes';
+import { NyuScene } from '@uwusuite/design';
 import { N_, t } from '../../shared/i18n';
 import { ItemIcon } from '../icons';
 import type { ItemKind, ItemSummary, Overview, StatusMessage } from '../../shared/protocol';

@@ -1,6 +1,6 @@
 import { Button, ICONS, IconButton, Tag } from '@uwusuite/design';
 import { useCallback, useEffect, useState } from 'react';
-import { NyuScene } from '@desktop/components/nyu/scenes';
+import { NyuScene } from '@uwusuite/design';
 import { t } from '../../shared/i18n';
 import { ItemIcon } from '../icons';
 import type { ItemSummary, PendingSave, StatusMessage, TabItems } from '../../shared/protocol';

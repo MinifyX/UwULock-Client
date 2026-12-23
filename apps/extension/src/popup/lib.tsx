@@ -197,8 +197,11 @@ export function serverUrlError(code: string): string {
 
 // ── Toasts ────────────────────────────────────────────────
 
-/** @uwusuite/design's toasts, one at a time and quicker: most answer a click just made. */
-const toasts = createToasts({ infoMs: 2600, errorMs: 6000, max: 1 });
+/**
+ * @uwusuite/design's toasts, notes quicker (most answer a click just made); errors stay until
+ * closed, repeats count up (the package's rules since 2.7).
+ */
+const toasts = createToasts({ infoMs: 2600 });
 
 export function toast(text: string, tone: 'info' | 'error' = 'info') {
   toasts.show(text, { tone });

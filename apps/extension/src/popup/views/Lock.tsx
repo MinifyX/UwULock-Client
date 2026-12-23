@@ -1,6 +1,6 @@
 import { Button } from '@uwusuite/design';
 import { useState, type FormEvent } from 'react';
-import { NyuScene } from '@desktop/components/nyu/scenes';
+import { NyuScene } from '@uwusuite/design';
 import { t } from '../../shared/i18n';
 import type { Status } from '../../shared/protocol';
 import { logout, switchAccount, unlock, unlockWithPin } from '../api';

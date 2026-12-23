@@ -48,7 +48,7 @@ import {
 import { toast } from '../lib/toast';
 import { ContextMenu } from './ContextMenu';
 import { Modal } from './Modal';
-import { NyuScene } from './nyu/scenes';
+import { NyuScene } from '@uwusuite/design';
 import {
   authLabel,
   GroupEditor,

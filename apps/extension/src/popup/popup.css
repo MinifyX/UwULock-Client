@@ -192,7 +192,8 @@ a.add-line:hover {
 }
 
 .empty-scene.small {
-  width: 170px;
+  height: 110px;
+  width: auto;
 }
 
 .empty-line {
@@ -550,7 +551,8 @@ input[type='radio']:hover:not(:disabled) {
 }
 
 .login-scene {
-  width: 200px;
+  height: 120px;
+  width: auto;
   margin: calc(-1 * var(--uwu-space-2)) 0 calc(-1 * var(--uwu-space-3));
 }
 
@@ -559,7 +561,8 @@ input[type='radio']:hover:not(:disabled) {
 }
 
 .lock-view .lock-scene {
-  width: 190px;
+  height: 120px;
+  width: auto;
   align-self: center;
   margin: 0;
 }
@@ -701,7 +704,7 @@ input[type='radio']:hover:not(:disabled) {
 /* Nyu's cameos sit above the tab bar. */
 .popup .nyu-stage {
   bottom: 64px;
-  width: 120px;
+  width: 80px;
 }
 
 /* A canary's hits, under its row. */

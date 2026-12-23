@@ -12,7 +12,7 @@ import {
   ICONS,
   ListRow,
   ListSection,
-  Nyu as SuiteNyu,
+  NyuScene,
   setHapticsEnabled,
   type FontChoice,
 } from '@uwusuite/design';
@@ -1073,7 +1073,7 @@ function AboutPage() {
   return (
     <Page title={t('Über UwULock')} largeTitle>
       <div className="m-hero">
-        <SuiteNyu shell="lock" size={76} mood="happy" title="Nyu" />
+        <NyuScene name="about" size={76} />
         <h2>UwULock</h2>
         <p className="m-hero-sub">{t('Version {version}', { version: pkg.version })}</p>
       </div>

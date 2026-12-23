@@ -1,15 +1,15 @@
 /**
  * Short notes: "Copied", "Synced". @uwusuite/design's toasts (`<Toaster>` in
  * App.tsx on a computer, `<MobileToaster>` on phones and iPads: a glass toast
- * at the top, Android's snackbar at the bottom), one at a time — a new one
- * replaces the old — and quicker than the package's default, because most of
- * them answer a click that was just made.
+ * at the top, Android's snackbar at the bottom). Notes go quicker than the
+ * package's default, because most of them answer a click that was just made;
+ * errors stay until closed and repeats count up (the package's rules since 2.7).
  */
 
 import { createToasts } from '@uwusuite/design';
 import type { ReactNode } from 'react';
 
-export const toasts = createToasts({ infoMs: 2600, errorMs: 6000, max: 1 });
+export const toasts = createToasts({ infoMs: 2600 });
 
 export function toast(text: string, tone: 'info' | 'error' = 'info') {
   toasts.show(text, { tone });

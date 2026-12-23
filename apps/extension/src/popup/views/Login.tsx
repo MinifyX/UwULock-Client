@@ -1,6 +1,6 @@
 import { Button, ICONS, Segmented } from '@uwusuite/design';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { NyuScene } from '@desktop/components/nyu/scenes';
+import { NyuScene } from '@uwusuite/design';
 import { normalizeServerUrl } from '../../background/server';
 import { N_, t } from '../../shared/i18n';
 import type {

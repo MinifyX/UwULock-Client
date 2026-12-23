@@ -2,6 +2,7 @@ import { Icon, ICONS, TitleBar as SuiteTitleBar, TitleBarAction, Wordmark } from
 import { useTauriWindow } from '@uwusuite/design/tauri';
 import type { MouseEvent, ReactNode } from 'react';
 import { t, useLanguage } from '../lib/i18n';
+import { AppSymbol } from './AppSymbol';
 import { isMobile } from '../lib/platform';
 import { desktop, withKeys } from '../lib/shortcuts';
 
@@ -24,7 +25,7 @@ function leaveDoubleClickToTauri(event: MouseEvent) {
 }
 
 function Brand() {
-  return <Wordmark product="Lock" shell="lock" className="text-body" />;
+  return <Wordmark product="Lock" icon={<AppSymbol />} className="text-body" />;
 }
 
 function SettingsAction({ onSettings }: { onSettings: () => void }) {

@@ -7,7 +7,7 @@ import { t, useLanguage } from '../lib/i18n';
 import { isMobile } from '../lib/platform';
 import { unlockLabel, unlockPrompt } from '../lib/unlock';
 import { Modal } from './Modal';
-import { NyuScene } from './nyu/scenes';
+import { NyuScene } from '@uwusuite/design';
 import { PasswordInput } from './PasswordInput';
 
 type Props = {

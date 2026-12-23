@@ -18,7 +18,7 @@ import { errorText } from '../lib/errors';
 import { N_, t, useLanguage } from '../lib/i18n';
 import { isMobile } from '../lib/platform';
 import { updateSettings, useSettings } from '../lib/settings';
-import { NyuScene } from './nyu/scenes';
+import { NyuScene } from '@uwusuite/design';
 import { PasswordInput } from './PasswordInput';
 
 type Props = {

@@ -37,7 +37,7 @@ import { CanaryDialog } from './CanaryDialog';
 import { MaskedDialog } from './MaskedDialog';
 import { SendsDialog } from './SendsDialog';
 import { Modal } from './Modal';
-import { NyuScene } from './nyu/scenes';
+import { NyuScene } from '@uwusuite/design';
 import { SPACE_TITLE, SuitePane } from './SuitePane';
 import { withKeys } from '../lib/shortcuts';
 import type { SuiteSpace } from '../lib/suiteModel';

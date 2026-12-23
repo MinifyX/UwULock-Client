@@ -16,7 +16,7 @@ import { readCredentialExchange } from '../lib/import/cxf';
 import { importErrorText, parsedFromCollected } from '../lib/import/run';
 import type { Parsed } from '../lib/import/types';
 import { ImportDialog } from './ImportDialog';
-import { Nyu } from './nyu/Nyu';
+import { Nyu } from '@uwusuite/design';
 
 export function CredentialExchangeCard({
   unlocked,
@@ -85,7 +85,7 @@ export function CredentialExchangeCard({
   return (
     <aside className="update-hint autofill-card exchange-card" aria-live="polite">
       <div className="update-hint-head">
-        <Nyu size={40} mood="sparkle" title="Nyu" />
+        <Nyu pose="glitzer" size={40} />
         <div>
           <p className="update-hint-title">{t('Daten aus Apple Passwörter übernehmen?')}</p>
           <p className="update-hint-meta">

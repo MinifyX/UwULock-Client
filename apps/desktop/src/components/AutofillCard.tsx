@@ -17,7 +17,7 @@ import {
 } from '../lib/autofill';
 import { errorText } from '../lib/errors';
 import { t, useLanguage } from '../lib/i18n';
-import { Nyu } from './nyu/Nyu';
+import { Nyu } from '@uwusuite/design';
 
 export function AutofillCard({ unlocked }: { unlocked: boolean }) {
   useLanguage();
@@ -62,7 +62,7 @@ export function AutofillCard({ unlocked }: { unlocked: boolean }) {
   return (
     <aside className="update-hint autofill-card" aria-live="polite">
       <div className="update-hint-head">
-        <Nyu size={40} mood="sparkle" title="Nyu" />
+        <Nyu pose="glitzer" size={40} />
         <div>
           <p className="update-hint-title">{title}</p>
           <p className="update-hint-meta">{text}</p>
