@@ -105,7 +105,7 @@ const { version } = JSON.parse(
   if (setup.version !== version) fail(`apps/setup says ${setup.version}, the app says ${version}.`);
 }
 
-// Nyu's poses come from the private Nyu repo (nyu-assets in CI, NYU_TOKEN). Without them the
+// Nyu's poses come from the public Nyu repo (nyu-assets in CI, `require: true`). Without them the
 // build works but shows no Nyu: say so, or a local build ships without her unnoticed.
 for (const app of ['desktop', 'setup'])
   if (!existsSync(join(root, 'apps', app, 'public/nyu/uwu.json')))

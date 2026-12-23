@@ -97,10 +97,10 @@ installer (`apps/setup`) is always light, on the tile gradient (package
 ## Nyu
 
 Nyu is the package's painted Nyu (design 2.x, package `docs/nyu.md`): the poses
-are private and come from the Nyu repo. `main.tsx` of the app, the setup and the
+come from the public Nyu repo (all rights reserved). `main.tsx` of the app, the setup and the
 popup calls `loadNyuPoses('/nyu/', { app: 'schloss' })`; release builds fill
-`public/nyu/` with the `nyu-assets` action and the secret `NYU_TOKEN`. Without
-it there is no Nyu at all (no outlines). For a local look, copy `assets/*.webp`
+`public/nyu/` with the `nyu-assets` action (`require: true`: no build without Nyu). Without
+them there is no Nyu at all (no outlines). For a local look, copy `assets/*.webp`
 and `uwu.json` of the Nyu repo into `apps/desktop/public/nyu/` (gitignored).
 The title bar and the about page show the app icon's sticker
 (`components/AppSymbol.tsx`), never Nyu.

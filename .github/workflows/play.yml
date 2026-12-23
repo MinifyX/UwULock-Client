@@ -68,10 +68,10 @@ jobs:
         with:
           shared-key: play
       - run: pnpm install --frozen-lockfile
-      # Nyu's painted poses (private repo); without the secret NYU_TOKEN there is no Nyu.
-      - uses: MinifyX/UwUSuite-Design/.github/actions/nyu-assets@v2.9.1
+      # Nyu's painted poses (public MinifyX/Nyu); `require` fails the build instead of shipping without Nyu.
+      - uses: MinifyX/UwUSuite-Design/.github/actions/nyu-assets@v2.12.1
         with:
-          token: ${{ secrets.NYU_TOKEN }}
+          require: true
           path: apps/desktop/public/nyu
 
       - name: Version code
