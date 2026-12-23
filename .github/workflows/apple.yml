@@ -367,10 +367,10 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile --filter @uwulock/setup... --filter @uwulock/desktop # setup imports from apps/desktop/src
-      # Nyu's painted poses (private repo); without the secret NYU_TOKEN there is no Nyu.
-      - uses: MinifyX/UwUSuite-Design/.github/actions/nyu-assets@v2.9.1
+      # Nyu's painted poses (public MinifyX/Nyu); `require` fails the build instead of shipping without Nyu.
+      - uses: MinifyX/UwUSuite-Design/.github/actions/nyu-assets@v2.12.1
         with:
-          token: ${{ secrets.NYU_TOKEN }}
+          require: true
           path: apps/setup/public/nyu
       - uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # stable
         with:
