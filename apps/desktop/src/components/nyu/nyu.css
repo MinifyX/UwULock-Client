@@ -25,7 +25,7 @@
   animation: none !important;
 }
 
-.nyu-stage [class^='nyu-c-'] {
+.nyu-stage [class*='nyu-c-'] {
   transform-origin: 50% 100%;
   animation-duration: var(--nyu-cameo-ms, 1500ms);
   animation-fill-mode: both;

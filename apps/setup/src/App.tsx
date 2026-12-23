@@ -148,7 +148,8 @@ function Stage({
     <div className="animate-slide-up flex w-full flex-col items-center">
       <div
         className={clsx(
-          'flex justify-center pt-1 transition-[height] duration-300',
+          // No pose (an error, or a build without Nyu): no empty stage above the text.
+          'flex justify-center pt-1 transition-[height] duration-300 empty:h-0 empty:pt-0',
           compact ? 'h-[110px]' : 'h-[180px]',
         )}
       >

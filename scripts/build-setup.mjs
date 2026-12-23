@@ -105,6 +105,14 @@ const { version } = JSON.parse(
   if (setup.version !== version) fail(`apps/setup says ${setup.version}, the app says ${version}.`);
 }
 
+// Nyu's poses come from the private Nyu repo (nyu-assets in CI, NYU_TOKEN). Without them the
+// build works but shows no Nyu: say so, or a local build ships without her unnoticed.
+for (const app of ['desktop', 'setup'])
+  if (!existsSync(join(root, 'apps', app, 'public/nyu/uwu.json')))
+    console.warn(
+      `${process.env.GITHUB_ACTIONS ? '::warning::' : '\n! '}apps/${app}/public/nyu has no Nyu poses: this build shows no Nyu (docs: UwUSuite-Design docs/nyu.md).`,
+    );
+
 const release = join(root, 'target', ...(target ? [target] : []), 'release');
 const bundles = join(release, 'bundle');
 const out = join(root, 'target', 'installers');
