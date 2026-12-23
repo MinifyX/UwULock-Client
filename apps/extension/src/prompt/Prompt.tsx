@@ -4,12 +4,12 @@
  * take over. Locked first? Then it unlocks here.
  */
 
-import { Button, Icon, ICONS } from '@uwusuite/design';
+import { Button, Icon, ICONS, PasswordInput } from '@uwusuite/design';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { t } from '../shared/i18n';
 import type { PasskeyDecision, PasskeyPrompt } from '../shared/protocol';
 import { passkeyDecide, passkeyPrompt } from '../popup/api';
-import { errorText, PasswordInput, useSettings, useStatus } from '../popup/lib';
+import { errorText, useSettings, useStatus } from '../popup/lib';
 import { LockView } from '../popup/views/Lock';
 import { LoginView } from '../popup/views/Login';
 import { useArmed } from './armed';
@@ -181,7 +181,13 @@ export function Prompt({ id }: { id: string }) {
       {needsPassword && (
         <label className="field">
           <span>{t('Master-Passwort')}</span>
-          <PasswordInput value={password} onChange={setPassword} autoFocus disabled={busy} />
+          <PasswordInput
+            className="password-input"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            autoFocus
+            disabled={busy}
+          />
           <small className="field-hint">
             {t('Die Seite oder der Eintrag verlangt, dass du es bestätigst.')}
           </small>

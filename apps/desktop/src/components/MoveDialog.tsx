@@ -1,5 +1,5 @@
 import { listen } from '@tauri-apps/api/event';
-import { Button, Segmented, SettingRow } from '@uwusuite/design';
+import { Button, PasswordInput, Segmented, SettingRow } from '@uwusuite/design';
 import { useEffect, useState, type FormEvent } from 'react';
 import type { ServerKind, TwoFactorMethod } from '../lib/api';
 import { errorText } from '../lib/errors';
@@ -24,7 +24,6 @@ import {
 } from '../lib/moving';
 import { NewDevice, TwoFactor, type CodeActions } from './LoginScreen';
 import { Modal } from './Modal';
-import { PasswordInput } from './PasswordInput';
 import { NyuBusy } from './nyu/stage';
 
 const CODES: CodeActions<MoveStep> = {
@@ -368,7 +367,13 @@ function SourceLogin({
       </label>
       <label className="field">
         <span>{t('Master-Passwort')}</span>
-        <PasswordInput value={password} onChange={setPassword} disabled={busy} autoComplete="off" />
+        <PasswordInput
+          className="password-input"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          disabled={busy}
+          autoComplete="off"
+        />
       </label>
       {error && (
         <p className="form-error" role="alert">

@@ -1,5 +1,14 @@
 import { listen } from '@tauri-apps/api/event';
-import { Button, Icon, IconButton, ICONS, NavIndicator } from '@uwusuite/design';
+import {
+  Button,
+  Icon,
+  IconButton,
+  ICONS,
+  Menu,
+  type MenuEntry,
+  NavIndicator,
+  NyuScene,
+} from '@uwusuite/design';
 import type { LucideIcon } from 'lucide-react';
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -26,7 +35,6 @@ import { useSettings } from '../lib/settings';
 import { toast } from '../lib/toast';
 import { has, loadIcons, openWebVaultAt, useUwu } from '../lib/uwu';
 import { AccountCard } from './AccountCard';
-import { ContextMenu, type MenuItem } from './ContextMenu';
 import { FileRequestsDialog } from './FileRequestsDialog';
 import { HealthPane } from './HealthPane';
 import { ItemDetail } from './ItemDetail';
@@ -37,7 +45,6 @@ import { CanaryDialog } from './CanaryDialog';
 import { MaskedDialog } from './MaskedDialog';
 import { SendsDialog } from './SendsDialog';
 import { Modal } from './Modal';
-import { NyuScene } from '@uwusuite/design';
 import { SPACE_TITLE, SuitePane } from './SuitePane';
 import { withKeys } from '../lib/shortcuts';
 import type { SuiteSpace } from '../lib/suiteModel';
@@ -281,7 +288,7 @@ export function VaultScreen({ status, searchRef, onAddAccount }: Props) {
     </li>
   );
 
-  const folderActions = (id: string): MenuItem[] => {
+  const folderActions = (id: string): MenuEntry[] => {
     const folder = overview?.folders.find((f) => f.id === id);
     if (!folder) return [];
     return [
@@ -765,11 +772,11 @@ export function VaultScreen({ status, searchRef, onAddAccount }: Props) {
       )}
 
       {newMenu && (
-        <ContextMenu
-          x={newMenu.x}
-          y={newMenu.y}
+        <Menu
+          open
+          at={{ x: newMenu.x, y: newMenu.y }}
           label={t('Neuer Eintrag')}
-          onClose={() => setNewMenu(null)}
+          onOpenChange={(open) => !open && setNewMenu(null)}
           items={TYPES.map((type) => ({
             label: t(KIND_LABEL[type.type]),
             icon: type.icon,
@@ -779,11 +786,11 @@ export function VaultScreen({ status, searchRef, onAddAccount }: Props) {
       )}
 
       {folderMenu && (
-        <ContextMenu
-          x={folderMenu.x}
-          y={folderMenu.y}
+        <Menu
+          open
+          at={{ x: folderMenu.x, y: folderMenu.y }}
           label={t('Ordner')}
-          onClose={() => setFolderMenu(null)}
+          onOpenChange={(open) => !open && setFolderMenu(null)}
           items={folderActions(folderMenu.id)}
         />
       )}

@@ -1,10 +1,10 @@
-import { Button, IconButton, ICONS } from '@uwusuite/design';
+import { Button, IconButton, ICONS, PasswordInput } from '@uwusuite/design';
 import { useEffect, useState, type FormEvent } from 'react';
 import { playNyu } from '@desktop/components/nyu/stage';
 import { N_, t, locale } from '../../shared/i18n';
 import type { ItemDetail, ShareableField, SharedSend } from '../../shared/protocol';
 import { copyText, shareFields, shareItem, vaultItem } from '../api';
-import { errorText, PasswordInput, toast, toastError, useSettings } from '../lib';
+import { errorText, toast, toastError, useSettings } from '../lib';
 import { BackBar, IDENTITY_LABEL } from './Detail';
 
 const LABELS: Record<string, string> = {
@@ -294,10 +294,11 @@ export function ShareView({
       <div className="field">
         <span>{t('Passwort (freiwillig)')}</span>
         <PasswordInput
+          className="password-input"
           value={password}
-          onChange={setPassword}
+          onChange={(e) => setPassword(e.target.value)}
           autoComplete="new-password"
-          label={t('Passwort (freiwillig)')}
+          aria-label={t('Passwort (freiwillig)')}
         />
       </div>
       {error && <p className="form-error">{error}</p>}

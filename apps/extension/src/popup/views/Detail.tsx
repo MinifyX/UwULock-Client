@@ -1,4 +1,4 @@
-import { Button, Icon, IconButton, ICONS } from '@uwusuite/design';
+import { Button, Icon, IconButton, ICONS, PasswordInput } from '@uwusuite/design';
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { playNyu } from '@desktop/components/nyu/stage';
 import { QrCode } from '@desktop/components/QrCode';
@@ -25,7 +25,6 @@ import {
   Colored,
   copiedText,
   errorText,
-  PasswordInput,
   spacedCode,
   toast,
   toastError,
@@ -252,7 +251,13 @@ function Reprompt({ id, onDone }: { id: string; onDone: () => void }) {
       <p className="dialog-lead">
         {t('Dieser Eintrag ist geschützt. Gib dein Master-Passwort ein, um ihn zu sehen.')}
       </p>
-      <PasswordInput value={password} onChange={setPassword} autoFocus disabled={busy} />
+      <PasswordInput
+        className="password-input"
+        value={password}
+        onChange={(e) => setPassword(e.target.value)}
+        autoFocus
+        disabled={busy}
+      />
       {error && <p className="form-error">{error}</p>}
       <div className="form-actions">
         <span className="spacer" />

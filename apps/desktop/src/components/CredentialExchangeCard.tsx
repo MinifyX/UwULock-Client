@@ -6,7 +6,7 @@
  * iPad that is Settings → Importieren (lib/credentialExchange.ts), elsewhere the import dialog.
  */
 
-import { Button } from '@uwusuite/design';
+import { Button, Nyu } from '@uwusuite/design';
 import { invoke } from '@tauri-apps/api/core';
 import { useEffect, useState } from 'react';
 import { t, useLanguage } from '../lib/i18n';
@@ -16,7 +16,6 @@ import { readCredentialExchange } from '../lib/import/cxf';
 import { importErrorText, parsedFromCollected } from '../lib/import/run';
 import type { Parsed } from '../lib/import/types';
 import { ImportDialog } from './ImportDialog';
-import { Nyu } from '@uwusuite/design';
 
 export function CredentialExchangeCard({
   unlocked,

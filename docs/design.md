@@ -87,45 +87,51 @@ installer (`apps/setup`) is always light, on the tile gradient (package
   `pnpm --filter @uwulock/desktop icons` (`uwu-icons --mobile`), which sets
   the Dock icon into Apple's grid and writes the iOS set (flattened onto white
   afterwards, the App Store takes no transparency; CI copies it into
-  the Xcode project). Android's adaptive launcher icon, with its themed layer,
-  is kept by hand in `gen/android`; the extension's icons are in
-  `apps/extension/public/icons`.
+  the Xcode project). The icons are the suite's sticker icons (package
+  `docs/app-icons.md`, `brand/app-icons-v2`); `uwulock-symbol.svg` is the
+  sticker alone, the mono symbol stays the old one until the package has new
+  ones. Android's adaptive launcher icon (the sticker in the safe zone, the old
+  mono layer for themed icons), the native app's `AppIcon.appiconset` and the
+  extension's `apps/extension/public/icons` are rendered from the same SVGs.
 
-## Nyu, the padlock cat
+## Nyu
 
-Nyu's hull is a **padlock** here: the lilac shackle arches up between her
-ears, a keyhole sits on her forehead, and the plate on the lock body is her
-face. The ears, the face, the sticker edge and the palette are the package's
-(`NyuEars`, `NyuFace`, `Sticker`, `NYU`); the padlock shell is
-`components/nyu/Nyu.tsx`, and the package's catalogue draws the same cat
-(`shell="lock"`).
+Nyu is the package's painted Nyu (design 2.x, package `docs/nyu.md`): the poses
+are private and come from the Nyu repo. `main.tsx` of the app, the setup and the
+popup calls `loadNyuPoses('/nyu/', { app: 'schloss' })`; release builds fill
+`public/nyu/` with the `nyu-assets` action and the secret `NYU_TOKEN`. Without
+it there is no Nyu at all (no outlines). For a local look, copy `assets/*.webp`
+and `uwu.json` of the Nyu repo into `apps/desktop/public/nyu/` (gitignored).
+The title bar and the about page show the app icon's sticker
+(`components/AppSymbol.tsx`), never Nyu.
 
-**Scenes** (`NyuScene`, 320 × 220, the app's own):
+**Scenes** (the package's `NyuScene`):
 
-| Scene   | When                               |
-| ------- | ---------------------------------- |
-| Welcome | The login screen                   |
-| Keys    | Two-step login                     |
-| Sleepy  | The lock screen, an empty section  |
-| Vault   | No item picked — Nyu holds her key |
-| Pick    | An empty vault                     |
-| Puzzled | A search without results           |
+| Scene   | When                              |
+| ------- | --------------------------------- |
+| welcome | The login screen                  |
+| keys    | Two-step login                    |
+| sleepy  | The lock screen, an empty section |
+| vault   | No item picked                    |
+| pick    | An empty vault                    |
+| puzzled | A search without results          |
+| about   | Über UwULock (the `schloss` pose) |
 
-**Appearances** (`nyu/stage.tsx`): short scenes, about a second and a half,
-in a corner of the window. They take no clicks, never move the layout, and a
-new one replaces the playing one.
+**Appearances** (`nyu/stage.tsx`): one painted pose, about a second and a
+half, in a corner of the window. They take no clicks, never move the layout,
+and a new one replaces the playing one.
 
-| Appearance | When                              | Reduced motion |
-| ---------- | --------------------------------- | -------------- |
-| saved      | An item saved: a tick on its card | still          |
-| copied     | A value copied (at most every 6s) | none           |
-| trashed    | An item into the trash            | still          |
-| shared     | A Send made: a paper plane        | still          |
-| unlocked   | The vault opened                  | none           |
-| checked    | The password check done           | still          |
-| generated  | _Neu würfeln_: the die tumbles    | none           |
+| Appearance | Pose         | When                              | Reduced motion |
+| ---------- | ------------ | --------------------------------- | -------------- |
+| saved      | `froh`       | An item saved                     | still          |
+| copied     | `zwinkert`   | A value copied (at most every 6s) | none           |
+| trashed    | `papierkorb` | An item into the trash            | still          |
+| shared     | `verschickt` | A Send made                       | still          |
+| unlocked   | `schloss`    | The vault opened                  | none           |
+| checked    | `jubelt`     | The password check done           | still          |
+| generated  | `glitzer`    | _Neu würfeln_                     | none           |
 
-Waiting shows `NyuBusy`: Nyu bobbing next to three blinking dots.
+Waiting shows the package's `NyuBusy` (`wartet`, floating, with its line).
 
 ## Tone of voice
 

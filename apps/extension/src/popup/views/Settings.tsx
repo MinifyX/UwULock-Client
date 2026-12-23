@@ -1,4 +1,13 @@
-import { Button, Icon, IconButton, ICONS, isFontChoice, Segmented, Switch } from '@uwusuite/design';
+import {
+  Button,
+  Icon,
+  IconButton,
+  ICONS,
+  isFontChoice,
+  PasswordInput,
+  Segmented,
+  Switch,
+} from '@uwusuite/design';
 import { useState, type ReactNode } from 'react';
 import { FontPicker } from '@desktop/components/FontPicker';
 import { ext, isSafari } from '../../shared/browser';
@@ -8,7 +17,6 @@ import { logout, setPin, setSettings, switchAccount, syncNow } from '../api';
 import {
   ago,
   errorText,
-  PasswordInput,
   publishSettings,
   toast,
   toastError,
@@ -441,11 +449,12 @@ function PinForm({ onDone }: { onDone: () => void }) {
       }}
     >
       <PasswordInput
+        className="password-input"
         value={pin}
-        onChange={setPinValue}
+        onChange={(e) => setPinValue(e.target.value)}
         autoFocus
         autoComplete="off"
-        label={t('PIN')}
+        aria-label={t('PIN')}
         placeholder={afterRestart ? t('Mindestens sechs Zeichen') : t('Mindestens vier Zeichen')}
       />
       <label className="check">

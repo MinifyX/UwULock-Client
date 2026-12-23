@@ -1,4 +1,4 @@
-import { Button, ICONS } from '@uwusuite/design';
+import { Button, ICONS, NyuScene, PasswordInput } from '@uwusuite/design';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { failure, logout, switchAccount, unlock, unlockWithHello, type Status } from '../lib/api';
 import { errorText, toastError } from '../lib/errors';
@@ -7,8 +7,6 @@ import { t, useLanguage } from '../lib/i18n';
 import { isMobile } from '../lib/platform';
 import { unlockLabel, unlockPrompt } from '../lib/unlock';
 import { Modal } from './Modal';
-import { NyuScene } from '@uwusuite/design';
-import { PasswordInput } from './PasswordInput';
 
 type Props = {
   status: Status;
@@ -99,8 +97,9 @@ export function LockScreen({ status, onUnlocked, onLoggedOut, onAddAccount }: Pr
         <label className="field">
           <span>{t('Master-Passwort')}</span>
           <PasswordInput
+            className="password-input"
             value={password}
-            onChange={setPassword}
+            onChange={(e) => setPassword(e.target.value)}
             autoFocus={!autoAsk}
             disabled={busy}
           />

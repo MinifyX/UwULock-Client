@@ -1,6 +1,5 @@
-import { Button, ICONS, Segmented } from '@uwusuite/design';
+import { Button, ICONS, NyuScene, PasswordInput, Segmented } from '@uwusuite/design';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { NyuScene } from '@uwusuite/design';
 import { normalizeServerUrl } from '../../background/server';
 import { N_, t } from '../../shared/i18n';
 import type {
@@ -22,7 +21,7 @@ import {
   requestServerPermission,
 } from '../api';
 import { RequestFailed } from '../../shared/messages';
-import { errorText, PasswordInput, serverUrlError, WIDE_SEGMENTED } from '../lib';
+import { errorText, serverUrlError, WIDE_SEGMENTED } from '../lib';
 
 const METHOD_LABEL: Record<TwoFactorMethod['kind'], string> = {
   authenticator: N_('Authenticator-App'),
@@ -209,8 +208,9 @@ export function LoginView({
           <label className="field">
             <span>{t('Master-Passwort')}</span>
             <PasswordInput
+              className="password-input"
               value={password}
-              onChange={setPassword}
+              onChange={(e) => setPassword(e.target.value)}
               autoFocus={Boolean(email && (kind !== 'self-hosted' || url))}
               disabled={Boolean(busy)}
             />

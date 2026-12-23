@@ -1,4 +1,4 @@
-import { Button, ICONS, IconButton, Segmented } from '@uwusuite/design';
+import { Button, IconButton, ICONS, PasswordInput, Segmented } from '@uwusuite/design';
 import { useEffect, useState, type FormEvent } from 'react';
 import { playNyu } from '@desktop/components/nyu/stage';
 import { N_, t } from '../../shared/i18n';
@@ -11,15 +11,7 @@ import type {
   Status,
 } from '../../shared/protocol';
 import { createMasked, generate, revealField, saveItem, vaultItem, vaultOverview } from '../api';
-import {
-  errorText,
-  PasswordInput,
-  toast,
-  toastError,
-  useSettings,
-  uwuFeature,
-  WIDE_SEGMENTED,
-} from '../lib';
+import { errorText, toast, toastError, useSettings, uwuFeature, WIDE_SEGMENTED } from '../lib';
 import { BackBar, IDENTITY_LABEL, KIND_LABEL } from './Detail';
 
 export type EditorTarget = { id: string | null; kind: ItemKind; name?: string; uri?: string };
@@ -302,8 +294,9 @@ export function Editor({
             <span>{t('Passwort')}</span>
             <div className="inline-controls">
               <PasswordInput
+                className="password-input"
                 value={password ?? ''}
-                onChange={setPassword}
+                onChange={(e) => setPassword(e.target.value)}
                 autoComplete="new-password"
                 placeholder={password === null && loaded?.login?.hasPassword ? keep : undefined}
               />

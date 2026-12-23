@@ -5,7 +5,7 @@
  */
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Button, Hint, Icon, IconButton, ICONS, Segmented } from '@uwusuite/design';
+import { Button, Hint, Icon, IconButton, ICONS, Menu, Segmented } from '@uwusuite/design';
 import { copyGenerated, type ItemDetail as Detail, type ItemSummary } from '../lib/api';
 import { errorText, toastError } from '../lib/errors';
 import { isItemExcluded, setIgnored } from '../lib/health';
@@ -34,7 +34,6 @@ import {
   type SendOptions,
   type Version,
 } from '../lib/uwu';
-import { ContextMenu } from './ContextMenu';
 import { Modal } from './Modal';
 import { LibraryDialog } from './OwnIconPicker';
 import { NyuBusy, playNyu } from './nyu/stage';
@@ -138,11 +137,11 @@ export function IconMenu({ summary, detail }: { summary: ItemSummary; detail: De
         }}
       />
       {menu && (
-        <ContextMenu
-          x={menu.x}
-          y={menu.y}
+        <Menu
+          open
+          at={{ x: menu.x, y: menu.y }}
           label={t('Icon')}
-          onClose={() => setMenu(null)}
+          onOpenChange={(open) => !open && setMenu(null)}
           items={[
             {
               label: t('Bild wählen …'),

@@ -1,8 +1,7 @@
-import { Button } from '@uwusuite/design';
+import { Button, Nyu } from '@uwusuite/design';
 import { useState } from 'react';
 import { language, t, useLanguage } from '../lib/i18n';
 import type { UpdateInfo } from '../lib/api';
-import { Nyu } from '@uwusuite/design';
 
 /** Release notes are JSON with `de` and `en` when written for UwULock, otherwise plain text. */
 export function notesFor(notes: string | null | undefined): string {

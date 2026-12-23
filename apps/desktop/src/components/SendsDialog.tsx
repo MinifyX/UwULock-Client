@@ -9,7 +9,15 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { listen } from '@tauri-apps/api/event';
-import { Button, Icon, IconButton, ICONS, Tag, UploadButton } from '@uwusuite/design';
+import {
+  Button,
+  Icon,
+  IconButton,
+  ICONS,
+  PasswordInput,
+  Tag,
+  UploadButton,
+} from '@uwusuite/design';
 import { copyGenerated } from '../lib/api';
 import { errorText, toastError } from '../lib/errors';
 import { when } from '../lib/format';
@@ -35,7 +43,6 @@ import { toast } from '../lib/toast';
 import { has, sendOptions, useUwu, type SendOptions } from '../lib/uwu';
 import { Modal } from './Modal';
 import { NyuBusy } from './nyu/stage';
-import { PasswordInput } from './PasswordInput';
 
 type View =
   | { kind: 'list' }
@@ -678,8 +685,9 @@ function SendEditor({
             {send?.hasPassword ? t('Neues Passwort (leer lässt das alte)') : t('Passwort')}
           </span>
           <PasswordInput
+            className="password-input"
             value={form.password}
-            onChange={(password) => set({ password })}
+            onChange={(e) => set({ password: e.target.value })}
             autoComplete="new-password"
           />
         </label>

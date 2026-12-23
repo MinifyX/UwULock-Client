@@ -6,7 +6,7 @@
  * Windows or Linux.
  */
 
-import { Button } from '@uwusuite/design';
+import { Button, Nyu } from '@uwusuite/design';
 import { useState } from 'react';
 import {
   AUTOFILL_CHANGED,
@@ -17,7 +17,6 @@ import {
 } from '../lib/autofill';
 import { errorText } from '../lib/errors';
 import { t, useLanguage } from '../lib/i18n';
-import { Nyu } from '@uwusuite/design';
 
 export function AutofillCard({ unlocked }: { unlocked: boolean }) {
   useLanguage();
