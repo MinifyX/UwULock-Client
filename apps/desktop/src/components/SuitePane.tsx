@@ -1,5 +1,5 @@
 import { listen } from '@tauri-apps/api/event';
-import { Button, Icon, IconButton, ICONS } from '@uwusuite/design';
+import { Button, Icon, IconButton, ICONS, Menu, NyuScene } from '@uwusuite/design';
 import type { LucideIcon } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { copyGenerated, failure } from '../lib/api';
@@ -46,9 +46,7 @@ import {
   type SuiteView,
 } from '../lib/suiteModel';
 import { toast } from '../lib/toast';
-import { ContextMenu } from './ContextMenu';
 import { Modal } from './Modal';
-import { NyuScene } from './nyu/scenes';
 import {
   authLabel,
   GroupEditor,
@@ -502,11 +500,11 @@ export function SuitePane({ space, phone, detailOpen, onDetail, onMenu, searchRe
       </section>
 
       {newMenu && (
-        <ContextMenu
-          x={newMenu.x}
-          y={newMenu.y}
+        <Menu
+          open
+          at={{ x: newMenu.x, y: newMenu.y }}
           label={t('Neu')}
-          onClose={() => setNewMenu(null)}
+          onOpenChange={(open) => !open && setNewMenu(null)}
           items={newItems.map((item) => ({
             label: item.label,
             icon: item.icon,

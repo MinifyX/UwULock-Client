@@ -25,7 +25,8 @@ Passwortmanager der UwUSuite (Tauri 2): Client für Vaultwarden/Bitwarden, v0.7.
 ## Fallen
 
 - Nie von Hand bearbeiten: `Cargo.lock`, `pnpm-lock.yaml`, `apps/*/src-tauri/gen/schemas/`, `apps/*/src-tauri/gen/apple/` (gitignored, generiert)
-- `@uwusuite/design` kommt als Release-Tarball-URL (aktuell 1.19.0 in den `package.json` von desktop, setup, extension); UI-Änderungen zuerst in UwUSuite-Design
+- `@uwusuite/design` kommt als Release-Tarball-URL (aktuell 2.9.1 in den `package.json` von desktop, setup, extension; Nyu-Posen per `loadNyuPoses('/nyu/')` + nyu-assets/`NYU_TOKEN` in den Release-Workflows); UI-Änderungen zuerst in UwUSuite-Design
+- Lokale Builds (`pnpm build:setup`, `pnpm release --build-windows`) haben nur Nyu, wenn `apps/desktop/public/nyu` und `apps/setup/public/nyu` gefüllt sind (Posen aus MinifyX/Nyu/assets kopieren); sonst warnt `build-setup.mjs` und das Setup zeigt keine Nyu
 - Versionen müssen synchron sein: `Cargo.toml` (Workspace), `tauri.conf.json` von `apps/desktop` und `apps/setup`, alle `package.json`
 
 ## Plan/Stand

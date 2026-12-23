@@ -1,4 +1,4 @@
-import { Button, Icon, ICONS, Segmented } from '@uwusuite/design';
+import { Button, Icon, ICONS, NyuScene, PasswordInput, Segmented } from '@uwusuite/design';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import {
   login,
@@ -18,8 +18,6 @@ import { errorText } from '../lib/errors';
 import { N_, t, useLanguage } from '../lib/i18n';
 import { isMobile } from '../lib/platform';
 import { updateSettings, useSettings } from '../lib/settings';
-import { NyuScene } from './nyu/scenes';
-import { PasswordInput } from './PasswordInput';
 
 type Props = {
   /** Logging in again after the session expired: server and email are known. */
@@ -214,7 +212,7 @@ export function LoginScreen({ again, adding, onDone, onCancel }: Props) {
                   value={kind}
                   onChange={setKind}
                   options={serverOptions}
-                  className="w-full [&>button]:h-auto [&>button]:min-h-8 [&>button]:flex-auto [&>button]:px-2 [&>button]:py-1 [&>button]:leading-tight [&>button:disabled]:opacity-55"
+                  className="w-full [&>button]:h-auto [&>button]:min-h-8 [&>button]:flex-auto [&>button]:px-2 [&>button]:py-1 [&>button]:whitespace-normal [&>button]:leading-tight [&>button:disabled]:opacity-55"
                 />
               </fieldset>
             </div>
@@ -250,8 +248,9 @@ export function LoginScreen({ again, adding, onDone, onCancel }: Props) {
             <label className="field">
               <span>{t('Master-Passwort')}</span>
               <PasswordInput
+                className="password-input"
                 value={password}
-                onChange={setPassword}
+                onChange={(e) => setPassword(e.target.value)}
                 autoFocus={Boolean(again || (email && (kind !== 'self-hosted' || url)))}
                 disabled={Boolean(busy)}
                 autoComplete="current-password"
@@ -621,8 +620,9 @@ function SsoPassword({
       <label className="field">
         <span>{t('Master-Passwort')}</span>
         <PasswordInput
+          className="password-input"
           value={password}
-          onChange={setPassword}
+          onChange={(e) => setPassword(e.target.value)}
           autoFocus
           disabled={busy}
           autoComplete={newAccount ? 'new-password' : 'current-password'}
@@ -646,8 +646,9 @@ function SsoPassword({
         <label className="field">
           <span>{t('Master-Passwort wiederholen')}</span>
           <PasswordInput
+            className="password-input"
             value={repeat}
-            onChange={setRepeat}
+            onChange={(e) => setRepeat(e.target.value)}
             disabled={busy}
             autoComplete="new-password"
           />

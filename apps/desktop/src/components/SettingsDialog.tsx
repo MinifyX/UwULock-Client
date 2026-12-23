@@ -1,6 +1,6 @@
 import {
   Button,
-  Nyu as SuiteNyu,
+  NyuScene,
   Segmented,
   Select,
   SettingRow,
@@ -31,6 +31,7 @@ import { isMobile, platform, systemName } from '../lib/platform';
 import { keys } from '../lib/shortcuts';
 import { updateSettings, useSettings, type AutoLock, type ClipboardClear } from '../lib/settings';
 import { unlockDescription, unlockLabel, unlockPrompt } from '../lib/unlock';
+import { AppSymbol } from './AppSymbol';
 import { FontPicker } from './FontPicker';
 import { textSizeOptions } from '../lib/appearance';
 import { Modal } from './Modal';
@@ -598,8 +599,8 @@ function About() {
   const open = (page: ProjectPage) => void openProjectPage(page).catch(() => undefined);
   return (
     <div className="about">
-      <SuiteNyu shell="lock" size={88} mood="happy" title="Nyu" />
-      <Wordmark product="Lock" className="mt-1.5 text-title" />
+      <NyuScene name="about" size={88} />
+      <Wordmark product="Lock" icon={<AppSymbol />} className="mt-1.5 text-title" />
       <p className="about-version">{t('Version {version}', { version: pkg.version })}</p>
       <p className="about-text">
         {t(

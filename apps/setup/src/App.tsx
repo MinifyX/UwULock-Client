@@ -1,4 +1,5 @@
 import { Button, Icon, ICONS, Toggle, Wordmark } from '@uwusuite/design';
+import { AppSymbol } from '../../desktop/src/components/AppSymbol';
 import clsx from 'clsx';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { api, type Info, type Options } from './api';
@@ -95,7 +96,7 @@ function Window({
     <div className="setup-sparkles flex h-full flex-col">
       <header data-tauri-drag-region className="flex h-11 shrink-0 items-center gap-1 px-2">
         <span data-tauri-drag-region className="mr-auto pl-3">
-          <Wordmark product="Lock" shell="lock" className="text-body" />
+          <Wordmark product="Lock" icon={<AppSymbol />} className="text-body" />
         </span>
         <button
           type="button"
@@ -147,8 +148,9 @@ function Stage({
     <div className="animate-slide-up flex w-full flex-col items-center">
       <div
         className={clsx(
-          'pt-1 transition-[width] duration-300',
-          compact ? 'w-[168px]' : 'w-[272px]',
+          // No pose (an error, or a build without Nyu): no empty stage above the text.
+          'flex justify-center pt-1 transition-[height] duration-300 empty:h-0 empty:pt-0',
+          compact ? 'h-[110px]' : 'h-[180px]',
         )}
       >
         {scene}

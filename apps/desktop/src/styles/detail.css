@@ -87,6 +87,8 @@
   font-size: var(--uwu-text-section);
   font-weight: 600;
   letter-spacing: 0.06em;
+  /* The code changes every 30 s: digits keep their width (Design 2.7.1). */
+  font-variant-numeric: tabular-nums;
   color: var(--uwu-pink-ink);
 }
 

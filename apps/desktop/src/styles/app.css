@@ -59,12 +59,6 @@ p.muted {
   }
 }
 
-/* Keeps the labels of a list in line when an entry has no icon. */
-.icon-gap {
-  flex: none;
-  width: 16px;
-}
-
 /* ── Text ──────────────────────────────────────────────── */
 
 .card-title {
@@ -316,28 +310,9 @@ p.muted {
   display: none;
 }
 
-/* A password field with its eye inside, on the right. */
-.password-input {
-  position: relative;
-  display: block;
-}
-
+/* The package's PasswordInput in the app's 40 px fields: room for its eye on the right. */
 .password-input input {
   padding-right: 44px;
-}
-
-.password-input > button {
-  position: absolute;
-  right: 4px;
-  top: 50%;
-  translate: 0 -50%;
-}
-
-.caps-hint {
-  display: block;
-  margin-top: var(--uwu-space-1);
-  font-size: var(--uwu-text-caption);
-  color: var(--uwu-warning-ink);
 }
 
 .code-input {
@@ -634,7 +609,8 @@ input[type='checkbox'][role='switch']:checked::before {
 }
 
 .empty-scene {
-  width: 200px;
+  height: 140px;
+  width: auto;
 }
 
 /* ── The window ────────────────────────────────────────── */

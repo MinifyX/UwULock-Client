@@ -1,4 +1,4 @@
-import { Avatar, Button, Icon, IconButton, ICONS } from '@uwusuite/design';
+import { Avatar, Button, Icon, IconButton, ICONS, Menu, type MenuEntry } from '@uwusuite/design';
 import { useEffect, useState } from 'react';
 import {
   lock,
@@ -13,7 +13,6 @@ import { toastError } from '../lib/errors';
 import { ago } from '../lib/format';
 import { t, useLanguage } from '../lib/i18n';
 import { toast } from '../lib/toast';
-import { ContextMenu, type MenuItem } from './ContextMenu';
 import { Modal } from './Modal';
 
 /**
@@ -48,13 +47,13 @@ export function AccountCard({
     setMenu({ x: rect.left, y: rect.bottom + 4 });
   };
 
-  const items: MenuItem[] = [
-    ...others.map((account): MenuItem => ({
+  const items: MenuEntry[] = [
+    ...others.map((account): MenuEntry => ({
       label: account.unlocked ? account.label : t('{label} (gesperrt)', { label: account.label }),
       icon: account.unlocked ? ICONS.unlocked : ICONS.locked,
       onSelect: () => void switchAccount(account.id).catch((e) => toastError(e)),
     })),
-    ...(others.length ? (['separator'] as MenuItem[]) : []),
+    ...(others.length ? (['separator'] as MenuEntry[]) : []),
     { label: t('Konto hinzufügen'), icon: ICONS.add, onSelect: onAddAccount },
     ...(current
       ? ([
@@ -66,7 +65,7 @@ export function AccountCard({
             danger: true,
             onSelect: () => setLeaving(current),
           },
-        ] as MenuItem[])
+        ] as MenuEntry[])
       : []),
   ];
 
@@ -127,12 +126,12 @@ export function AccountCard({
       </div>
 
       {menu && (
-        <ContextMenu
-          x={menu.x}
-          y={menu.y}
+        <Menu
+          open
+          at={{ x: menu.x, y: menu.y }}
           items={items}
           label={t('Konten')}
-          onClose={() => setMenu(null)}
+          onOpenChange={(open) => !open && setMenu(null)}
         />
       )}
 

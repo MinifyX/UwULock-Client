@@ -1,10 +1,9 @@
-import { Button } from '@uwusuite/design';
+import { Button, NyuScene, PasswordInput } from '@uwusuite/design';
 import { useState, type FormEvent } from 'react';
-import { NyuScene } from '@desktop/components/nyu/scenes';
 import { t } from '../../shared/i18n';
 import type { Status } from '../../shared/protocol';
 import { logout, switchAccount, unlock, unlockWithPin } from '../api';
-import { errorText, PasswordInput } from '../lib';
+import { errorText } from '../lib';
 
 /**
  * The vault is locked: the master password — or the PIN, if one is set — opens it again. The
@@ -59,8 +58,9 @@ export function LockView({
         <label className="field">
           <span>{usePin ? t('PIN') : t('Master-Passwort')}</span>
           <PasswordInput
+            className="password-input"
             value={secret}
-            onChange={setSecret}
+            onChange={(e) => setSecret(e.target.value)}
             autoFocus
             disabled={busy}
             inputMode={usePin ? 'numeric' : undefined}

@@ -1,4 +1,4 @@
-import { Button, Icon, IconButton, ICONS } from '@uwusuite/design';
+import { Button, Icon, IconButton, ICONS, PasswordInput } from '@uwusuite/design';
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import {
   copyField,
@@ -31,7 +31,6 @@ import { ENTERPRISE_KEYS, isEnterprise, readWifi, type WifiView } from '../lib/w
 import { CheckCard, IconMenu, ReminderCard, ShareSendDialog, VersionsCard } from './ItemExtras';
 import { ItemTile } from './ItemTile';
 import { Modal } from './Modal';
-import { PasswordInput } from './PasswordInput';
 import { playNyu } from './nyu/stage';
 import { WifiShare } from './WifiShare';
 
@@ -358,11 +357,12 @@ function Reprompt({ id, onPassed }: { id: string; onPassed: () => void }) {
         )}
       </p>
       <PasswordInput
+        className="password-input"
         value={password}
-        onChange={setPassword}
+        onChange={(e) => setPassword(e.target.value)}
         autoFocus
         disabled={busy}
-        label={t('Master-Passwort')}
+        aria-label={t('Master-Passwort')}
       />
       {error && (
         <p className="form-error" role="alert">

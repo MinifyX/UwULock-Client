@@ -1,4 +1,4 @@
-import { detectDeviceKind, DeviceKindProvider } from '@uwusuite/design';
+import { detectDeviceKind, DeviceKindProvider, loadNyuPoses } from '@uwusuite/design';
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { App } from './App';
@@ -13,6 +13,9 @@ async function start() {
     await import('./dev/mock');
   }
   prepareDocument();
+  // Nyu's painted poses are copied into /nyu/ by the release build (private Nyu repo, the
+  // nyu-assets action); without them there is simply no Nyu. Not awaited: she appears once loaded.
+  void loadNyuPoses('/nyu/', { app: 'schloss' });
   blockZoom();
   const root = document.getElementById('root');
   if (!root) throw new Error('#root missing from index.html');

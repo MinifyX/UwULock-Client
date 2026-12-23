@@ -1,5 +1,5 @@
 import { listen } from '@tauri-apps/api/event';
-import { Button } from '@uwusuite/design';
+import { Button, PasswordInput } from '@uwusuite/design';
 import { useEffect, useState, type FormEvent } from 'react';
 import { errorText } from '../lib/errors';
 import { t, useLanguage } from '../lib/i18n';
@@ -12,7 +12,6 @@ import {
   type SshAgentRequest,
 } from '../lib/sshAgent';
 import { Modal } from './Modal';
-import { PasswordInput } from './PasswordInput';
 
 /**
  * A program wants a signature from UwULock's SSH agent (docs/ssh-agent.md):
@@ -219,7 +218,12 @@ export function SshAgentRequestDialog() {
         {request.verify && (
           <label className="field">
             <span>{t('Dieser Schlüssel fragt nach dem Master-Passwort')}</span>
-            <PasswordInput value={password} onChange={setPassword} disabled={busy} />
+            <PasswordInput
+              className="password-input"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              disabled={busy}
+            />
           </label>
         )}
 

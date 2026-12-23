@@ -1,7 +1,7 @@
-import { Button, Icon, ICONS } from '@uwusuite/design';
+import { Button, Icon, ICONS, PasswordInput } from '@uwusuite/design';
 import { useState, type FormEvent } from 'react';
 import { t } from '../../shared/i18n';
-import { errorText, PasswordInput } from '../lib';
+import { errorText } from '../lib';
 
 /**
  * An item with the re-prompt asks for the master password before every fill, as Bitwarden
@@ -44,7 +44,13 @@ export function FillReprompt({
           },
         )}
       </p>
-      <PasswordInput value={password} onChange={setPassword} autoFocus disabled={busy} />
+      <PasswordInput
+        className="password-input"
+        value={password}
+        onChange={(e) => setPassword(e.target.value)}
+        autoFocus
+        disabled={busy}
+      />
       {error && <p className="form-error">{error}</p>}
       <div className="form-actions">
         <Button variant="ghost" size="sm" onClick={onCancel} disabled={busy}>

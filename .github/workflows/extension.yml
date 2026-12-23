@@ -79,6 +79,11 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
 
+      # Nyu's painted poses (private repo); without the secret NYU_TOKEN there is no Nyu.
+      - uses: MinifyX/UwUSuite-Design/.github/actions/nyu-assets@v2.9.1
+        with:
+          token: ${{ secrets.NYU_TOKEN }}
+          path: apps/extension/public/nyu
       - name: uwulock-core as WebAssembly
         run: node apps/extension/scripts/build-wasm.mjs
       - if: ${{ !inputs.package-only }}

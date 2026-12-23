@@ -36,6 +36,7 @@ jobs:
   # downloads everything from one run of this workflow.
   extension:
     uses: ./.github/workflows/extension.yml
+    secrets: inherit
 
   check:
     name: Check (ubuntu-22.04)
@@ -129,6 +130,12 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # Nyu's painted poses (private repo); without the secret NYU_TOKEN there is no Nyu.
+      - uses: MinifyX/UwUSuite-Design/.github/actions/nyu-assets@v2.9.1
+        with:
+          token: ${{ secrets.NYU_TOKEN }}
+          path: apps/desktop/public/nyu
+      - run: mkdir -p apps/setup/public && cp -r apps/desktop/public/nyu apps/setup/public/
 
       - uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # stable
         with:

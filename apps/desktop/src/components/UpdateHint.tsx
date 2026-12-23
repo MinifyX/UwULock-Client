@@ -1,8 +1,7 @@
-import { Button } from '@uwusuite/design';
+import { Button, Nyu } from '@uwusuite/design';
 import { useState } from 'react';
 import { language, t, useLanguage } from '../lib/i18n';
 import type { UpdateInfo } from '../lib/api';
-import { Nyu } from './nyu/Nyu';
 
 /** Release notes are JSON with `de` and `en` when written for UwULock, otherwise plain text. */
 export function notesFor(notes: string | null | undefined): string {
@@ -34,7 +33,7 @@ export function UpdateHint({ update, onLater, onRestart }: Props) {
   return (
     <aside className="update-hint" aria-live="polite">
       <div className="update-hint-head">
-        <Nyu size={40} mood="sparkle" title="Nyu" />
+        <Nyu pose="glitzer" size={40} />
         <div>
           <p className="update-hint-title">{t('Ein Update ist bereit ✧')}</p>
           <p className="update-hint-meta">

@@ -377,6 +377,7 @@
 }
 
 .detail-empty .empty-scene {
-  width: 260px;
+  height: 170px;
+  width: auto;
   opacity: 0.9;
 }

@@ -1,4 +1,4 @@
-import { Button, SettingRow, UploadButton } from '@uwusuite/design';
+import { Button, PasswordInput, SettingRow, UploadButton } from '@uwusuite/design';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { N_, t, useLanguage } from '../lib/i18n';
 import { SOURCES, sourceLabel, summarize, type Parsed, type Source } from '../lib/import/index.ts';
@@ -8,7 +8,6 @@ import { ItemType } from '../lib/import/types.ts';
 import { IMPORT_ACCEPT, useImportFlow, type ImportFlow } from '../lib/importFlow';
 import { useUploadFlash } from '../lib/uploadStatus';
 import { Modal } from './Modal';
-import { PasswordInput } from './PasswordInput';
 
 /** The preview lists this many items; more would only slow the dialog down. */
 const LIST_LIMIT = 500;
@@ -240,8 +239,9 @@ function PasswordView({
       <label className="field">
         <span>{t('Passwort der Datei')}</span>
         <PasswordInput
+          className="password-input"
           value={password}
-          onChange={setPassword}
+          onChange={(e) => setPassword(e.target.value)}
           autoFocus
           disabled={flow.busy}
           autoComplete="off"

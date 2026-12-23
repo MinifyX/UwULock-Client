@@ -68,3 +68,6 @@ apps/desktop/e2e/shots/
 # The extension's end-to-end screenshots
 apps/extension/e2e/shots/
 /build/
+
+# Nyu's painted poses, copied in by release builds (private, nyu-assets action)
+apps/*/public/nyu/

@@ -36,8 +36,9 @@ const CSP = [
   "img-src 'self' data:",
   "style-src 'self'",
   "font-src 'self'",
-  // The server: any https address, or plain http to this computer; its live connection likewise.
-  'connect-src https: wss: http://localhost:* http://127.0.0.1:* ws://localhost:* ws://127.0.0.1:*',
+  // The extension's own files (Nyu's poses), the server: any https address, or plain http to
+  // this computer; its live connection likewise.
+  "connect-src 'self' https: wss: http://localhost:* http://127.0.0.1:* ws://localhost:* ws://127.0.0.1:*",
 ].join('; ');
 
 /** WebAuthn only runs in secure contexts: https, and http to this computer. */

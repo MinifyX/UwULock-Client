@@ -6,6 +6,7 @@
 import { Icon, IconButton, ICONS, Wordmark } from '@uwusuite/design';
 import type { LucideIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { AppSymbol } from '@desktop/components/AppSymbol';
 import { playNyu } from '@desktop/components/nyu/stage';
 import { t } from '../shared/i18n';
 import { lock, syncNow } from './api';
@@ -115,7 +116,7 @@ export function App() {
   return (
     <div className="popup">
       <header className="popup-bar">
-        <Wordmark product="Lock" shell="lock" className="text-body" />
+        <Wordmark product="Lock" icon={<AppSymbol />} className="text-body" />
         <span className="spacer" />
         <IconButton
           icon={ICONS.add}

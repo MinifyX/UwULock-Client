@@ -1,22 +1,19 @@
 /**
  * What the popup and the prompt window share: the status and settings as React state, errors
- * in words, toasts, formatting, and the small controls the desktop app has too (a password
- * field with an eye, the one-time code's ring).
+ * in words, toasts, formatting, and the one-time code's ring.
  */
 
 import {
   applyAppearance,
   applyUiFont,
   createToasts,
-  ICONS,
-  IconButton,
   isFontChoice,
   QUERIES,
   resolveAppearance,
   Toaster,
   UwuLabels,
 } from '@uwusuite/design';
-import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { NyuStage } from '@desktop/components/nyu/stage';
 import { ext } from '../shared/browser';
 import { RequestFailed } from '../shared/messages';
@@ -197,8 +194,11 @@ export function serverUrlError(code: string): string {
 
 // ── Toasts ────────────────────────────────────────────────
 
-/** @uwusuite/design's toasts, one at a time and quicker: most answer a click just made. */
-const toasts = createToasts({ infoMs: 2600, errorMs: 6000, max: 1 });
+/**
+ * @uwusuite/design's toasts, notes quicker (most answer a click just made); errors stay until
+ * closed, repeats count up (the package's rules since 2.7).
+ */
+const toasts = createToasts({ infoMs: 2600 });
 
 export function toast(text: string, tone: 'info' | 'error' = 'info') {
   toasts.show(text, { tone });
@@ -211,6 +211,12 @@ export function toast(text: string, tone: 'info' | 'error' = 'info') {
 export function toastError(error: unknown) {
   const off = error instanceof RequestFailed && error.kind === 'uwu:feature_off';
   toast(errorText(error), off ? 'info' : 'error');
+}
+
+/** The package's own words (the password field's eye, Caps Lock) in the popup's language. */
+export function PackageLabels({ children }: { children: ReactNode }) {
+  useSettings();
+  return <UwuLabels labels={locale().startsWith('en') ? 'en' : 'de'}>{children}</UwuLabels>;
 }
 
 /** The toasts (above the tab bar when there is one) and Nyu's cameos. */
@@ -301,63 +307,6 @@ export function copiedText(field: string, seconds: number): string {
 }
 
 // ── Controls ──────────────────────────────────────────────
-
-type PasswordInputProps = {
-  value: string;
-  onChange: (value: string) => void;
-  autoFocus?: boolean;
-  disabled?: boolean;
-  autoComplete?: string;
-  id?: string;
-  label?: string;
-  placeholder?: string;
-  inputMode?: 'text' | 'numeric';
-};
-
-/** A password field with an eye to peek, and a hint when Caps Lock is on. */
-export function PasswordInput({
-  value,
-  onChange,
-  autoFocus,
-  disabled,
-  autoComplete = 'current-password',
-  id,
-  label,
-  placeholder,
-  inputMode,
-}: PasswordInputProps) {
-  const [visible, setVisible] = useState(false);
-  const [caps, setCaps] = useState(false);
-  return (
-    <span className="password-input">
-      <input
-        id={id}
-        type={visible ? 'text' : 'password'}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        onKeyDown={(e) => setCaps(e.getModifierState('CapsLock'))}
-        onKeyUp={(e) => setCaps(e.getModifierState('CapsLock'))}
-        onBlur={() => setCaps(false)}
-        autoFocus={autoFocus}
-        disabled={disabled}
-        autoComplete={autoComplete}
-        spellCheck={false}
-        aria-label={label}
-        placeholder={placeholder}
-        inputMode={inputMode}
-      />
-      <IconButton
-        icon={visible ? ICONS.hide : ICONS.show}
-        label={visible ? t('Passwort verbergen') : t('Passwort zeigen')}
-        size="sm"
-        onClick={() => setVisible(!visible)}
-        aria-pressed={visible}
-        tabIndex={-1}
-      />
-      {caps && <small className="caps-hint">{t('Feststelltaste ist an')}</small>}
-    </span>
-  );
-}
 
 /** The one-time code's countdown: a ring that empties, amber for the last five seconds. */
 export function TotpRing({ remaining, period }: { remaining: number; period: number }) {

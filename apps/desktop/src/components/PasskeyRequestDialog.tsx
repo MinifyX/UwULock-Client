@@ -1,11 +1,10 @@
 import { listen } from '@tauri-apps/api/event';
-import { Button } from '@uwusuite/design';
+import { Button, PasswordInput } from '@uwusuite/design';
 import { useEffect, useState, type FormEvent } from 'react';
 import { errorText } from '../lib/errors';
 import { t, useLanguage } from '../lib/i18n';
 import { passkeyAnswer, passkeyRequest, type PasskeyRequest } from '../lib/passkeys';
 import { Modal } from './Modal';
-import { PasswordInput } from './PasswordInput';
 
 /**
  * A browser or app asks for a passkey through UwULock's provider (the Linux
@@ -237,7 +236,12 @@ export function PasskeyRequestDialog() {
         {request.verify && request.kind !== 'select' && !nothingToSign && !request.excluded && (
           <label className="field">
             <span>{t('Die Seite möchte, dass du es bist: Master-Passwort')}</span>
-            <PasswordInput value={password} onChange={setPassword} disabled={busy} />
+            <PasswordInput
+              className="password-input"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              disabled={busy}
+            />
           </label>
         )}
 
