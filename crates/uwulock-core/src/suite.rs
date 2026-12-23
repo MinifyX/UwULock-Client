@@ -6,7 +6,7 @@
 //! change those records without breaking anything an app relies on:
 //!
 //! - [`Envelope`] and the other wire types, in the contract's camelCase;
-//! - [`Hlc`], UwUSync's hybrid logical clock (`uwussh-proto` `clock.rs`);
+//! - [`Hlc`], UwUSSH's and UwURDP's hybrid logical clock (`uwussh-proto` `clock.rs`);
 //! - [`Space`]: which spaces there are, their AAD prefix and their kinds
 //!   (name on the wire ↔ discriminant in the AAD);
 //! - [`associated_data`], exactly §6.2, and [`SpaceVault`], which seals and
@@ -176,7 +176,7 @@ impl FromStr for Space {
 
 // ── The clock ──────────────────────────────────────────────
 
-/// A record's `updatedAt`: UwUSync's hybrid logical clock. Ordered by wall
+/// A record's `updatedAt`: UwUSSH's and UwURDP's hybrid logical clock. Ordered by wall
 /// time, then counter, then device.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
