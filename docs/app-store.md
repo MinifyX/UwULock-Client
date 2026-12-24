@@ -32,13 +32,13 @@ but without AutoFill, the App Group and the shared Keychain groups, which only a
 Everything Apple is in `.github/workflows/apple.yml` (Xcode 27, `xcode-27` runners), driven by
 `scripts/apple-release.sh`:
 
-| Job         | Runs on                | What it does                                                                                                                                                                                                                        |
-| ----------- | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `core`      | PRs, `main`, `v*` tags | the Rust core as xcframework (`scripts/apple-xcframework.sh --universal`), cached on `Cargo.lock`, `crates/**` and the script; built only on a cache miss                                                                           |
-| `build`     | PRs, `main`            | xcodegen, then unsigned iOS Simulator, macOS (with `UwULockPasskeysTests`) and Direct builds side by side (`scripts/apple-build.sh`)                                                                                                |
-| `archive`   | `v*` tags              | `apple-release.sh archive` per product (`ios`, `mas`, `direct`), unsigned, then ad-hoc signed with each bundle's entitlements; holds no secret. The `ios` leg also packs the sideload IPA (artifact `apple-ios`)                    |
-| `sign`      | `v*` tags              | on a fresh runner that builds nothing: keychain, profiles (`scripts/asc.mjs profiles`), `xcodebuild -exportArchive`; `ios`/`mas` upload to TestFlight, `direct` is notarized, packed into the DMG and the DMG notarized and stapled |
-| `migration` | `v*` tags              | the universal setup that replaces the old Tauri app with the native one (`scripts/build-setup.mjs --payload`, artifact `apple-migration`)                                                                                           |
+| Job         | Runs on            | What it does                                                                                                                                                                                                                        |
+| ----------- | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `core`      | `v*` tags, by hand | the Rust core as xcframework (`scripts/apple-xcframework.sh --universal`), cached on `Cargo.lock`, `crates/**` and the script; built only on a cache miss                                                                           |
+| `build`     | by hand            | xcodegen, then unsigned iOS Simulator, macOS (with `UwULockPasskeysTests`) and Direct builds side by side (`scripts/apple-build.sh`)                                                                                                |
+| `archive`   | `v*` tags          | `apple-release.sh archive` per product (`ios`, `mas`, `direct`), unsigned, then ad-hoc signed with each bundle's entitlements; holds no secret. The `ios` leg also packs the sideload IPA (artifact `apple-ios`)                    |
+| `sign`      | `v*` tags          | on a fresh runner that builds nothing: keychain, profiles (`scripts/asc.mjs profiles`), `xcodebuild -exportArchive`; `ios`/`mas` upload to TestFlight, `direct` is notarized, packed into the DMG and the DMG notarized and stapled |
+| `migration` | `v*` tags          | the universal setup that replaces the old Tauri app with the native one (`scripts/build-setup.mjs --payload`, artifact `apple-migration`)                                                                                           |
 
 The signing jobs use a keychain of their own that is deleted at the end (`apple-release.sh
 cleanup`). Without the store secrets the `ios`/`mas` legs are skipped; without the Developer ID
@@ -188,7 +188,9 @@ die unsignierte IPA zum Sideloaden; die **App-Store-Builds** (`app.uwulock`, iPh
 landen vorerst **nur in TestFlight**. Zur Prüfung eingereicht ist nichts, und CI reicht nie etwas
 ein.
 
-- **CI**: `.github/workflows/apple.yml` (Xcode 27). Bei PRs und auf `main`: xcframework (gecacht),
+- **CI**: `.github/workflows/apple.yml` (Xcode 27). Nur bei `v*`-Tags oder von Hand gestartet,
+  nicht bei PRs und auf `main`: Da wird auf dem eigenen Mac gebaut und getestet
+  (`scripts/apple-build.sh`). Von Hand: xcframework (gecacht),
   xcodegen, unsignierte Builds für iOS-Simulator, macOS und Direct, `UwULockPasskeysTests`. Bei
   `v*`-Tags: `archive` (ohne Secrets), `sign` (signiert per `exportArchive` auf frischem Runner,
   lädt IPA und `.pkg` zu TestFlight, notarisiert App und DMG) und `migration` (Setup, das die alte
