@@ -235,7 +235,7 @@ try {
     );
     const ci = join(work, 'ci');
     for (const workflow of WORKFLOWS) {
-      // The tag's own run (apple.yml also runs for main).
+      // The tag's own run (apple.yml can also be started by hand).
       const run = await ciRun(head, workflow, tag);
       execFileSync(
         'gh',

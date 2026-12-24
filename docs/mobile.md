@@ -124,11 +124,12 @@ icons, signing in `app/build.gradle.kts`).
   separate job (release key only for a `v*` tag, otherwise the CI key; the
   release certificate's fingerprint above is checked in both directions), and
   starts it in an emulator (`scripts/android-smoke.sh`).
-- `.github/workflows/apple.yml` builds the native app for the iOS Simulator on
-  pull requests and main; on a tag it archives it, packs the unsigned IPA
+- `.github/workflows/apple.yml` runs for tags only (or by hand): it archives the
+  native app, packs the unsigned IPA
   (artifact `apple-ios`) and signs the same archive for the App Store and
   uploads it to TestFlight ([app-store.md](app-store.md)).
-- Both run for pull requests that touch the app, for main and for tags.
+- `android.yml` also runs for pull requests that touch the app and for main. The native Apple
+  app is built and tested on our own Mac there (`scripts/apple-build.sh`), not by GitHub.
   `pnpm release` takes the APK and the IPA of the tag's runs, checks the APK's
   certificate (`scripts/apk-cert.mjs`) and publishes them as
   `UwULock-android.apk` and `UwULock-ios.ipa`.

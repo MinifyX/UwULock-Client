@@ -4,9 +4,12 @@ name: Apple
 # the Mac's disk image from one Xcode project. scripts/apple-release.sh does the work, here and on
 # a Mac at hand alike.
 #
-# Pull requests and main: the Rust core (cached until a crate changes), then in parallel the iOS
-# Simulator build, the Mac build with its unit tests (UwULockPasskeysTests) and the disk image's
-# Direct build, all unsigned.
+# Pull requests and main start nothing here: the app is built and tested on our own Mac
+# (scripts/apple-build.sh), not on GitHub's.
+#
+# Started by hand (workflow_dispatch): the Rust core (cached until a crate changes), then in
+# parallel the iOS Simulator build, the Mac build with its unit tests (UwULockPasskeysTests) and
+# the disk image's Direct build, all unsigned.
 #
 # A tag v*: what `pnpm release` and the stores take, built on machines that hold no secret and
 # signed on machines that build nothing:
@@ -30,23 +33,7 @@ name: Apple
 
 on:
   push:
-    branches: [main]
     tags: ['v*']
-    paths:
-      - 'apps/apple/**'
-      - 'crates/**'
-      - 'Cargo.toml'
-      - 'Cargo.lock'
-      - 'scripts/apple-*.sh'
-      - '.github/workflows/apple.yml'
-  pull_request:
-    paths:
-      - 'apps/apple/**'
-      - 'crates/**'
-      - 'Cargo.toml'
-      - 'Cargo.lock'
-      - 'scripts/apple-*.sh'
-      - '.github/workflows/apple.yml'
   workflow_dispatch:
 
 permissions:
@@ -68,7 +55,7 @@ env:
 jobs:
   # crates/uwulock-ffi as UwuLockFFI.xcframework + its Swift bindings, universal for the Mac.
   # Cached by everything it is built from: a run that changes no crate builds no Rust. A tag finds
-  # main's cache.
+  # the cache of a run started by hand on main.
   core:
     name: Rust core
     runs-on: xcode-27
@@ -110,7 +97,7 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
-  # ── Pull requests and main: unsigned builds and the tests ─────────────────
+  # ── Started by hand: unsigned builds and the tests ────────────────────────
   build:
     name: ${{ matrix.name }}
     if: ${{ !startsWith(github.ref, 'refs/tags/v') }}
