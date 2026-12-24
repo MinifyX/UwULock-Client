@@ -7,7 +7,7 @@
 #   direct  the disk image (app.uwulock.desktop): Developer ID, hardened runtime, notarized and
 #           stapled, universal (Apple silicon + Intel), updates itself with Sparkle
 #
-# Building and signing are two steps on two machines in CI: `archive` builds and holds no secret
+# Building and signing are two steps in two jobs in CI: `archive` builds and holds no secret
 # (built unsigned, then ad-hoc signed with the team's entitlements in place); `export` signs on a
 # runner that builds nothing (Xcode's exportArchive with the certificates and profiles).
 # docs/app-store.md.
@@ -42,10 +42,11 @@
 #       Uploads to App Store Connect; TestFlight has it once Apple has processed it.
 #
 #   scripts/apple-release.sh xcode
-#       Selects the newest Xcode 27 on a GitHub runner (/Applications/Xcode_27*.app) and puts
-#       XcodeGen on the PATH (GITHUB_PATH): a fixed release, checked by its SHA-256.
+#       Picks the newest Xcode 27 in /Applications for the steps after it (DEVELOPER_DIR; the
+#       Mac's own selection stays as it is) and puts XcodeGen on the PATH (GITHUB_PATH): a fixed
+#       release, checked by its SHA-256.
 #
-# The CI-only steps (GitHub runner, RUNNER_TEMP + GITHUB_ENV):
+# The CI-only steps (RUNNER_TEMP + GITHUB_ENV):
 #   keychain       a keychain with APPLE_DISTRIBUTION_P12 and, when set, APPLE_INSTALLER_P12
 #                  (base64, password APPLE_P12_PASSWORD). Sets KEYCHAIN, APPLE_SIGNING_IDENTITY,
 #                  APPLE_INSTALLER_IDENTITY and SIGNING_CERT (the certificate as PEM, for asc.mjs).
@@ -54,7 +55,7 @@
 #                  base64 DER). Sets KEYCHAIN, APPLE_SIGNING_IDENTITY and SIGNING_CERT.
 #   api-key        the App Store Connect key from APPLE_ASC_KEY_P8 as a file. Sets ASC_KEY_PATH
 #                  and API_PRIVATE_KEYS_DIR.
-#   cleanup        removes keychain, key and profiles, however the job ended.
+#   cleanup        removes keychain, key and the profiles this job installed, however it ended.
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
@@ -111,8 +112,9 @@ use_keychain() {
 # --- profiles and ExportOptions --------------------------------------------------------------
 
 # Installs every profile in <folder> where Xcode looks and prints "<bundle id> <uuid>" per profile.
+# In CI it notes the files it adds, so `cleanup` leaves the Mac's other profiles alone.
 install_profiles() {
-  local folder="$1" file plist uuid id team
+  local folder="$1" file plist uuid id team target
   local dirs=("$HOME/Library/MobileDevice/Provisioning Profiles" "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles")
   mkdir -p "${dirs[@]}"
   plist="$(mktemp)"
@@ -125,7 +127,11 @@ install_profiles() {
     id="$(/usr/libexec/PlistBuddy -c 'Print :Entitlements:application-identifier' "$plist" 2>/dev/null ||
       /usr/libexec/PlistBuddy -c 'Print :Entitlements:com.apple.application-identifier' "$plist")"
     id="${id#"$team".}"
-    for dir in "${dirs[@]}"; do cp "$file" "$dir/$uuid.${file##*.}"; done
+    for dir in "${dirs[@]}"; do
+      target="$dir/$uuid.${file##*.}"
+      [ -e "$target" ] || [ -z "${RUNNER_TEMP:-}" ] || echo "$target" >>"$RUNNER_TEMP/installed-profiles"
+      cp "$file" "$target"
+    done
     echo "$id $uuid"
   done
   rm -f "$plist"
@@ -371,11 +377,16 @@ cmd_adhoc() {
 }
 
 cmd_xcode() {
-  local xcode
-  # shellcheck disable=SC2012 # names without spaces
-  xcode="$(ls -d /Applications/Xcode_27*.app 2>/dev/null | sort -V | tail -n 1)"
-  [ -n "$xcode" ] || { ls -d /Applications/Xcode*.app >&2 || true; die "No Xcode 27 on this runner"; }
-  sudo xcode-select --switch "$xcode"
+  local app found xcode
+  # By version, not by name: Xcode.app from the App Store as well as Xcode_27.1.app.
+  xcode="$(for app in /Applications/Xcode*.app; do
+    found="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Contents/version.plist" 2>/dev/null || true)"
+    if [ "${found%%.*}" = 27 ]; then printf '%s\t%s\n' "$found" "$app"; fi
+  done | sort -V | tail -n 1 | cut -f 2)"
+  [ -n "$xcode" ] || { ls -d /Applications/Xcode*.app >&2 || true; die "No Xcode 27 on this Mac"; }
+  # Only for this job: `xcode-select --switch` would change it for the whole Mac and needs sudo.
+  export DEVELOPER_DIR="$xcode/Contents/Developer"
+  echo "DEVELOPER_DIR=$DEVELOPER_DIR" >>"${GITHUB_ENV:?}"
   xcodebuild -version
 
   local version=2.46.0 sum=4d9e34b62172d645eed6457cac13fc222569974098ef4ee9c3368bedf0196806
@@ -493,8 +504,11 @@ cmd_api_key() {
 cmd_cleanup() {
   ci
   security delete-keychain "$keychain" 2>/dev/null || true
-  rm -rf "$keys" "$RUNNER_TEMP/profiles" "$HOME/Library/MobileDevice/Provisioning Profiles" \
-    "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"
+  local file
+  if [ -f "$RUNNER_TEMP/installed-profiles" ]; then
+    while IFS= read -r file; do rm -f "$file"; done <"$RUNNER_TEMP/installed-profiles"
+  fi
+  rm -rf "$keys" "$RUNNER_TEMP/profiles" "$RUNNER_TEMP/installed-profiles"
   rm -f "$RUNNER_TEMP/signing.pem" "$RUNNER_TEMP"/developer-id.*
 }
 

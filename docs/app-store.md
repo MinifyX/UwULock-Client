@@ -29,22 +29,34 @@ but without AutoFill, the App Group and the shared Keychain groups, which only a
 
 ## How CI builds, signs and uploads
 
-Everything Apple is in `.github/workflows/apple.yml` (Xcode 27, `xcode-27` runners), driven by
+Everything Apple is in `.github/workflows/apple.yml` (Xcode 27, on our own Mac), driven by
 `scripts/apple-release.sh`:
 
-| Job         | Runs on                | What it does                                                                                                                                                                                                                        |
-| ----------- | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `core`      | PRs, `main`, `v*` tags | the Rust core as xcframework (`scripts/apple-xcframework.sh --universal`), cached on `Cargo.lock`, `crates/**` and the script; built only on a cache miss                                                                           |
-| `build`     | PRs, `main`            | xcodegen, then unsigned iOS Simulator, macOS (with `UwULockPasskeysTests`) and Direct builds side by side (`scripts/apple-build.sh`)                                                                                                |
-| `archive`   | `v*` tags              | `apple-release.sh archive` per product (`ios`, `mas`, `direct`), unsigned, then ad-hoc signed with each bundle's entitlements; holds no secret. The `ios` leg also packs the sideload IPA (artifact `apple-ios`)                    |
-| `sign`      | `v*` tags              | on a fresh runner that builds nothing: keychain, profiles (`scripts/asc.mjs profiles`), `xcodebuild -exportArchive`; `ios`/`mas` upload to TestFlight, `direct` is notarized, packed into the DMG and the DMG notarized and stapled |
-| `migration` | `v*` tags              | the universal setup that replaces the old Tauri app with the native one (`scripts/build-setup.mjs --payload`, artifact `apple-migration`)                                                                                           |
+| Job         | Runs on                | What it does                                                                                                                                                                                                                          |
+| ----------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `core`      | PRs, `main`, `v*` tags | the Rust core as xcframework (`scripts/apple-xcframework.sh --universal`), cached on `Cargo.lock`, `crates/**` and the script; built only on a cache miss                                                                             |
+| `build`     | PRs, `main`            | xcodegen, then unsigned iOS Simulator, macOS (with `UwULockPasskeysTests`) and Direct builds side by side (`scripts/apple-build.sh`)                                                                                                  |
+| `archive`   | `v*` tags              | `apple-release.sh archive` per product (`ios`, `mas`, `direct`), unsigned, then ad-hoc signed with each bundle's entitlements; holds no secret. The `ios` leg also packs the sideload IPA (artifact `apple-ios`)                      |
+| `sign`      | `v*` tags              | in a job of its own that builds nothing: keychain, profiles (`scripts/asc.mjs profiles`), `xcodebuild -exportArchive`; `ios`/`mas` upload to TestFlight, `direct` is notarized, packed into the DMG and the DMG notarized and stapled |
+| `migration` | `v*` tags              | the universal setup that replaces the old Tauri app with the native one (`scripts/build-setup.mjs --payload`, artifact `apple-migration`)                                                                                             |
 
 The signing jobs use a keychain of their own that is deleted at the end (`apple-release.sh
 cleanup`). Without the store secrets the `ios`/`mas` legs are skipped; without the Developer ID
 the disk image is ad-hoc signed. `scripts/release.mjs` (`pnpm release`) then takes the disk
 image, the IPA and the migration setup from the tag's run, signs the disk image for Sparkle and
 the migration setup for the Tauri updater, and publishes.
+
+The jobs run on our own Mac, not on GitHub's. While it is off they wait in the queue; after 24
+hours GitHub gives up, then "Re-run failed jobs". Setting the Mac up:
+
+1. macOS 27 with Xcode 27 in `/Applications`, opened once (licence, iOS platform), plus Node and
+   `gh`. Rust and XcodeGen come with the jobs.
+2. The runner from the repository's Settings → Actions → Runners → New self-hosted runner, with
+   the default labels (`self-hosted`, `macOS`), as a service (`./svc.sh install`, `./svc.sh
+start`). Best under a macOS user of its own: a job can read what its user can read.
+3. Settings → Actions → General → "Require approval for all external contributors". The
+   repository is public, and an approved run from a fork can reach the Mac, so look at its
+   changes to `.github/` and `scripts/` first.
 
 - **Version**: App Store Connect takes three numbers, so `0.8.0-beta.1` goes up as `0.8.0`; the
   disk image keeps the full version (`CFBundleShortVersionString`).
@@ -190,7 +202,7 @@ ein.
 
 - **CI**: `.github/workflows/apple.yml` (Xcode 27). Bei PRs und auf `main`: xcframework (gecacht),
   xcodegen, unsignierte Builds für iOS-Simulator, macOS und Direct, `UwULockPasskeysTests`. Bei
-  `v*`-Tags: `archive` (ohne Secrets), `sign` (signiert per `exportArchive` auf frischem Runner,
+  `v*`-Tags: `archive` (ohne Secrets), `sign` (signiert per `exportArchive` in einem eigenen Job,
   lädt IPA und `.pkg` zu TestFlight, notarisiert App und DMG) und `migration` (Setup, das die alte
   Tauri-App durch die native ersetzt). Alles über `scripts/apple-release.sh`.
 - **Version** `0.8.0-beta.1` → `0.8.0` für die Stores, das DMG behält sie ganz; **Build-Nummer**
