@@ -247,8 +247,8 @@ release image (or `UWULOCK_SERVER_BIN=<binary>`); Chromium needs its system libr
 native part in `apps/apple/SafariExtension`): a build phase of the Xcode project copies it in
 (`UWULOCK_SAFARI_EXTENSION` points to a prebuilt copy, `scripts/apple-build.sh`). Its bundle id is
 the app's with `.safari`: `app.uwulock.safari` in the store apps, `app.uwulock.desktop.safari` in
-the disk image's. CI builds the extension once per run (`extension.yml`, `package-only`) and the
-Apple jobs pick up its `extension-safari` artifact (`scripts/wait-artifact.sh`).
+the disk image's. For a release, `scripts/apple-release.sh all` takes the
+`extension-safari` artifact of the tag's run (`extension.yml`).
 
 ---
 

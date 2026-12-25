@@ -28,8 +28,8 @@
 // what the updater runs, under the versioned names installed apps expect, on
 // the machine that holds the key. The builds below never see it.
 //
-// macOS: the Mac's app is the native one now (apps/apple, .github/workflows/
-// apple.yml). The Tauri builds still out there update by running
+// macOS: the Mac's app is the native one now (apps/apple,
+// scripts/apple-release.sh). The Tauri builds still out there update by running
 // UwULock-update-macos-<arch> with --update (apps/desktop/src-tauri/src/
 // updates.rs); with the native, signed and notarized UwULock.app as its
 // payload that setup replaces them with the native app in place. So on macOS

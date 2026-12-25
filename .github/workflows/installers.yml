@@ -7,9 +7,8 @@ name: Installers
 # update signing key: the files the updater runs are signed by `pnpm release`,
 # next to the key, after it downloads them from here.
 #
-# The Mac and the iPhone get the native app (apps/apple): apple.yml builds the
-# disk image, the store builds and the setup that moves a Tauri install on the
-# Mac over to it.
+# The Mac and the iPhone get the native app (apps/apple), which is built on our own Mac
+# (scripts/apple-release.sh all, run by `pnpm release`), not here.
 
 on:
   push:
@@ -162,7 +161,7 @@ jobs:
 
       # The setup unpacks what it carries into a scratch folder and checks the
       # app arrived startable — the part of an install no window is needed
-      # for. (macOS: apple.yml, job migration.) The Windows setup has no such mode
+      # for. The Windows setup has no such mode
       # and is checked by what it was built from.
       - name: Check what the setup carries
         if: matrix.name == 'linux-x64'

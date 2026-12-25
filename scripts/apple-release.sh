@@ -1,17 +1,31 @@
 #!/usr/bin/env bash
-# The native Apple app's release builds (apps/apple), for CI (.github/workflows/apple.yml) and a
-# Mac at hand alike. Three products from one Xcode project:
+# The native Apple app's release builds (apps/apple), on our own Mac: `all` does the whole
+# release, `pnpm release` runs it. Three products from one Xcode project:
 #
 #   ios     the iPhone/iPad app (app.uwulock): App Store signed .ipa -> TestFlight
 #   mas     the Mac App Store app (app.uwulock): signed installer .pkg -> TestFlight
 #   direct  the disk image (app.uwulock.desktop): Developer ID, hardened runtime, notarized and
 #           stapled, universal (Apple silicon + Intel), updates itself with Sparkle
 #
-# Building and signing are two steps on two machines in CI: `archive` builds and holds no secret
-# (built unsigned, then ad-hoc signed with the team's entitlements in place); `export` signs on a
-# runner that builds nothing (Xcode's exportArchive with the certificates and profiles).
-# docs/app-store.md.
+# Building and signing are two steps: `archive` builds unsigned, then ad-hoc signs with the team's
+# entitlements in place; `export` signs for real (Xcode's exportArchive with the certificates in
+# the login keychain and the profiles). docs/app-store.md.
 #
+#   scripts/apple-release.sh all [--no-store] [--try]
+#       Everything for the version in tauri.conf.json, from a clean tree with its tag v<version>
+#       checked out: the Rust core, the three archives, the sideload .ipa, the signed disk image,
+#       and last the uploads to TestFlight. Leaves UwULock-ios.ipa, UwULock-macos-universal.dmg
+#       and UwULock-macos.json in target/apple-release/<commit>/files, where `pnpm release` takes
+#       them. Started again, it goes on where it stopped and uploads nothing twice.
+#       Needs Xcode 27, Rust (rustup), node, gh (the Safari extension comes from the tag's
+#       installers.yml run) and for TestFlight:
+#         - "Apple Distribution" and the Mac installer certificate in the login keychain
+#         - ASC_KEY_PATH, the App Store Connect key (AuthKey_<key id>.p8), and its issuer ID in
+#           ASC_ISSUER_ID or in ISSUER.txt next to the key
+#       With a "Developer ID Application" certificate in the keychain as well, the disk image is
+#       signed with it and notarized; without, it is ad-hoc signed.
+#       --no-store: without TestFlight. --try: a trial of any commit, no tag needed: no uploads,
+#       no Developer ID, no Safari extension.
 #   scripts/apple-release.sh archive <ios|mas|direct> <out.xcarchive>
 #       xcodegen + xcodebuild archive. UWULOCK_VERSION (the release, "0.8.0-beta.1"),
 #       BUILD_NUMBER (CFBundleVersion, grows with every build). Xcode builds unsigned (it won't
@@ -27,9 +41,9 @@
 #       Signs the archive: the profiles (node scripts/asc.mjs profiles <ios|macos|direct> …)
 #       installed, ExportOptions.plist written, xcodebuild -exportArchive. Leaves UwULock.ipa,
 #       UwULock.pkg or UwULock.app in <out folder>. Needs APPLE_TEAM_ID and the certificates in
-#       a keychain (`keychain` / `developer-id`).
+#       the login keychain.
 #   scripts/apple-release.sh notarize <UwULock.app|file.dmg>
-#       Notarizes with the App Store Connect key (`api-key`, ASC_KEY_ID, ASC_ISSUER_ID) and
+#       Notarizes with the App Store Connect key (ASC_KEY_PATH, ASC_KEY_ID, ASC_ISSUER_ID) and
 #       staples the ticket. UWULOCK_SKIP_NOTARIZE=1 skips it (a dry run).
 #   scripts/apple-release.sh adhoc <UwULock.app>
 #       The disk image's fallback without a Developer ID: signs the app ad-hoc again, without the
@@ -40,28 +54,13 @@
 #       when set (the Developer ID), else left unsigned.
 #   scripts/apple-release.sh upload <file.ipa|file.pkg> <ios|macos>
 #       Uploads to App Store Connect; TestFlight has it once Apple has processed it.
-#
-#   scripts/apple-release.sh xcode
-#       Selects the newest Xcode 27 on a GitHub runner (/Applications/Xcode_27*.app) and puts
-#       XcodeGen on the PATH (GITHUB_PATH): a fixed release, checked by its SHA-256.
-#
-# The CI-only steps (GitHub runner, RUNNER_TEMP + GITHUB_ENV):
-#   keychain       a keychain with APPLE_DISTRIBUTION_P12 and, when set, APPLE_INSTALLER_P12
-#                  (base64, password APPLE_P12_PASSWORD). Sets KEYCHAIN, APPLE_SIGNING_IDENTITY,
-#                  APPLE_INSTALLER_IDENTITY and SIGNING_CERT (the certificate as PEM, for asc.mjs).
-#   developer-id   the same with the Developer ID Application certificate, from
-#                  APPLE_DEVELOPER_ID_KEY (private key, PEM) and APPLE_DEVELOPER_ID_CERT (PEM or
-#                  base64 DER). Sets KEYCHAIN, APPLE_SIGNING_IDENTITY and SIGNING_CERT.
-#   api-key        the App Store Connect key from APPLE_ASC_KEY_P8 as a file. Sets ASC_KEY_PATH
-#                  and API_PRIVATE_KEYS_DIR.
-#   cleanup        removes keychain, key and profiles, however the job ended.
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
 apple="$root/apps/apple"
 derived="${UWULOCK_DERIVED_DATA:-$apple/build/DerivedData}"
 
-die() { echo "::error::$*" >&2; exit 1; }
+die() { echo "✗ $*" >&2; exit 1; }
 # Apple silicon and Intel. (Xcode 27's `lipo -verify_arch` takes one architecture at a time.)
 universal() {
   local archs
@@ -77,35 +76,6 @@ product() {
     direct) scheme="UwULock Direct" config=Release-Direct destination="generic/platform=macOS" bundle=app.uwulock.desktop ;;
     *) die "product: ios, mas or direct, not '$1'" ;;
   esac
-}
-
-# --- CI keychain and keys --------------------------------------------------------------------
-
-ci() {
-  : "${RUNNER_TEMP:?runs on a GitHub runner}" "${GITHUB_ENV:?runs on a GitHub runner}"
-  keychain="$RUNNER_TEMP/uwulock-signing.keychain-db"
-  keys="$RUNNER_TEMP/private_keys"
-}
-
-# A keychain of this job's own, unlocked, with Apple's intermediate certificates (so codesign
-# can build the chain whatever the runner has). Its password stays in $password.
-new_keychain() {
-  password="$(openssl rand -hex 24)"
-  security create-keychain -p "$password" "$keychain"
-  security set-keychain-settings -lut 3600 "$keychain"
-  security unlock-keychain -p "$password" "$keychain"
-  for ca in AppleWWDRCAG3 DeveloperIDG2CA DeveloperIDCA; do
-    curl -fsSL --retry 3 -o "$RUNNER_TEMP/$ca.cer" "https://www.apple.com/certificateauthority/$ca.cer"
-    security import "$RUNNER_TEMP/$ca.cer" -k "$keychain" >/dev/null || true
-    rm -f "$RUNNER_TEMP/$ca.cer"
-  done
-}
-
-# The keychain ready for codesign and productbuild, and first in the search list.
-use_keychain() {
-  security set-key-partition-list -S apple-tool:,apple:,codesign:,productbuild: -s -k "$password" "$keychain" >/dev/null
-  # shellcheck disable=SC2046 # the existing keychains, one word each
-  security list-keychains -d user -s "$keychain" $(security list-keychains -d user | tr -d '"')
 }
 
 # --- profiles and ExportOptions --------------------------------------------------------------
@@ -135,12 +105,12 @@ export_options() { # <product> <profiles folder> <plist>
   local kind="$1" folder="$2" out="$3" method certificate installer="" id uuid
   local team="${APPLE_TEAM_ID:?APPLE_TEAM_ID is not set}"
   case "$kind" in
-    ios) method=app-store-connect certificate="Apple Distribution" ;;
+    ios) method=app-store-connect certificate="${APPLE_SIGNING_IDENTITY:-Apple Distribution}" ;;
     mas)
-      method=app-store-connect certificate="Apple Distribution"
+      method=app-store-connect certificate="${APPLE_SIGNING_IDENTITY:-Apple Distribution}"
       installer="${APPLE_INSTALLER_IDENTITY:-3rd Party Mac Developer Installer}"
       ;;
-    direct) method=developer-id certificate="Developer ID Application" ;;
+    direct) method=developer-id certificate="${APPLE_SIGNING_IDENTITY:-Developer ID Application}" ;;
   esac
   {
     echo '<?xml version="1.0" encoding="UTF-8"?>'
@@ -184,7 +154,7 @@ cmd_archive() {
   xcodegen generate --spec "$apple/project.yml" --project "$apple" --quiet
 
   # Unsigned: Xcode won't sign the targets with AutoFill, App Group and Keychain groups without
-  # their profiles, which only the signing machine has. `entitle` signs them ad-hoc afterwards.
+  # their profiles, which only `export` installs. `entitle` signs them ad-hoc afterwards.
   local signing=(CODE_SIGNING_ALLOWED=NO)
   # Xcode fills the prefixes only when it signs; the Info.plist Keychain group and the Mac's App
   # Group need them (without, AppleHost takes the build for an unsigned one).
@@ -322,7 +292,7 @@ cmd_notarize() {
     echo "--- notarize: skipped (UWULOCK_SKIP_NOTARIZE=1): $file"
     return 0
   fi
-  : "${ASC_KEY_PATH:?run api-key first}" "${ASC_KEY_ID:?}" "${ASC_ISSUER_ID:?}"
+  : "${ASC_KEY_PATH:?}" "${ASC_KEY_ID:?}" "${ASC_ISSUER_ID:?}"
   submit="$file"
   if [ -d "$file" ]; then
     submit="$(mktemp -d)/$(basename "$file" .app).zip"
@@ -370,23 +340,6 @@ cmd_adhoc() {
   echo "$app: ad-hoc signed"
 }
 
-cmd_xcode() {
-  local xcode
-  # shellcheck disable=SC2012 # names without spaces
-  xcode="$(ls -d /Applications/Xcode_27*.app 2>/dev/null | sort -V | tail -n 1)"
-  [ -n "$xcode" ] || { ls -d /Applications/Xcode*.app >&2 || true; die "No Xcode 27 on this runner"; }
-  sudo xcode-select --switch "$xcode"
-  xcodebuild -version
-
-  local version=2.46.0 sum=4d9e34b62172d645eed6457cac13fc222569974098ef4ee9c3368bedf0196806
-  local dir="${RUNNER_TEMP:?}/xcodegen"
-  curl -sSLf -o "$dir.zip" "https://github.com/yonaskolb/XcodeGen/releases/download/$version/xcodegen.zip"
-  echo "$sum  $dir.zip" | shasum -a 256 -c - >/dev/null || die "xcodegen.zip doesn't match its checksum"
-  rm -rf "$dir" && mkdir -p "$dir" && unzip -q "$dir.zip" -d "$dir" && rm -f "$dir.zip"
-  echo "$dir/xcodegen/bin" >>"${GITHUB_PATH:?}"
-  "$dir/xcodegen/bin/xcodegen" --version
-}
-
 cmd_dmg() {
   local app="${1:?UwULock.app}" out="${2:?out.dmg}" stage
   [ -d "$app" ] || die "no app at $app"
@@ -398,7 +351,7 @@ cmd_dmg() {
   hdiutil create -quiet -volname UwULock -srcfolder "$stage" -fs APFS -format ULFO "$out"
   rm -rf "$stage"
   if [ -n "${APPLE_SIGNING_IDENTITY:-}" ]; then
-    codesign --force --timestamp --sign "$APPLE_SIGNING_IDENTITY" ${KEYCHAIN:+--keychain "$KEYCHAIN"} "$out"
+    codesign --force --timestamp --sign "$APPLE_SIGNING_IDENTITY" "$out"
     codesign --verify --strict "$out"
   fi
   echo "$out ($(du -h "$out" | cut -f1))"
@@ -406,105 +359,225 @@ cmd_dmg() {
 
 cmd_upload() {
   local file="${1:?file}" platform="${2:?ios or macos}"
-  : "${ASC_KEY_ID:?}" "${ASC_ISSUER_ID:?}" "${API_PRIVATE_KEYS_DIR:?run api-key first}"
-  xcrun altool --upload-app --file "$file" --type "$platform" \
+  : "${ASC_KEY_PATH:?}" "${ASC_KEY_ID:?}" "${ASC_ISSUER_ID:?}"
+  API_PRIVATE_KEYS_DIR="$(dirname "$ASC_KEY_PATH")" xcrun altool --upload-app --file "$file" --type "$platform" \
     --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID" --output-format normal
 }
 
-cmd_keychain() {
-  ci
-  new_keychain
-  umask 077
-  for name in APPLE_DISTRIBUTION_P12 APPLE_INSTALLER_P12; do
-    [ -n "${!name:-}" ] || continue
-    printf '%s' "${!name}" | base64 --decode >"$RUNNER_TEMP/certificate.p12"
-    security import "$RUNNER_TEMP/certificate.p12" -k "$keychain" -P "${APPLE_P12_PASSWORD:?}" \
-      -T /usr/bin/codesign -T /usr/bin/productbuild -T /usr/bin/security >/dev/null
-    rm -f "$RUNNER_TEMP/certificate.p12"
-  done
-  use_keychain
+# --- the whole release -----------------------------------------------------------------------
 
-  local identities app installer
-  identities="$(security find-identity -v "$keychain")"
-  echo "$identities" | grep -E '^ +[0-9]+\)' | sed -E 's/^ +[0-9]+\) [0-9A-F]+ /  /'
-  app=$(echo "$identities" | grep '"Apple Distribution: ' | head -n 1 | awk '{print $2}' || true)
-  [ -n "$app" ] || die "No Apple Distribution certificate in APPLE_DISTRIBUTION_P12"
-  installer=$(echo "$identities" | grep -E '"(3rd Party Mac Developer Installer|Mac Installer Distribution): ' |
-    head -n 1 | sed -E 's/.*"(.*)".*/\1/' || true)
-  security find-certificate -c "Apple Distribution: " -p "$keychain" >"$RUNNER_TEMP/signing.pem"
-  grep -q 'BEGIN CERTIFICATE' "$RUNNER_TEMP/signing.pem" || die "Couldn't export the certificate"
-  {
-    echo "KEYCHAIN=$keychain"
-    echo "APPLE_SIGNING_IDENTITY=$app"
-    echo "SIGNING_CERT=$RUNNER_TEMP/signing.pem"
-    [ -z "$installer" ] || echo "APPLE_INSTALLER_IDENTITY=$installer"
-  } >>"$GITHUB_ENV"
+# Xcode 27 for this run only (DEVELOPER_DIR); the Mac's own selection stays as it is.
+use_xcode() {
+  local app found xcode
+  # By version, not by name: Xcode.app from the App Store as well as Xcode_27.1.app.
+  xcode="$(for app in /Applications/Xcode*.app; do
+    found="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Contents/version.plist" 2>/dev/null || true)"
+    if [ "${found%%.*}" = 27 ]; then printf '%s\t%s\n' "$found" "$app"; fi
+  done | sort -V | tail -n 1 | cut -f 2)"
+  [ -n "$xcode" ] || die "No Xcode 27 in /Applications"
+  export DEVELOPER_DIR="$xcode/Contents/Developer"
+  xcodebuild -version
 }
 
-cmd_developer_id() {
-  ci
-  : "${APPLE_DEVELOPER_ID_KEY:?}" "${APPLE_DEVELOPER_ID_CERT:?}"
-  new_keychain
-  # Key and certificate as one .p12 for `security import`; macOS's own openssl (LibreSSL)
-  # writes the older encryption it reads.
-  umask 077
-  printf '%s\n' "$APPLE_DEVELOPER_ID_KEY" >"$RUNNER_TEMP/developer-id.key"
-  # The certificate as PEM, or as the .cer Apple hands out, in base64.
-  if printf '%s' "$APPLE_DEVELOPER_ID_CERT" | grep -q 'BEGIN CERTIFICATE'; then
-    printf '%s\n' "$APPLE_DEVELOPER_ID_CERT" >"$RUNNER_TEMP/signing.pem"
-  else
-    printf '%s' "$APPLE_DEVELOPER_ID_CERT" | base64 --decode |
-      /usr/bin/openssl x509 -inform der -out "$RUNNER_TEMP/signing.pem"
+# XcodeGen in a fixed release, checked by its SHA-256, not whatever Homebrew has.
+use_xcodegen() {
+  local version=2.46.0 sum=4d9e34b62172d645eed6457cac13fc222569974098ef4ee9c3368bedf0196806
+  local dir="$root/target/tools/xcodegen-$version" zip
+  if [ ! -x "$dir/xcodegen/bin/xcodegen" ]; then
+    zip="$(mktemp)"
+    curl -sSLf --retry 3 -o "$zip" "https://github.com/yonaskolb/XcodeGen/releases/download/$version/xcodegen.zip"
+    echo "$sum  $zip" | shasum -a 256 -c - >/dev/null || die "xcodegen.zip doesn't match its checksum"
+    rm -rf "$dir"
+    mkdir -p "$dir"
+    unzip -q "$zip" -d "$dir"
+    rm -f "$zip"
   fi
-  local p12 identities identity
-  p12="$(openssl rand -hex 16)"
-  /usr/bin/openssl pkcs12 -export -inkey "$RUNNER_TEMP/developer-id.key" \
-    -in "$RUNNER_TEMP/signing.pem" -out "$RUNNER_TEMP/developer-id.p12" -passout "pass:$p12"
-  rm -f "$RUNNER_TEMP/developer-id.key"
-  security import "$RUNNER_TEMP/developer-id.p12" -k "$keychain" -P "$p12" \
-    -T /usr/bin/codesign -T /usr/bin/security >/dev/null
-  rm -f "$RUNNER_TEMP/developer-id.p12"
-  use_keychain
-
-  identities="$(security find-identity -v -p codesigning "$keychain")"
-  echo "$identities" | grep -E '^ +[0-9]+\)' | sed -E 's/^ +[0-9]+\) [0-9A-F]+ /  /'
-  identity=$(echo "$identities" | grep '"Developer ID Application: ' | head -n 1 | awk '{print $2}' || true)
-  [ -n "$identity" ] || die "No valid Developer ID Application identity: do APPLE_DEVELOPER_ID_KEY and APPLE_DEVELOPER_ID_CERT belong together?"
-  {
-    echo "KEYCHAIN=$keychain"
-    echo "APPLE_SIGNING_IDENTITY=$identity"
-    echo "SIGNING_CERT=$RUNNER_TEMP/signing.pem"
-  } >>"$GITHUB_ENV"
+  export PATH="$dir/xcodegen/bin:$PATH"
 }
 
-cmd_api_key() {
-  ci
-  : "${ASC_KEY_ID:?}" "${APPLE_ASC_KEY_P8:?}"
-  mkdir -p "$keys"
-  chmod 700 "$keys"
-  printf '%s\n' "$APPLE_ASC_KEY_P8" >"$keys/AuthKey_$ASC_KEY_ID.p8"
-  chmod 600 "$keys/AuthKey_$ASC_KEY_ID.p8"
-  {
-    echo "ASC_KEY_PATH=$keys/AuthKey_$ASC_KEY_ID.p8"
-    echo "API_PRIVATE_KEYS_DIR=$keys"
-  } >>"$GITHUB_ENV"
+# The login keychain's valid identity whose name starts with <prefix>, as "<SHA-1> <name>"; nothing
+# without one. (The installer certificate is no codesigning identity, so no `-p codesigning`.)
+identity() {
+  security find-identity -v | sed -nE 's/^ *[0-9]+\) ([0-9A-F]{40}) "(.*)"$/\1 \2/p' |
+    awk -v prefix="$1: " 'index(substr($0, 42), prefix) == 1 && !seen++'
 }
 
-cmd_cleanup() {
-  ci
-  security delete-keychain "$keychain" 2>/dev/null || true
-  rm -rf "$keys" "$RUNNER_TEMP/profiles" "$HOME/Library/MobileDevice/Provisioning Profiles" \
-    "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"
-  rm -f "$RUNNER_TEMP/signing.pem" "$RUNNER_TEMP"/developer-id.*
+# Signs <archive> for real: the certificate as PEM and its profiles (asc.mjs), then `export`.
+sign_archive() { # <product> <archive> <"<SHA-1> <name>"> <out folder>
+  local kind="$1" archive="$2" found="$3" out="$4" work platform
+  case "$kind" in ios) platform=ios ;; mas) platform=macos ;; direct) platform=direct ;; esac
+  work="$(mktemp -d)"
+  security find-certificate -c "${found#* }" -p >"$work/signing.pem"
+  # Two certificates of one name (a renewed one): the profiles have to be for the one that signs.
+  openssl x509 -in "$work/signing.pem" -noout -fingerprint -sha1 | tr -d ':' | grep -qi "${found%% *}" ||
+    die "The keychain has several certificates named \"${found#* }\"; remove the old one"
+  node "$root/scripts/asc.mjs" profiles "$platform" "$work/signing.pem" "$work/profiles"
+  rm -rf "$out"
+  APPLE_SIGNING_IDENTITY="${found%% *}" cmd_export "$archive" "$kind" "$work/profiles" "$out"
+  rm -rf "$work"
+}
+
+# The Safari extension's files: artifact `extension-safari` of the tag's installers.yml run, which
+# may still be running (up to 45 minutes).
+fetch_safari() { # <commit> <tag> <folder>
+  local commit="$1" tag="$2" out="$3" run id status zip deadline=$((SECONDS + 2700))
+  zip="$(mktemp -d)"
+  echo "--- Safari extension: from the installers.yml run of $tag"
+  while :; do
+    run="$(gh run list --repo MinifyX/UwULock-Client --workflow installers.yml --commit "$commit" --event push \
+      --branch "$tag" --limit 1 --json databaseId,status --jq '.[] | "\(.databaseId) \(.status)"')" || run="" # offline for a moment
+    id="${run%% *}" status="${run#* }"
+    if [ -n "$id" ] && gh run download "$id" --repo MinifyX/UwULock-Client --name extension-safari --dir "$zip" 2>/dev/null; then
+      break
+    fi
+    [ "$status" != completed ] || die "The installers.yml run $id left no extension-safari"
+    [ "$SECONDS" -lt "$deadline" ] || die "No Safari extension from CI after 45 minutes"
+    sleep 30
+  done
+  rm -rf "$out" "$out.part"
+  mkdir -p "$out.part"
+  unzip -q "$zip/UwULock-extension-safari.zip" -d "$out.part"
+  [ -f "$out.part/manifest.json" ] || die "extension-safari has no manifest.json"
+  mv "$out.part" "$out"
+  rm -rf "$zip"
+}
+
+cmd_all() {
+  local store=true trial=false arg
+  for arg in "$@"; do
+    case "$arg" in
+      --no-store) store=false ;;
+      --try) trial=true store=false ;;
+      *) die "all: --no-store or --try, not '$arg'" ;;
+    esac
+  done
+  [ "$(uname -s)" = Darwin ] || die "The Apple builds need a Mac"
+  # Nothing from the caller's shell decides how this signs.
+  unset APPLE_SIGNING_IDENTITY APPLE_INSTALLER_IDENTITY UWULOCK_SKIP_NOTARIZE UWULOCK_SAFARI_SKIP UWULOCK_SAFARI_EXTENSION
+
+  # --- everything it needs, before the long part
+  local version commit tool
+  for tool in node git gh unzip; do command -v "$tool" >/dev/null || die "$tool is missing"; done
+  command -v cargo >/dev/null && command -v rustup >/dev/null || export PATH="/opt/homebrew/opt/rustup/bin:$PATH"
+  command -v cargo >/dev/null && command -v rustup >/dev/null || die "Rust is missing: brew install rustup && rustup default stable"
+  version="$(node -p 'JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")).version' "$root/apps/desktop/src-tauri/tauri.conf.json")"
+  commit="$(git -C "$root" rev-parse HEAD)"
+  [ -z "$(git -C "$root" status --porcelain --untracked-files=no)" ] || die "The working tree has uncommitted changes"
+  if ! $trial; then
+    [ "$(git -C "$root" rev-parse -q --verify "refs/tags/v$version^{commit}")" = "$commit" ] ||
+      die "HEAD isn't v$version. Check out the tag first (or --try)."
+  fi
+
+  local distribution="" installer="" developer_id=""
+  if ! $trial; then developer_id="$(identity 'Developer ID Application')"; fi
+  if $store; then
+    distribution="$(identity 'Apple Distribution')"
+    installer="$(identity '3rd Party Mac Developer Installer')"
+    [ -n "$installer" ] || installer="$(identity 'Mac Installer Distribution')"
+    [ -n "$distribution" ] && [ -n "$installer" ] ||
+      die "TestFlight needs the Apple Distribution and the Mac installer certificate in the login keychain (or --no-store)"
+  fi
+  if $store || [ -n "$developer_id" ]; then
+    [ -f "${ASC_KEY_PATH:-}" ] || die "ASC_KEY_PATH has to be the App Store Connect key, AuthKey_<key id>.p8 (is its drive connected?)"
+    ASC_KEY_ID="$(basename "$ASC_KEY_PATH" .p8)"
+    ASC_KEY_ID="${ASC_KEY_ID#AuthKey_}"
+    if [ -z "${ASC_ISSUER_ID:-}" ] && [ -f "$(dirname "$ASC_KEY_PATH")/ISSUER.txt" ]; then
+      ASC_ISSUER_ID="$(tr -d '[:space:]' <"$(dirname "$ASC_KEY_PATH")/ISSUER.txt")"
+    fi
+    [ -n "${ASC_ISSUER_ID:-}" ] || die "The issuer ID is missing: ASC_ISSUER_ID, or ISSUER.txt next to the App Store Connect key"
+    export ASC_KEY_PATH ASC_KEY_ID ASC_ISSUER_ID
+  fi
+  use_xcode
+  use_xcodegen
+
+  # --- what is done stays done: every step leaves its result under its final name only once complete
+  local state="$root/target/apple-release/$commit" kind signed=ad-hoc plist
+  if $trial; then state="$state-try"; fi
+  mkdir -p "$state/files"
+  # The same for all three products; grows with every release (App Store Connect and Sparkle).
+  [ -s "$state/build" ] || echo "$(date -u +%Y%m%d).$((10#$(date -u +%H%M)))" >"$state/build"
+  BUILD_NUMBER="$(cat "$state/build")"
+  export BUILD_NUMBER UWULOCK_VERSION="$version" UWULOCK_FFI_PREBUILT=1
+  # Not a secret, it is in every signed app.
+  export APPLE_TEAM_ID="${APPLE_TEAM_ID:-7N8YX2CL7J}"
+  # Apart from the everyday builds; sparkle.mjs finds sign_update in here.
+  derived="$apple/build/DerivedData-release"
+  # The Mac stays awake as long as this runs.
+  caffeinate -i -w $$ &
+
+  echo "▸ UwULock $version ($BUILD_NUMBER), ${commit:0:7}"
+  if $trial; then
+    export UWULOCK_SAFARI_SKIP=1
+  else
+    [ -d "$state/safari" ] || fetch_safari "$commit" "v$version" "$state/safari"
+    export UWULOCK_SAFARI_EXTENSION="$state/safari"
+  fi
+  if [ ! -d "$state/ios.xcarchive" ] || [ ! -d "$state/mas.xcarchive" ] || [ ! -d "$state/direct.xcarchive" ]; then
+    rm -rf "$derived"
+    "$root/scripts/apple-xcframework.sh" --universal --force
+  fi
+  for kind in ios mas direct; do
+    [ ! -d "$state/$kind.xcarchive" ] || continue
+    cmd_archive "$kind" "$state/part.xcarchive"
+    mv "$state/part.xcarchive" "$state/$kind.xcarchive"
+  done
+  [ -f "$state/files/UwULock-ios.ipa" ] || cmd_ipa "$state/ios.xcarchive" "$state/files/UwULock-ios.ipa"
+
+  # UwULock-macos.json is written last: with it, the disk image is complete.
+  if [ ! -f "$state/files/UwULock-macos.json" ]; then
+    rm -rf "$state/direct"
+    if [ -n "$developer_id" ]; then
+      signed=developer-id
+      sign_archive direct "$state/direct.xcarchive" "$developer_id" "$state/direct"
+      cmd_notarize "$state/direct/UwULock.app"
+      APPLE_SIGNING_IDENTITY="${developer_id%% *}" cmd_dmg "$state/direct/UwULock.app" "$state/files/UwULock-macos-universal.dmg"
+      cmd_notarize "$state/files/UwULock-macos-universal.dmg"
+    else
+      mkdir -p "$state/direct"
+      ditto "$state/direct.xcarchive/Products/Applications/UwULock.app" "$state/direct/UwULock.app"
+      cmd_adhoc "$state/direct/UwULock.app"
+      cmd_dmg "$state/direct/UwULock.app" "$state/files/UwULock-macos-universal.dmg"
+    fi
+    plist="$state/direct/UwULock.app/Contents/Info.plist"
+    # What `pnpm release` needs for the appcast and the notes (scripts/release.mjs).
+    cat >"$state/part.json" <<EOF
+{
+  "version": "$(plutil -extract CFBundleShortVersionString raw "$plist")",
+  "build": "$(plutil -extract CFBundleVersion raw "$plist")",
+  "minimumSystemVersion": "$(plutil -extract LSMinimumSystemVersion raw "$plist")",
+  "signing": "$signed"
+}
+EOF
+    mv "$state/part.json" "$state/files/UwULock-macos.json"
+  fi
+  cat "$state/files/UwULock-macos.json"
+
+  # Last, because an upload can't be taken back.
+  if $store; then
+    if [ ! -f "$state/uploaded-ios" ]; then
+      sign_archive ios "$state/ios.xcarchive" "$distribution" "$state/store-ios"
+      cmd_upload "$state/store-ios/UwULock.ipa" ios
+      touch "$state/uploaded-ios"
+    fi
+    if [ ! -f "$state/uploaded-mas" ]; then
+      export APPLE_INSTALLER_IDENTITY="${installer#* }"
+      sign_archive mas "$state/mas.xcarchive" "$distribution" "$state/store-mas"
+      cmd_upload "$state/store-mas/UwULock.pkg" macos
+      touch "$state/uploaded-mas"
+    fi
+    echo "✓ TestFlight has both builds once Apple has processed them"
+  else
+    echo "! TestFlight left out"
+  fi
+  echo "✓ $state/files"
 }
 
 command="${1:-}"
 [ $# -eq 0 ] || shift
 case "$command" in
-  archive | ipa | export | notarize | adhoc | dmg | upload | xcode | keychain | api-key | cleanup) "cmd_${command//-/_}" "$@" ;;
-  developer-id) cmd_developer_id "$@" ;;
+  all | archive | ipa | export | notarize | adhoc | dmg | upload) "cmd_$command" "$@" ;;
   *)
-    echo "Usage: scripts/apple-release.sh archive|ipa|export|notarize|adhoc|dmg|upload|xcode|keychain|developer-id|api-key|cleanup … (see the head of this file)" >&2
+    echo "Usage: scripts/apple-release.sh all|archive|ipa|export|notarize|adhoc|dmg|upload … (see the head of this file)" >&2
     exit 2
     ;;
 esac

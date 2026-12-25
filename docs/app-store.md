@@ -8,7 +8,7 @@ UwULock comes to Apple's systems as one native app (apps/apple, SwiftUI over the
 for sideloading on the iPhone ([mobile.md](mobile.md)). The **App Store builds**: signed by the
 developer team and uploaded to App Store Connect, one app for iPhone, iPad and Mac (bundle ID
 `app.uwulock`, universal purchase). For now they go to **TestFlight only**: nothing has been
-submitted for review, and nothing in CI ever submits.
+submitted for review, and no script ever submits.
 
 ## What is different between the builds
 
@@ -24,36 +24,51 @@ submitted for review, and nothing in CI ever submits.
 | Privacy manifest | `PrivacyInfo.xcprivacy`       | same                                               | same                                                | same                                            |
 
 The TestFlight IPA and the sideload IPA come from the same archive: one build for both. The disk
-image without a Developer ID in CI is ad-hoc signed instead (`apple-release.sh adhoc`): it starts,
+image without a Developer ID certificate is ad-hoc signed instead (`apple-release.sh adhoc`): it starts,
 but without AutoFill, the App Group and the shared Keychain groups, which only a profile allows.
 
-## How CI builds, signs and uploads
+## How the release is built, signed and uploaded
 
-Everything Apple is in `.github/workflows/apple.yml` (Xcode 27, `xcode-27` runners), driven by
-`scripts/apple-release.sh`:
+On our own Mac, not on GitHub's: `scripts/apple-release.sh all` does everything Apple for the tag
+that is checked out. `pnpm release` runs it; `pnpm release:apple` runs it alone, ahead of time
+(what it finished isn't built again). When the Mac is off, the release waits for it.
 
-| Job         | Runs on            | What it does                                                                                                                                                                                                                        |
-| ----------- | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `core`      | `v*` tags, by hand | the Rust core as xcframework (`scripts/apple-xcframework.sh --universal`), cached on `Cargo.lock`, `crates/**` and the script; built only on a cache miss                                                                           |
-| `build`     | by hand            | xcodegen, then unsigned iOS Simulator, macOS (with `UwULockPasskeysTests`) and Direct builds side by side (`scripts/apple-build.sh`)                                                                                                |
-| `archive`   | `v*` tags          | `apple-release.sh archive` per product (`ios`, `mas`, `direct`), unsigned, then ad-hoc signed with each bundle's entitlements; holds no secret. The `ios` leg also packs the sideload IPA (artifact `apple-ios`)                    |
-| `sign`      | `v*` tags          | on a fresh runner that builds nothing: keychain, profiles (`scripts/asc.mjs profiles`), `xcodebuild -exportArchive`; `ios`/`mas` upload to TestFlight, `direct` is notarized, packed into the DMG and the DMG notarized and stapled |
-| `migration` | `v*` tags          | the universal setup that replaces the old Tauri app with the native one (`scripts/build-setup.mjs --payload`, artifact `apple-migration`)                                                                                           |
+| Step       | What it does                                                                                                                                     |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| checks     | clean tree, tag, tools, certificates and the App Store Connect key: what is missing stops it before the long part                                |
+| Safari     | the extension's files, artifact `extension-safari` of the tag's `installers.yml` run (waits for it)                                              |
+| core       | the Rust core as xcframework (`scripts/apple-xcframework.sh --universal`)                                                                        |
+| archives   | `archive` per product (`ios`, `mas`, `direct`), unsigned, then ad-hoc signed with each bundle's entitlements; `ipa` packs the sideload IPA       |
+| disk image | with a Developer ID certificate: profiles, `xcodebuild -exportArchive`, app and disk image notarized and stapled; without: ad-hoc signed         |
+| TestFlight | `ios` and `mas`: profiles (`scripts/asc.mjs profiles`), `xcodebuild -exportArchive`, upload. Last, as it can't be taken back; `--no-store` skips |
 
-The signing jobs use a keychain of their own that is deleted at the end (`apple-release.sh
-cleanup`). Without the store secrets the `ios`/`mas` legs are skipped; without the Developer ID
-the disk image is ad-hoc signed. `scripts/release.mjs` (`pnpm release`) then takes the disk
-image, the IPA and the migration setup from the tag's run, signs the disk image for Sparkle and
-the migration setup for the Tauri updater, and publishes.
+The results are in `target/apple-release/<commit>/files`. A run that stopped goes on where it was
+and uploads nothing twice. `scripts/release.mjs` then signs the disk image for Sparkle and publishes.
+
+**What the Mac needs**: Xcode 27, Rust (`brew install rustup && rustup default stable`), Node, pnpm,
+`gh` (signed in), and for TestFlight:
+
+- the certificates **Apple Distribution** and **Mac Installer Distribution** ("3rd Party Mac
+  Developer Installer") with their keys in the login keychain (macOS asks once per tool: "Always
+  Allow"); for a notarized disk image also **Developer ID Application**;
+- `ASC_KEY_PATH`: the App Store Connect API key (team key, role App Manager), under its own name
+  `AuthKey_<key id>.p8`; the key ID is read from it;
+- its issuer ID in `ASC_ISSUER_ID`, or as `ISSUER.txt` next to the key.
+
+The certificates were made through the App Store Connect API from a key that never left Lorin's
+machine (a copy is kept offline). They run out on **2027-10-06**. To renew: a new key and CSR
+(`openssl req -new -key …`), `POST /v1/certificates` with type `DISTRIBUTION` and
+`MAC_INSTALLER_DISTRIBUTION` (or the developer portal), into the login keychain, and the old ones
+out of it. The profiles follow by themselves on the next run.
 
 - **Version**: App Store Connect takes three numbers, so `0.8.0-beta.1` goes up as `0.8.0`; the
   disk image keeps the full version (`CFBundleShortVersionString`).
-- **Build number** (`CFBundleVersion`): `<UTC date>.<run number>.<attempt>` of the tag's run, the
-  same for all three products. It grows with every run and every re-run, as App Store Connect and
-  Sparkle (`sparkle:version`) want.
+- **Build number** (`CFBundleVersion`): `<UTC date>.<UTC time>` of the first run for the commit, the
+  same for all three products. It grows with every release, as App Store Connect and Sparkle
+  (`sparkle:version`) want.
 - **Profiles**: `scripts/asc.mjs profiles <ios|macos|direct>` asks the App Store Connect API for
   `UwULock <iOS App Store|macOS App Store|macOS Developer ID> <bundle id>`, made for the
-  certificate in the secret. A missing or invalid one (a capability changed, the certificate was
+  certificate in the keychain. A missing or invalid one (a capability changed, the certificate was
   renewed) is made anew in the same run. The Safari extension's identifiers
   (`app.uwulock.safari`, `app.uwulock.desktop.safari`) are registered on the way.
 - **Developer ID identifiers**: `app.uwulock.desktop` and `app.uwulock.desktop.passkeys` need
@@ -64,9 +79,8 @@ the migration setup for the Tauri updater, and publishes.
   processing state (with `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_PATH` set). Processing takes
   5–30 minutes after the upload; Apple mails problems with a build.
 
-Trying it on a Mac at hand: `UWULOCK_VERSION=0.8.0 BUILD_NUMBER=1 APPLE_TEAM_ID=… scripts/apple-release.sh
-archive direct /path/direct.xcarchive`, then `adhoc` on a copy of the app and `dmg`
-(`UWULOCK_SKIP_NOTARIZE=1` skips notarizing).
+Trying it without a release: `scripts/apple-release.sh all --try` builds any commit, with the disk
+image ad-hoc signed, no uploads and no Safari extension.
 
 **Safari extension**: all three Mac/iOS apps carry it (`PlugIns/UwULockSafari.appex`,
 docs/extension.md), built from the tag's `extension-safari` artifact (`extension.yml`). It needs no
@@ -96,32 +110,11 @@ English.
 
 For now `stable.json` / `beta.json` carry no `darwin-*` entry: the Tauri app's updater has no
 minimum-OS check and would put the native app on a Mac below macOS 27, where it doesn't start.
-Mac users install the disk image by hand. apple.yml still builds `UwULock-update-macos-universal`,
-the migration setup, as a check; it goes back into the feeds (scripts/release.mjs, PLATFORMS)
-once it refuses macOS < 27 and CI signs it with a Developer ID. From then on Sparkle updates it. Both use the same bundle ID
+Mac users install the disk image by hand. The migration setup `UwULock-update-macos-universal`
+(`scripts/build-setup.mjs --payload`) isn't built for a release until it can go into the feeds
+(scripts/release.mjs, PLATFORMS): once it refuses macOS < 27 and has a Developer ID. From then on Sparkle updates it. Both use the same bundle ID
 (`app.uwulock.desktop`) and the same data folder and format, so the login, the vault copy and the
 biometric keys carry over (docs/install.md).
-
-### Secrets (MinifyX/UwULock-Client)
-
-| Secret                    | Content                                                                                       |
-| ------------------------- | --------------------------------------------------------------------------------------------- |
-| `APPLE_TEAM_ID`           | `7N8YX2CL7J`                                                                                  |
-| `APPLE_ASC_KEY_ID`        | App Store Connect API key ID (team key, role App Manager)                                     |
-| `APPLE_ASC_ISSUER_ID`     | its issuer ID                                                                                 |
-| `APPLE_ASC_KEY_P8`        | the key itself (`AuthKey_….p8`, PEM)                                                          |
-| `APPLE_DISTRIBUTION_P12`  | base64 of a .p12 with the **Apple Distribution** certificate and its key (iOS and Mac)        |
-| `APPLE_INSTALLER_P12`     | base64 of a .p12 with the **Mac Installer Distribution** certificate and its key (the `.pkg`) |
-| `APPLE_P12_PASSWORD`      | the password of both .p12                                                                     |
-| `APPLE_DEVELOPER_ID_KEY`  | the disk image's signing key (PEM, `apple.yml` job `sign`)                                    |
-| `APPLE_DEVELOPER_ID_CERT` | its **Developer ID Application** certificate (PEM or base64 DER)                              |
-| `SPARKLE_PRIVATE_KEY`     | optional, unused: the Sparkle key, only if signing moves to CI (see above)                    |
-
-Both certificates were made through the App Store Connect API from a key that never left Lorin's
-machine (a copy is kept offline). They run out on **2027-10-06**. To renew: a new key and CSR
-(`openssl req -new -key …`), `POST /v1/certificates` with type `DISTRIBUTION` and
-`MAC_INSTALLER_DISTRIBUTION` (or the developer portal), new .p12s into the secrets. The profiles
-follow by themselves on the next run.
 
 ## What is left to click in App Store Connect
 
@@ -169,7 +162,7 @@ follow by themselves on the next run.
 ## Not tried yet
 
 The native builds were archived and the disk image packed ad-hoc on a Mac (milestone 7), but no
-signed native build has gone through CI, TestFlight or notarization yet. On the first tag:
+native build has been signed and uploaded from there, or notarized, yet. On the first release:
 
 - iPhone/iPad: sign in, unlock with Face ID, turn on UwULock under AutoFill & Passwords and
   sign in with a passkey in Safari (App Group and Keychain group work);
@@ -185,18 +178,20 @@ signed native build has gone through CI, TestFlight or notarization yet. On the 
 UwULock kommt auf Apples Systeme als eine native App (apps/apple), aus einem Xcode-Projekt
 dreifach gebaut: **GitHub-Builds** sind das DMG für den Mac (aktualisiert sich per Sparkle) und
 die unsignierte IPA zum Sideloaden; die **App-Store-Builds** (`app.uwulock`, iPhone, iPad und Mac)
-landen vorerst **nur in TestFlight**. Zur Prüfung eingereicht ist nichts, und CI reicht nie etwas
-ein.
+landen vorerst **nur in TestFlight**. Zur Prüfung eingereicht ist nichts, und kein Skript reicht je
+etwas ein.
 
-- **CI**: `.github/workflows/apple.yml` (Xcode 27). Nur bei `v*`-Tags oder von Hand gestartet,
-  nicht bei PRs und auf `main`: Da wird auf dem eigenen Mac gebaut und getestet
-  (`scripts/apple-build.sh`). Von Hand: xcframework (gecacht),
-  xcodegen, unsignierte Builds für iOS-Simulator, macOS und Direct, `UwULockPasskeysTests`. Bei
-  `v*`-Tags: `archive` (ohne Secrets), `sign` (signiert per `exportArchive` auf frischem Runner,
-  lädt IPA und `.pkg` zu TestFlight, notarisiert App und DMG) und `migration` (Setup, das die alte
-  Tauri-App durch die native ersetzt). Alles über `scripts/apple-release.sh`.
+- **Gebaut wird auf dem eigenen Mac**, nicht bei GitHub: `scripts/apple-release.sh all` macht für den
+  ausgecheckten Tag alles (Rust-Kern, drei Archive, IPA, DMG, zuletzt der Upload zu TestFlight).
+  `pnpm release` ruft es auf, `pnpm release:apple` macht nur diesen Teil vorab. Ist der Mac aus,
+  wartet das Release. Bricht es ab, macht der nächste Aufruf dort weiter und lädt nichts doppelt
+  hoch. `--no-store` lässt TestFlight weg, `--try` ist ein Probelauf ohne Tag und Upload.
+- **Der Mac braucht** Xcode 27, Rust (`brew install rustup && rustup default stable`), Node, pnpm, `gh`,
+  im Anmelde-Schlüsselbund „Apple Distribution“ und „3rd Party Mac Developer Installer“ (für ein
+  notarisiertes DMG auch „Developer ID Application“), dazu `ASC_KEY_PATH` (die `AuthKey_….p8`) und die
+  Issuer-ID in `ASC_ISSUER_ID` oder als `ISSUER.txt` neben dem Schlüssel.
 - **Version** `0.8.0-beta.1` → `0.8.0` für die Stores, das DMG behält sie ganz; **Build-Nummer**
-  = `<Datum>.<Laufnummer>.<Versuch>`, für alle drei Produkte gleich.
+  = `<Datum>.<Uhrzeit>` (UTC), für alle drei Produkte gleich.
 - **Sparkle-Schlüssel**: privat nur im Schlüsselbund des Release-Macs (Konto `app.uwulock`);
   `pnpm release` signiert das DMG lokal und schreibt `appcast-stable.xml` / `appcast-beta.xml`.
   Export: `generate_keys --account app.uwulock -x datei`; als Secret `SPARKLE_PRIVATE_KEY` nur,
@@ -204,7 +199,7 @@ ein.
 - **Developer-ID-Bundle-IDs** `app.uwulock.desktop` und `.desktop.passkeys` einmal von Hand mit
   AutoFill Credential Provider und App Groups registrieren; die Profile macht `scripts/asc.mjs`.
 - **Profile** holt bzw. erneuert `scripts/asc.mjs` über die App-Store-Connect-API; die
-  Zertifikate (gültig bis 2027-10-06) liegen als Secrets im Repo, Erneuern siehe oben.
+  Zertifikate gelten bis 2027-10-06, Erneuern siehe oben.
 
 **Noch zu klicken in App Store Connect:**
 
