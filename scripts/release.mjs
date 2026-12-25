@@ -1,12 +1,13 @@
 // Publishes the UwULock version in tauri.conf.json, for Windows, macOS,
 // Linux, Android and iOS, from the machine that holds the update signing keys.
 //
-//   pnpm release                  fetch what CI built for the tag (Windows x64
-//                                 and ARM, Linux, the browser extension, the
-//                                 native Mac app's disk image, the Android
-//                                 APK and the iPhone IPA),
+//   pnpm release                  build the native Apple app here (disk image,
+//                                 iPhone IPA, TestFlight), fetch what CI built
+//                                 for the tag (Windows x64 and ARM, Linux, the
+//                                 browser extension, the Android APK),
 //                                 sign what the updaters run, check everything,
 //                                 publish it
+//   pnpm release --no-store       the same without the TestFlight uploads
 //   pnpm release --build-windows  the same, but build the Windows x64 setup here
 //                                 (on Windows) instead of taking CI's
 //   pnpm release --no-build       take the Windows x64 setup already in
@@ -26,10 +27,11 @@
 // downloads it and signs the files the updater runs here. Only a Windows x64
 // setup built here (--build-windows, --windows-only) needs Windows.
 //
-// The Mac and the iPhone get the native app (apps/apple), from apple.yml's run
-// for the tag: the disk image (Developer ID and notarized when CI has the
-// certificate, else ad-hoc), the IPA for sideloading (unsigned; the store build
-// went to TestFlight from CI). The native app updates
+// The Mac and the iPhone get the native app (apps/apple), built on this Mac by
+// scripts/apple-release.sh all: the disk image (Developer ID and notarized when the
+// login keychain has the certificate, else ad-hoc), the IPA for sideloading (unsigned)
+// and the store builds for TestFlight. `pnpm release:apple` does that part alone, ahead of
+// time; what it finished isn't built again here. The native app updates
 // itself with Sparkle: this script signs the disk image with the Sparkle key
 // (scripts/sparkle.mjs: the login keychain of this Mac, or SPARKLE_PRIVATE_KEY /
 // SPARKLE_KEY_FILE) and writes appcast-stable.xml / appcast-beta.xml. The JSON
@@ -87,6 +89,7 @@ const noBuild = process.argv.includes('--no-build');
 const windowsOnly = process.argv.includes('--windows-only');
 // An ad-hoc signed disk image goes into the Sparkle appcasts only when asked for.
 const allowAdhoc = process.argv.includes('--allow-adhoc');
+const noStore = process.argv.includes('--no-store');
 // The Windows x64 setup from this machine rather than from CI.
 const localWindows = windowsOnly || noBuild || process.argv.includes('--build-windows');
 const build = localWindows && !noBuild;
@@ -100,8 +103,8 @@ const MAC_DMG = 'UwULock-macos-universal.dmg';
 
 /**
  * What the release carries: each file under its published name, the CI
- * artifact it comes from (none: from this machine) and its workflow (default
- * installers.yml), and for the ones an installed app
+ * artifact of installers.yml it comes from (none: from this machine; `apple`: built here by
+ * scripts/apple-release.sh), and for the ones an installed app
  * updates itself with, `sign`: the feed's platform key → the versioned name the
  * signature has to carry. Those names are what installed apps check
  * (`setup_name` in apps/desktop/src-tauri/src/updates.rs); never change one,
@@ -131,14 +134,14 @@ const PLATFORMS = [
     file: 'UwULock-windows-arm64-setup.exe',
     sign: { 'windows-aarch64': `UwULock-Setup-${version}-windows-arm64.exe` },
   },
-  // The native app (apple.yml): the disk image, signed for Sparkle below.
-  { workflow: 'apple.yml', artifact: 'apple-macos', file: MAC_DMG },
+  // The native app: the disk image, signed for Sparkle below.
+  { apple: true, file: MAC_DMG },
   // shortcut: no darwin-* entries in the JSON feeds, so the Tauri app on a Mac is not swapped
   // for the native app (the old updater has no minimum-OS check, macOS < 27 would end up with
-  // an app that won't start); Mac users install the disk image by hand. Bring back the
-  // apple-migration entry (UwULock-update-macos-universal under darwin-aarch64/darwin-x86_64)
-  // once the setup refuses kern.osproductversion < 27 and CI builds it Developer ID signed and
-  // notarized.
+  // an app that won't start); Mac users install the disk image by hand. Bring back an entry for
+  // the migration setup (scripts/build-setup.mjs --payload: UwULock-update-macos-universal under
+  // darwin-aarch64/darwin-x86_64) once the setup refuses kern.osproductversion < 27 and is
+  // Developer ID signed and notarized.
   ...linux('x64', 'x86_64'),
   ...linux('arm64', 'aarch64'),
   {
@@ -152,11 +155,8 @@ const PLATFORMS = [
   { artifact: 'extension', file: 'UwULock-extension-chromium.zip' },
   { artifact: 'extension', file: 'UwULock-extension-firefox.xpi' },
   // The native iPhone/iPad app, unsigned, for sideloading (TestFlight has the store build).
-  { workflow: 'apple.yml', artifact: 'apple-ios', file: 'UwULock-ios.ipa' },
+  { apple: true, file: 'UwULock-ios.ipa' },
 ].filter((entry) => !windowsOnly || entry.file === windowsName);
-const WORKFLOWS = [
-  ...new Set(PLATFORMS.filter((p) => p.artifact).map((p) => p.workflow ?? 'installers.yml')),
-];
 
 /**
  * Android, from its own workflow's run for the tag, the file found by its
@@ -221,39 +221,62 @@ if (build) {
   fail('The setup in target/installers is older than the release commit. Run without --no-build.');
 }
 
-/** Whether CI signed the disk image with the Developer ID and Apple notarized it (apple.yml). */
+/** Whether the disk image is signed with the Developer ID and Apple notarized it. */
 let macNotarized = false;
 /** The disk image's Sparkle signature, for the appcasts. */
 let sparkle;
+
+// The Apple builds first: they take the longest here, and CI works meanwhile.
+const apple = join(root, 'target', 'apple-release', head);
+if (!windowsOnly) {
+  // The last file it writes, and its marks for the uploads.
+  const ready = ['files/UwULock-macos.json', ...(noStore ? [] : ['uploaded-ios', 'uploaded-mas'])];
+  if (!ready.every((name) => existsSync(join(apple, name)))) {
+    if (process.platform !== 'darwin') {
+      fail('The Apple builds need the Mac: run pnpm release there (or --windows-only).');
+    }
+    console.log('\n▸ Building the native Apple app (scripts/apple-release.sh all)');
+    // Without the update keys: the build runs third-party build scripts.
+    const env = { ...process.env };
+    delete env.TAURI_SIGNING_PRIVATE_KEY;
+    delete env.TAURI_SIGNING_PRIVATE_KEY_PASSWORD;
+    delete env.SPARKLE_PRIVATE_KEY;
+    try {
+      execFileSync(
+        'bash',
+        [join(root, 'scripts', 'apple-release.sh'), 'all', ...(noStore ? ['--no-store'] : [])],
+        { cwd: root, stdio: 'inherit', env },
+      );
+    } catch {
+      fail('The Apple builds failed (see above). Run it again: it goes on where it stopped.');
+    }
+  } else {
+    console.log('\n▸ The native Apple app is already built for this commit');
+  }
+}
 
 const work = mkdtempSync(join(tmpdir(), 'uwulock-release-'));
 try {
   const files = new Map(localWindows ? [[windowsName, windowsSetup]] : []);
   if (!windowsOnly) {
     console.log(
-      `\n▸ Fetching what CI built for this tag: ${localWindows ? '' : 'Windows x64, '}Windows ARM, Linux, the browser extension (installers.yml); macOS, iPhone (apple.yml)`,
+      `\n▸ Fetching what CI built for this tag: ${localWindows ? '' : 'Windows x64, '}Windows ARM, Linux, the browser extension`,
     );
     const ci = join(work, 'ci');
-    for (const workflow of WORKFLOWS) {
-      // The tag's own run (apple.yml can also be started by hand).
-      const run = await ciRun(head, workflow, tag);
-      execFileSync(
-        'gh',
-        ['run', 'download', String(run), '--repo', REPOSITORY, '--dir', join(ci, workflow)],
-        { stdio: 'inherit' },
-      );
-    }
-    for (const entry of PLATFORMS.filter((p) => p.artifact)) {
-      const from = join(ci, entry.workflow ?? 'installers.yml', entry.artifact, entry.file);
-      if (!existsSync(from)) fail(`CI left no ${entry.file} in ${entry.artifact}.`);
+    const run = await ciRun(head, 'installers.yml', tag);
+    execFileSync('gh', ['run', 'download', String(run), '--repo', REPOSITORY, '--dir', ci], {
+      stdio: 'inherit',
+    });
+    for (const entry of PLATFORMS.filter((p) => p.artifact || p.apple)) {
+      const from = join(entry.apple ? join(apple, 'files') : join(ci, entry.artifact), entry.file);
+      if (!existsSync(from)) fail(`${from} is missing.`);
       const to = join(installers, entry.file);
       mkdirSync(installers, { recursive: true });
       copyFileSync(from, to);
       files.set(entry.file, to);
     }
-    // What apple.yml's sign job read from the app it put into the disk image.
-    const macInfo = join(ci, 'apple.yml', 'apple-macos', 'UwULock-macos.json');
-    if (!existsSync(macInfo)) fail('apple.yml left no UwULock-macos.json in apple-macos.');
+    // What scripts/apple-release.sh read from the app it put into the disk image.
+    const macInfo = join(apple, 'files', 'UwULock-macos.json');
     const mac = JSON.parse(readFileSync(macInfo, 'utf8'));
     if (mac.version !== version)
       fail(`The disk image holds UwULock ${mac.version}, not ${version}.`);
@@ -263,7 +286,7 @@ try {
     console.log(
       macNotarized
         ? `  ✓ the disk image is signed with the Developer ID and notarized (build ${mac.build})`
-        : `  ! the disk image is only ad-hoc signed (no Developer ID in CI; build ${mac.build})`,
+        : `  ! the disk image is only ad-hoc signed (no Developer ID certificate in the keychain; build ${mac.build})`,
     );
 
     // Sparkle checks every update against the key the installed app carries; the key stays on

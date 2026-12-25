@@ -36,8 +36,8 @@ Passwortmanager der UwUSuite (Tauri 2): Client für Vaultwarden/Bitwarden, v0.7.
 
 ## Release
 
-- Version überall setzen, `release-notes/<version>.json` anlegen, committen, Tag `v<version>` pushen: `.github/workflows/installers.yml` baut Windows/Linux-Setups unsigniert, `.github/workflows/apple.yml` baut IPA (+ TestFlight), MAS-`.pkg` (TestFlight), DMG (Developer ID, notarisiert) und das Mac-Migrations-Setup
-- Danach `pnpm release` (`scripts/release.mjs`) auf dem Mac: holt CI-Artefakte beider Workflows, signiert den Tauri-Updater lokal (Schlüssel via `TAURI_SIGNING_PRIVATE_KEY*` oder `UWULOCK_UPDATE_KEY_DIR`) und das DMG für Sparkle (Schlüssel im Login-Schlüsselbund, Konto `app.uwulock`; `docs/app-store.md`), schreibt `stable.json`/`beta.json` + `appcast-*.xml`, veröffentlicht. Braucht sauberen Tree, gepushten Tag, `gh`
+- Version überall setzen, `release-notes/<version>.json` anlegen, committen, Tag `v<version>` pushen: `.github/workflows/installers.yml` baut Windows/Linux-Setups unsigniert, `android.yml` die APK. Apple baut nie bei GitHub, nur auf dem eigenen Mac
+- Danach `pnpm release` (`scripts/release.mjs`) auf dem Mac: baut dort zuerst IPA, DMG und die TestFlight-Builds (`scripts/apple-release.sh all`, einzeln `pnpm release:apple`, Probelauf mit `--try`; braucht Rust, `ASC_KEY_PATH`, `ASC_ISSUER_ID`), holt die CI-Artefakte, signiert den Tauri-Updater lokal (Schlüssel via `TAURI_SIGNING_PRIVATE_KEY*` oder `UWULOCK_UPDATE_KEY_DIR`) und das DMG für Sparkle (Schlüssel im Login-Schlüsselbund, Konto `app.uwulock`; `docs/app-store.md`), schreibt `stable.json`/`beta.json` + `appcast-*.xml`, veröffentlicht. Braucht sauberen Tree, gepushten Tag, `gh`
 
 ## Security
 

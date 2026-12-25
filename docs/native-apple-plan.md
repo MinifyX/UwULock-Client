@@ -36,14 +36,13 @@ Mac App Store, TestFlight, IPA). Windows, Linux and Android stay Tauri.
        from `apps/extension/dist/safari` by a build phase). Old sources in
        `apps/desktop/src-tauri/apple` stay until the Tauri Apple builds go (milestone 7).
 7. [ ] Build/CI/release: IPA, DMG (signed, Sparkle), MAS/TestFlight; Tauri mac/iOS paths removed.
-       Done: `.github/workflows/apple.yml` (PR/main: cached xcframework, xcodegen, iOS Simulator,
-       macOS and Direct builds, `UwULockPasskeysTests`; tags: archive → sign/TestFlight/notarize →
-       migration setup), `scripts/apple-release.sh`, Sparkle signing + appcasts in `pnpm release`
+       Done: `scripts/apple-release.sh` (`all` on our own Mac: archives, IPA, disk image, TestFlight;
+       GitHub builds nothing Apple anymore), Sparkle signing + appcasts in `pnpm release`
        (`scripts/sparkle.mjs`, `release-feeds.mjs`), old `ios.yml`, `mas.yml`, the macOS jobs of
        `installers.yml` and their scripts removed. Verified locally: unsigned iOS archive + IPA,
        Direct archive with team entitlements, ad-hoc DMG (starts), migration setup with the native
-       payload, actionlint. Release configuration compiles (iOS, macOS, Direct). Still open: no signed run through
-       CI/TestFlight/notarization yet; register the Developer ID identifiers
+       payload, actionlint. Release configuration compiles (iOS, macOS, Direct). Still open: no notarized disk image
+       yet (Developer ID certificate); register the Developer ID identifiers
        `app.uwulock.desktop(.passkeys)` with AutoFill + App Groups.
 8. [x] Docs (architecture, mobile, roadmap), security review `docs/security-review-0.7.md`
        (no High/Medium; Low fixed, Info fixed or accepted).
@@ -52,8 +51,7 @@ Mac App Store, TestFlight, IPA). Windows, Linux and Android stay Tauri.
 
 - `origin/main` (078a46e) mit Merge-Commit eingeholt; die Logik aus `src-tauri` liegt in
   `crates/uwulock-app`, die Tauri-Befehle sind dünne Hüllen (`ffi-dispatch.py`: 125 Befehle).
-- Version 0.7.0-beta.2 (`release-notes/0.7.0-beta.2.json`). Apple-CI läuft auf `xcode-27`
-  (`macos-27` gibt es nicht).
+- Version 0.7.0-beta.2 (`release-notes/0.7.0-beta.2.json`).
 - `UwUDesign/Sources/UwUDesign/Generated` (aus `tools/sync-design.mjs`) ist eingecheckt; das
   `Generated/` in `apps/apple/.gitignore` gilt nur noch für die UniFFI-Ausgabe.
 - Security-Review R3 (Delta seit 30.10.) in `docs/security-review-0.7.md`: kein Medium oder höher.

@@ -5,9 +5,7 @@ name: Extension
 # against a UwULock Server release. On every pull request that touches it, on main, and — called
 # by installers.yml — for a release, whose `pnpm release` takes the packages from the artifact
 # `extension`. The Safari build goes into the native Apple app (docs/extension.md) as the artifact
-# `extension-safari`: apple.yml starts its builds right away, picks it up when it needs it
-# (scripts/wait-artifact.sh) and calls this with `package-only`, which leaves out the tests that
-# already ran.
+# `extension-safari`: scripts/apple-release.sh, on our own Mac, fetches it from the tag's run.
 
 on:
   pull_request:
@@ -33,11 +31,6 @@ on:
       - 'pnpm-lock.yaml'
       - '.github/workflows/extension.yml'
   workflow_call:
-    inputs:
-      package-only:
-        description: Only the packages, without the tests and the end-to-end test
-        type: boolean
-        default: false
   workflow_dispatch:
 
 permissions:
@@ -45,7 +38,7 @@ permissions:
 
 concurrency:
   # Called from another workflow, `github.workflow` is the caller's name: one group per caller,
-  # so the Apple and installer runs of one tag don't cancel each other's.
+  # so the installer run of a tag and this workflow's own don't cancel each other.
   group: extension-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
@@ -86,31 +79,26 @@ jobs:
           path: apps/extension/public/nyu
       - name: uwulock-core as WebAssembly
         run: node apps/extension/scripts/build-wasm.mjs
-      - if: ${{ !inputs.package-only }}
-        run: pnpm --filter @uwulock/extension typecheck
-      - if: ${{ !inputs.package-only }}
-        run: pnpm --filter @uwulock/extension exec vitest run --reporter=dot
-      - if: ${{ !inputs.package-only }}
-        run: node scripts/check-i18n.mjs
+      - run: pnpm --filter @uwulock/extension typecheck
+      - run: pnpm --filter @uwulock/extension exec vitest run --reporter=dot
+      - run: node scripts/check-i18n.mjs
       - name: The packages
         run: |
           pnpm --filter @uwulock/extension build
           ls -la target/extension
-      # Right away: the Mac builds wait for this one.
+      # Right away: the build on the Mac waits for this one.
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: extension-safari
           path: target/extension/UwULock-extension-safari.zip
           if-no-files-found: error
-          retention-days: 7
+          retention-days: 14
       # Mozilla's own checks, as addons.mozilla.org runs them (not --self-hosted: the add-on
       # goes there). Warnings (React writes innerHTML, for one) are shown; errors fail.
       - name: web-ext lint (Firefox)
-        if: ${{ !inputs.package-only }}
         run: npx --yes web-ext@8 lint --source-dir apps/extension/dist/firefox
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        if: ${{ !inputs.package-only }}
         with:
           name: extension
           path: |
@@ -122,7 +110,6 @@ jobs:
   e2e:
     name: End to end (Chromium, UwULock Server)
     needs: build
-    if: ${{ !inputs.package-only }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
