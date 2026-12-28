@@ -85,6 +85,7 @@ export function App() {
     return (
       <div className="popup">
         <LockView
+          key={status.accountId}
           status={status}
           onAddAccount={() => setAdding(true)}
           onDone={() => {

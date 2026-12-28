@@ -81,8 +81,8 @@ type Session = {
   /** The unlocked account and its user key (base64 of the 64 bytes). */
   unlocked: { accountId: string; userKey: string } | null;
   lastActive: number;
-  /** The PIN-wrapped user key until the browser restarts. */
-  pin: { accountId: string; protected: string } | null;
+  /** The PIN-wrapped user key of each account, until the browser restarts. */
+  pins: Record<string, string>;
   /** Logins sent while locked; see autofill.ts. */
   pendingSaves: unknown[];
   /** A login in progress: what the next step needs (the master password hash, not the password). */
@@ -178,8 +178,13 @@ export async function migrateAccounts(): Promise<void> {
   const unlocked = await session('unlocked');
   if (unlocked)
     await setSession('unlocked', { ...unlocked, accountId: rename(unlocked.accountId)! });
-  const pin = await session('pin');
-  if (pin) await setSession('pin', { ...pin, accountId: rename(pin.accountId)! });
+  const pins = await session('pins');
+  if (pins) {
+    await setSession(
+      'pins',
+      Object.fromEntries(Object.entries(pins).map(([id, wrapped]) => [rename(id)!, wrapped])),
+    );
+  }
   for (const [old, id] of moved) {
     const text = await cachedSync(old);
     if (text) await cacheSync(id, text);
@@ -209,6 +214,7 @@ export async function removeAccount(id: string): Promise<void> {
     (await accounts()).filter((a) => a.id !== id),
   );
   await setPinAttempts(id, 0);
+  await setSessionPin(id, null);
   await forgetSync(id);
 }
 
@@ -266,6 +272,20 @@ export async function setPinAttempts(accountId: string, attempts: number): Promi
   if (attempts > 0) all[accountId] = attempts;
   else delete all[accountId];
   await setLocal('pinAttempts', all);
+}
+
+// ── The PIN of this browser session ───────────────────────
+
+export async function sessionPin(accountId: string): Promise<string | null> {
+  return (await session('pins'))?.[accountId] ?? null;
+}
+
+/** `null` removes it; the other accounts keep theirs. */
+export async function setSessionPin(accountId: string, wrapped: string | null): Promise<void> {
+  const all = { ...(await session('pins')) };
+  if (wrapped) all[accountId] = wrapped;
+  else delete all[accountId];
+  await setSession('pins', all);
 }
 
 /** This browser, as a device of the account: made once. */

@@ -75,7 +75,7 @@ export function Prompt({ id }: { id: string }) {
     return (
       <div className="popup prompt">
         <Header prompt={prompt} />
-        <LockView status={status} compact onDone={() => void refresh()} />
+        <LockView key={status.accountId} status={status} compact onDone={() => void refresh()} />
         <div className="form-actions prompt-actions">
           <Button variant="ghost" onClick={() => void decide({ id, choice: 'browser' })}>
             {t('Browser verwenden')}

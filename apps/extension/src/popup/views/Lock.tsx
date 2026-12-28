@@ -21,7 +21,8 @@ export function LockView({
   /** In the passkey window: no account switching. */
   compact?: boolean;
 }) {
-  const [usePin, setUsePin] = useState(status.pinSet);
+  const [usePassword, setUsePassword] = useState(false);
+  const usePin = status.pinSet && !usePassword;
   const [secret, setSecret] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -38,7 +39,10 @@ export function LockView({
     } catch (e) {
       const kind = (e as { kind?: string }).kind;
       setError(kind === 'wrong-password' && usePin ? t('Die PIN ist falsch.') : errorText(e));
-      if (kind === 'pin-cleared') setUsePin(false);
+      if (kind === 'pin-cleared') {
+        setUsePassword(true);
+        setSecret('');
+      }
     } finally {
       setBusy(false);
     }
@@ -77,7 +81,7 @@ export function LockView({
               variant="ghost"
               size="sm"
               onClick={() => {
-                setUsePin(!usePin);
+                setUsePassword(usePin);
                 setSecret('');
                 setError(null);
               }}

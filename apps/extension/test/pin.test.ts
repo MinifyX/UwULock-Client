@@ -73,6 +73,14 @@ vi.mock('../src/background/store', () => {
       else delete all[id];
       disk.set('pinAttempts', all);
     },
+    sessionPin: async (id: string) =>
+      ((memory.get('pins') as Record<string, string> | undefined) ?? {})[id] ?? null,
+    setSessionPin: async (id: string, wrapped: string | null) => {
+      const all = { ...((memory.get('pins') as Record<string, string> | undefined) ?? {}) };
+      if (wrapped) all[id] = wrapped;
+      else delete all[id];
+      memory.set('pins', all);
+    },
     cachedSync: async () => null,
     saveAccount: async () => undefined,
     removeAccount: async () => undefined,
@@ -157,6 +165,15 @@ describe('setting a PIN', () => {
     const session = await unlocked();
     await expect(session.setPin('123', false)).rejects.toMatchObject({ kind: 'pin-too-short' });
     await session.setPin('1234', false);
-    expect(memory.get('pin')).toEqual({ accountId: 'user-1', protected: 'wrapped:1234' });
+    expect(memory.get('pins')).toEqual({ 'user-1': 'wrapped:1234' });
+  });
+
+  it('leaves the PIN of another account alone', async () => {
+    const session = await unlocked();
+    memory.set('pins', { 'user-2': 'other' });
+    await session.setPin('1234', false);
+    expect(memory.get('pins')).toEqual({ 'user-1': 'wrapped:1234', 'user-2': 'other' });
+    await session.setPin(null, false);
+    expect(memory.get('pins')).toEqual({ 'user-2': 'other' });
   });
 });
