@@ -25,6 +25,8 @@ without it. The text appears under "Was ist neu?" in UwULock's update hint and o
    Developer ID and notarized when the login keychain has that certificate. Without it the disk image
    stays ad-hoc signed, its `UwULock-macos.json` says `ad-hoc`, and `pnpm release` leaves the
    "notarized" line out of the notes. `pnpm release:apple` does this part alone, ahead of time.
+   Without a Mac: `gh workflow run apple.yml --ref v<version>` does it on GitHub's, then
+   `pnpm release --apple-from-ci` takes the builds from there.
 
 `pnpm release` then signs the disk image for Sparkle (into `appcast-stable.xml` / `appcast-beta.xml`),
 waits for the tag's CI runs and downloads what they built: the Windows setups for x64

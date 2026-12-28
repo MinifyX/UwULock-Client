@@ -115,33 +115,41 @@ struct NewItemMenu: View {
     @Environment(VaultModel.self) private var vault
 
     var body: some View {
-        Menu {
-            ForEach(ItemKind.ordered, id: \.self) { kind in
-                Button {
-                    vault.newItem(kind: kind, in: place)
-                } label: {
-                    Label(kind.label, uwuIcon: kind.icon)
-                }
-            }
-            #if os(iOS)
-            Menu {
-                OtpScanButtons { vault.scanOtp($0, in: place) }
-            } label: {
-                Label(vt("Aus QR-Code (2FA)"), uwuIcon: .qrCode)
-            }
-            #endif
-            Divider()
+        #if os(iOS)
+        // A tap opens the menu: behind a long press nobody found the QR code scan.
+        Menu { entries } label: { label }
+        #else
+        Menu { entries } label: { label } primaryAction: { vault.newItem(in: place) }
+            .help(vt("Neuer Eintrag"))
+        #endif
+    }
+
+    private var label: some View {
+        Label(vt("Neuer Eintrag"), uwuIcon: .add)
+    }
+
+    @ViewBuilder
+    private var entries: some View {
+        ForEach(ItemKind.ordered, id: \.self) { kind in
             Button {
-                vault.folderRequest = FolderRequest(folder: nil)
+                vault.newItem(kind: kind, in: place)
             } label: {
-                Label(vt("Neuer Ordner"), uwuIcon: .newFolder)
+                Label(kind.label, uwuIcon: kind.icon)
             }
-        } label: {
-            Label(vt("Neuer Eintrag"), uwuIcon: .add)
-        } primaryAction: {
-            vault.newItem(in: place)
         }
-        .help(vt("Neuer Eintrag"))
+        #if os(iOS)
+        Menu {
+            OtpScanButtons { vault.scanOtp($0, in: place) }
+        } label: {
+            Label(vt("Aus QR-Code (2FA)"), uwuIcon: .qrCode)
+        }
+        #endif
+        Divider()
+        Button {
+            vault.folderRequest = FolderRequest(folder: nil)
+        } label: {
+            Label(vt("Neuer Ordner"), uwuIcon: .newFolder)
+        }
     }
 }
 
