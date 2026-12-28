@@ -8,6 +8,9 @@
 //                                 sign what the updaters run, check everything,
 //                                 publish it
 //   pnpm release --no-store       the same without the TestFlight uploads
+//   pnpm release --apple-from-ci  the same, but take the Apple builds from apple.yml's run for
+//                                 the tag (gh workflow run apple.yml --ref v<version>), which
+//                                 also did TestFlight; the only way without a Mac
 //   pnpm release --build-windows  the same, but build the Windows x64 setup here
 //                                 (on Windows) instead of taking CI's
 //   pnpm release --no-build       take the Windows x64 setup already in
@@ -90,6 +93,7 @@ const windowsOnly = process.argv.includes('--windows-only');
 // An ad-hoc signed disk image goes into the Sparkle appcasts only when asked for.
 const allowAdhoc = process.argv.includes('--allow-adhoc');
 const noStore = process.argv.includes('--no-store');
+const appleFromCi = process.argv.includes('--apple-from-ci');
 // The Windows x64 setup from this machine rather than from CI.
 const localWindows = windowsOnly || noBuild || process.argv.includes('--build-windows');
 const build = localWindows && !noBuild;
@@ -230,28 +234,56 @@ let sparkle;
 const apple = join(root, 'target', 'apple-release', head);
 if (!windowsOnly) {
   // The last file it writes, and its marks for the uploads.
-  const ready = ['files/UwULock-macos.json', ...(noStore ? [] : ['uploaded-ios', 'uploaded-mas'])];
+  const ready = [
+    'files/UwULock-macos.json',
+    ...(noStore || appleFromCi ? [] : ['uploaded-ios', 'uploaded-mas']),
+  ];
   if (!ready.every((name) => existsSync(join(apple, name)))) {
-    if (process.platform !== 'darwin') {
-      fail('The Apple builds need the Mac: run pnpm release there (or --windows-only).');
-    }
-    console.log('\n▸ Building the native Apple app (scripts/apple-release.sh all)');
-    // Without the update keys: the build runs third-party build scripts.
-    const env = { ...process.env };
-    delete env.TAURI_SIGNING_PRIVATE_KEY;
-    delete env.TAURI_SIGNING_PRIVATE_KEY_PASSWORD;
-    delete env.SPARKLE_PRIVATE_KEY;
-    try {
+    if (appleFromCi) {
+      console.log('\n▸ Fetching the Apple builds of this tag (apple.yml)');
+      const run = await ciRun(head, 'apple.yml', tag, 'workflow_dispatch');
       execFileSync(
-        'bash',
-        [join(root, 'scripts', 'apple-release.sh'), 'all', ...(noStore ? ['--no-store'] : [])],
-        { cwd: root, stdio: 'inherit', env },
+        'gh',
+        [
+          'run',
+          'download',
+          String(run),
+          '--repo',
+          REPOSITORY,
+          '--name',
+          'apple',
+          '--dir',
+          // The artifact keeps the paths below it: <commit>/files/….
+          dirname(apple),
+        ],
+        { stdio: 'inherit' },
       );
-    } catch {
-      fail('The Apple builds failed (see above). Run it again: it goes on where it stopped.');
+    } else {
+      buildApple();
     }
   } else {
     console.log('\n▸ The native Apple app is already built for this commit');
+  }
+}
+
+function buildApple() {
+  if (process.platform !== 'darwin') {
+    fail('The Apple builds need a Mac: run pnpm release there, or with --apple-from-ci.');
+  }
+  console.log('\n▸ Building the native Apple app (scripts/apple-release.sh all)');
+  // Without the update keys: the build runs third-party build scripts.
+  const env = { ...process.env };
+  delete env.TAURI_SIGNING_PRIVATE_KEY;
+  delete env.TAURI_SIGNING_PRIVATE_KEY_PASSWORD;
+  delete env.SPARKLE_PRIVATE_KEY;
+  try {
+    execFileSync(
+      'bash',
+      [join(root, 'scripts', 'apple-release.sh'), 'all', ...(noStore ? ['--no-store'] : [])],
+      { cwd: root, stdio: 'inherit', env },
+    );
+  } catch {
+    fail('The Apple builds failed (see above). Run it again: it goes on where it stopped.');
   }
 }
 
@@ -670,7 +702,7 @@ function aur(sums) {
 }
 
 /** The run of `workflow` for this commit (and ref, if given), once it has finished green. */
-async function ciRun(sha, workflow, ref) {
+async function ciRun(sha, workflow, ref, event = 'push') {
   const started = Date.now();
   let announced = false;
   for (;;) {
@@ -693,7 +725,7 @@ async function ciRun(sha, workflow, ref) {
         ],
         { encoding: 'utf8' },
       ),
-    ).filter((run) => !ref || (run.headBranch === ref && run.event === 'push'));
+    ).filter((run) => !ref || (run.headBranch === ref && run.event === event));
     const done = runs.find((run) => run.status === 'completed' && run.conclusion === 'success');
     if (done) return done.databaseId;
     const running = runs.find((run) => run.status !== 'completed');
