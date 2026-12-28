@@ -40,9 +40,11 @@ import {
   session,
   setLocal,
   setKdfFloor,
+  sessionPin,
   setPinAttempts,
   setRememberToken,
   setSession,
+  setSessionPin,
   updateAccount,
 } from './store';
 import { uwuInfo } from './uwu';
@@ -128,7 +130,6 @@ export async function status(): Promise<Status> {
   const list = await accounts();
   const active = await activeAccount();
   const pending = await pendingLogin();
-  const pinSession = await session('pin');
   const sync = vault.syncState();
   const state: Status['state'] = !active
     ? 'logged-out'
@@ -151,9 +152,7 @@ export async function status(): Promise<Status> {
     syncing: sync.syncing,
     syncError: sync.error,
     sessionExpired: notice !== null,
-    pinSet: Boolean(
-      active && (active.pinProtected || (pinSession && pinSession.accountId === active.id)),
-    ),
+    pinSet: Boolean(active && (active.pinProtected || (await sessionPin(active.id)))),
     accounts: list.map((a) => ({
       id: a.id,
       email: a.email,
@@ -597,7 +596,7 @@ export function unlockWithPin(pin: string): Promise<Status> {
 }
 
 async function clearPin(accountId: string) {
-  await removeSession('pin');
+  await setSessionPin(accountId, null);
   await updateAccount(accountId, { pinProtected: null });
   await setPinAttempts(accountId, 0);
   changed();
@@ -605,9 +604,7 @@ async function clearPin(accountId: string) {
 
 async function tryPin(pin: string): Promise<Status> {
   const found = await lockedAccount();
-  const inSession = await session('pin');
-  const wrapped =
-    inSession && inSession.accountId === found.id ? inSession.protected : found.pinProtected;
+  const wrapped = (await sessionPin(found.id)) ?? found.pinProtected;
   if (!wrapped) throw { kind: 'no-pin', message: 'No PIN is set.' };
   // Counted before the try, in storage.local: ending the background (or the browser) halfway
   // through a try doesn't take it back.
@@ -637,7 +634,7 @@ async function tryPin(pin: string): Promise<Status> {
 export async function setPin(pin: string | null, afterRestart: boolean): Promise<Status> {
   const found = await requireUnlocked();
   if (pin === null) {
-    await removeSession('pin');
+    await setSessionPin(found.id, null);
     await updateAccount(found.id, { pinProtected: null });
   } else {
     const min = afterRestart ? PIN_MIN_AFTER_RESTART : PIN_MIN;
@@ -647,9 +644,9 @@ export async function setPin(pin: string | null, afterRestart: boolean): Promise
     const wrapped = await call((core) => core.pinProtect(pin));
     if (afterRestart) {
       await updateAccount(found.id, { pinProtected: wrapped });
-      await removeSession('pin');
+      await setSessionPin(found.id, null);
     } else {
-      await setSession('pin', { accountId: found.id, protected: wrapped });
+      await setSessionPin(found.id, wrapped);
       await updateAccount(found.id, { pinProtected: null });
     }
     await setPinAttempts(found.id, 0);
@@ -684,8 +681,6 @@ export async function logout(id?: string): Promise<Status> {
   if ((await local('activeAccount')) === found.id) {
     await setLocal('activeAccount', (await accounts())[0]?.id ?? null);
   }
-  const pin = await session('pin');
-  if (pin?.accountId === found.id) await removeSession('pin');
   changed();
   return status();
 }

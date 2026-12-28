@@ -142,7 +142,7 @@ describe('moving accounts kept by user id alone', () => {
     local.set('activeAccount', SUB);
     local.set('pinAttempts', { [SUB]: 2 });
     memory.set('unlocked', { accountId: SUB, userKey: 'x' });
-    memory.set('pin', { accountId: SUB, protected: 'p' });
+    memory.set('pins', { [SUB]: 'p' });
 
     await store.migrateAccounts();
 
@@ -155,7 +155,7 @@ describe('moving accounts kept by user id alone', () => {
     expect(local.get('activeAccount')).toBe(idA);
     expect(local.get('pinAttempts')).toEqual({ [idA]: 2 });
     expect(memory.get('unlocked')).toEqual({ accountId: idA, userKey: 'x' });
-    expect(memory.get('pin')).toEqual({ accountId: idA, protected: 'p' });
+    expect(memory.get('pins')).toEqual({ [idA]: 'p' });
 
     // Once is enough: a second run changes nothing.
     await store.migrateAccounts();
