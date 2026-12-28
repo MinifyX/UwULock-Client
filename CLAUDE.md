@@ -1,6 +1,6 @@
 # UwULock-Client
 
-Passwortmanager der UwUSuite (Tauri 2): Client für Vaultwarden/Bitwarden, v0.7.0-beta.14. Allgemeine Befehle/CI-Regeln siehe `~/Projects/CLAUDE.md`.
+Passwortmanager der UwUSuite (Tauri 2): Client für Vaultwarden/Bitwarden, v0.7.0-beta.15. Allgemeine Befehle/CI-Regeln siehe `~/Projects/CLAUDE.md`.
 
 ## Layout
 
