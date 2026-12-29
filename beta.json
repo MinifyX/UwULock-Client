@@ -1,35 +1,35 @@
 {
-  "version": "0.7.0-beta.13",
-  "notes": "{\"de\":\"- iPhone, iPad und Android: 2FA per QR-Code einrichten – mit der Kamera oder aus einem Screenshot, direkt am Einmal-Code-Feld oder als neuer Eintrag\\n- Google-Authenticator-Export: alle Konten aus dem QR-Code auf einmal übernehmen\",\"en\":\"- iPhone, iPad and Android: set up 2FA from a QR code – with the camera or from a screenshot, right at the one-time code field or as a new item\\n- Google Authenticator export: bring over every account from the QR code at once\"}",
-  "pub_date": "2026-12-15T23:43:09Z",
+  "version": "0.7.0-beta.16",
+  "notes": "{\"de\":\"- iPhone und iPad: Ein Tipp auf „+“ öffnet jetzt das Menü mit allen Eintragsarten. „Aus QR-Code (2FA)“ war vorher nur per langem Drücken erreichbar\\n- Browser-Erweiterung: Beim Wechsel auf ein Konto ohne PIN fragt der Sperrbildschirm jetzt nach dem Master-Passwort statt nach einer PIN, die es nicht gibt\\n- Browser-Erweiterung: Jedes Konto behält seine eigene PIN. Bisher konnte eine neue PIN die eines anderen Kontos löschen\\n- App-Icon: Die Schatten der Sterne sind nicht mehr abgeschnitten\\n- Nyu ist jetzt gemalt: neue Posen im Tresor, im Setup und in der Browser-Erweiterung\\n- Neue Sticker-Icons für alle Apps der UwUSuite\\n- Hinweise stapeln sich jetzt, höchstens 5 auf einmal. Fehler bleiben stehen, bis du sie wegklickst, und derselbe Hinweis zählt hoch (×3) statt sich zu stapeln\",\"en\":\"- iPhone and iPad: a tap on “+” now opens the menu with every kind of item. “From QR code (2FA)” was only reachable with a long press before\\n- Browser extension: after switching to an account without a PIN, the lock screen now asks for the master password instead of a PIN that does not exist\\n- Browser extension: every account keeps its own PIN. Until now, a new PIN could remove the one of another account\\n- App icon: the shadows of the stars are no longer cut off\\n- Nyu is painted now: new poses in the vault, the setup and the browser extension\\n- New sticker icons for every UwUSuite app\\n- Notifications stack now, at most 5 at once. Errors stay until you close them, and the same one counts up (×3) instead of piling up\"}",
+  "pub_date": "2026-12-29T08:10:57Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRVW4ybkpRZE1mcW1kVE84UW0wMUdlYktGZ2NLdmRmUVdhT1loNE1CeEtDOXNMMXhlUzNReEFvQVFOaTZ6Q2Fsa3JpMjJabDd1TTJvenRVeUhNM3NvalFOOXFEVTlBM0F3PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3Mzc4MDgwCWZpbGU6VXdVTG9jay1TZXR1cC0wLjcuMC1iZXRhLjEzLmV4ZQpjc1V5QnRsR0IweEQ2Q2VkazQwakkrMFBYOVZLU3NhVE1aZ2k2YWV2dVdDKzl6aFd2a3o1aHdXbDBXL1NCK0x3S2xCRmJjMUZWSm8xdEVhZFZqbWpBZz09Cg==",
-      "url": "https://github.com/MinifyX/UwULock-Client/releases/download/v0.7.0-beta.13/UwULock-windows-x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRVW4ybkpRZE1mcXVIalNaMVBCMGJZb0VvVVRmWW1tRXczM0VDWEhSNXQ4RjgvQWU4ays3Mld0WkczWFpteEJMR2p2cGJvOWhMNjB2L1JTcVQveXVpams5aVZCQlRBQmdJPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4NTMxODIxCWZpbGU6VXdVTG9jay1TZXR1cC0wLjcuMC1iZXRhLjE2LmV4ZQpieWdvV3pBN1pLdXpCN2F1cVI2MndVQ1FtWVVMWnZiL0xXdmJublZCYXoyMGJOVEhSTlNWL2xITG50cVRwM0tKR3AzcGFyY2Vtd0ViQVpMbi9UT1FDUT09Cg==",
+      "url": "https://github.com/MinifyX/UwULock-Client/releases/download/v0.7.0-beta.16/UwULock-windows-x64-setup.exe"
     },
     "windows-aarch64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRVW4ybkpRZE1mcWo4VG43T3RiY3ZTV3hhdEo4TUtvR3BCdFoyU0VUTUJYTlJPemZ6UkIySHhLMldzcTFwcDluMXA1VjRjeFZpNGR1UFUxbFNOb0pHMnhQVlV6OW5BWkFjPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3Mzc4MDgxCWZpbGU6VXdVTG9jay1TZXR1cC0wLjcuMC1iZXRhLjEzLXdpbmRvd3MtYXJtNjQuZXhlCktYZm5Iek9KYnJFRUp1NmE5ZkRKaTVhR3haWmUxaGJGZ1RsUk4vYXN5YlIwRlpFWUM5WFoxRDJmaXhUZjZ6SlJndmpUTVYzeHpSVDN6b3lKVnExcEJ3PT0K",
-      "url": "https://github.com/MinifyX/UwULock-Client/releases/download/v0.7.0-beta.13/UwULock-windows-arm64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRVW4ybkpRZE1mcWx5RDlwMkNtR2tOd1g2Tm5rc1ZWTEd5TWFSaS9hMVRWQjVERjVhbFplc3BlYUREOEFpWWhoRVNPNlY3b0luanFLTW1vR2l6cVg3RDJEM3NCaUV6cGc0PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4NTMxODIyCWZpbGU6VXdVTG9jay1TZXR1cC0wLjcuMC1iZXRhLjE2LXdpbmRvd3MtYXJtNjQuZXhlClV4d2gwQXNIeHN6VE5uYlpVcGNpRWNEeFZWa1dsMldlSEg2R3laYXJhY1JHSE5sQTQ0VHg4eWNKQ1ZQd2I3WFExZGdDd2trVC9iYlZIYlArL0ViZUFRPT0K",
+      "url": "https://github.com/MinifyX/UwULock-Client/releases/download/v0.7.0-beta.16/UwULock-windows-arm64-setup.exe"
     },
     "linux-x86_64-deb": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRVW4ybkpRZE1mcW9pdERLL01yN01scmNqbzNtSVh3dzZDZ1F0cTFGRVEwRUt0dWZKNG5DSFUyNEdPbFRneG9BV2RnRXAza1cwTGhab2VoMVVKRjdDNEhNU05Eb3hXdlFnPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3Mzc4MDgxCWZpbGU6VXdVTG9jay0wLjcuMC1iZXRhLjEzLWxpbnV4LXg4Nl82NC5kZWIKZEZzTnFxaVQ3ZDUvQWp5WmJVUTdmT1JqYnAwb3BrOE5Kd1laWjZvT0s2MmQyU09zNHBLYUpNQzk0RVRKU0pHYVpFd1VHNXZxMndpSlIyL1dYRCtwRFE9PQo=",
-      "url": "https://github.com/MinifyX/UwULock-Client/releases/download/v0.7.0-beta.13/UwULock-linux-x64.deb"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRVW4ybkpRZE1mcW5kRWxBMzBseGZnOXNuNjNkazNCR1BzbXFhR0VLWHVOOHhQOEpJeWpyOE03dlJmdHFmOVg2WGxRdEg5WlBMZEJjUnlxbUZGQ2hJK0hwQVpNOGR3MUFvPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4NTMxODIyCWZpbGU6VXdVTG9jay0wLjcuMC1iZXRhLjE2LWxpbnV4LXg4Nl82NC5kZWIKeDNrY0xCYnd0OXNxOFFNNW5BbTlTOUZWVjExMEhhb0ZIcW43S0hROUZqNmplK1VYUzNDc0RYWDhSR3ZhUGJVUW1HYVBrbkFiL0loSXVjTEdQODVYQVE9PQo=",
+      "url": "https://github.com/MinifyX/UwULock-Client/releases/download/v0.7.0-beta.16/UwULock-linux-x64.deb"
     },
     "linux-x86_64-rpm": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRVW4ybkpRZE1mcXN3aU5vN202RUFSa0pTblBmc01YVzNJdTJIMit6NFo5Q2FjNllRQVltK2E2VWdIQW52YWZkQ3Z4dGp4N3ZGcjNmNHZtRG1tcm9MZXFFMDhPNmpRbVFnPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3Mzc4MDgxCWZpbGU6VXdVTG9jay0wLjcuMC1iZXRhLjEzLWxpbnV4LXg4Nl82NC5ycG0KdENUS2VhSlZtc2d4Y01GYjQ3Q3JSSWNreHk3RWV0L1hMRDVjVWZPN2w0cWczR3E3RUhwN09vWlVYeXliOTNZaWxpOXNzQkI4SXZCYTNiMy9xVGg0Q2c9PQo=",
-      "url": "https://github.com/MinifyX/UwULock-Client/releases/download/v0.7.0-beta.13/UwULock-linux-x64.rpm"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRVW4ybkpRZE1mcWxxVVliK1FmSzViTy9Rd3c2Q2t5Yy9aRGhBdi9DZXAwN2EyYm9mbStrSnFuSEQwNUdvSGtQZDd3NmdwRWphSTRIYm53S2ZmazBNZHBpazRGN2lDRlFRPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4NTMxODIzCWZpbGU6VXdVTG9jay0wLjcuMC1iZXRhLjE2LWxpbnV4LXg4Nl82NC5ycG0KUWhRR3BrTWgxeVNpZGtISythT1JyZG9zMkR2VWduY01wQ3VqRGRZUURZUWJ2ODM4Ri9qUXJrNjRBQi9xeUxoU05hZDIzMElzVkJ2WndFLzlXRUZ0REE9PQo=",
+      "url": "https://github.com/MinifyX/UwULock-Client/releases/download/v0.7.0-beta.16/UwULock-linux-x64.rpm"
     },
     "linux-aarch64-deb": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRVW4ybkpRZE1mcXJlUkYyM3pYb0VHd0RhcHNUM2pJby9oSnV5Z1VjUjA1WE8zQ3duK0xyYlZiZ2ZpZTljNXVJckZnYi9PWUU5YXNwTEVlWmNubWhVMy9BdUk4T1R4YkFRPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3Mzc4MDgyCWZpbGU6VXdVTG9jay0wLjcuMC1iZXRhLjEzLWxpbnV4LWFhcmNoNjQuZGViCk9RSHYrZWkvTndqQmMzK2NwS0N6eWUrdk1RZ1BqNVdFQTBXS2tYcG9hWlFNaFVnc2FtMVViNGIvdjRINy9zeUxtazBGRjFqM0VpcGpkU2lUcExFdURBPT0K",
-      "url": "https://github.com/MinifyX/UwULock-Client/releases/download/v0.7.0-beta.13/UwULock-linux-arm64.deb"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRVW4ybkpRZE1mcW1GWUZNUjFJZk9BQk1IUVQxRmRvWGZ2WE9RNUNPclVteVg3MW9FcWpVVFlpMEp2MHNVUEJqT0dHZkZ3SHkxeU9UdHBKUG5vUEJ1MHJEcE5OZWNsQWdBPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4NTMxODIzCWZpbGU6VXdVTG9jay0wLjcuMC1iZXRhLjE2LWxpbnV4LWFhcmNoNjQuZGViCmtaVk5iM25jcXRWSk1jOGVhYVdPdlRsbCtNOW5vbGQ3SFl0RHlBVEx5QVViRnNyU1MreFVVUDhUWC9BaUJlK0grTnM0dyt3d2pZS3BLV0JUcVhpK0RRPT0K",
+      "url": "https://github.com/MinifyX/UwULock-Client/releases/download/v0.7.0-beta.16/UwULock-linux-arm64.deb"
     },
     "linux-aarch64-rpm": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRVW4ybkpRZE1mcXBvcVB6WktxTVF1NHpwa21kZXBsWWV3aTd3Z29NZXR1Ymx6RmxNcUMrL29QTnRUNlR5WHpuUlpCTkROZzZKbXBHOUZuUlFMN0ZlUzB3amh1YzkxQlFFPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3Mzc4MDgyCWZpbGU6VXdVTG9jay0wLjcuMC1iZXRhLjEzLWxpbnV4LWFhcmNoNjQucnBtCjZXK3RZZHpDVHNpdExVOW1Ka29DaGlyOUhzQXRjTkFWZ1ZZN1dtNW9aRnF1MFg4RE5iTGxra2NSZ1lvUXlib1l1TlNJQVNnRHZXWlF6QitEWkFvcERBPT0K",
-      "url": "https://github.com/MinifyX/UwULock-Client/releases/download/v0.7.0-beta.13/UwULock-linux-arm64.rpm"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRVW4ybkpRZE1mcW5KRndPSU1qb09PaWtlKzIrVWFnakJPOHREeTVYRjBEYjFzQzg2VkpoY0V5TE45TjdCRDVhekFjNkZjSHUrOHZVMkhpdWFqM3V1QmcwbWllbnZLcHdzPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4NTMxODIzCWZpbGU6VXdVTG9jay0wLjcuMC1iZXRhLjE2LWxpbnV4LWFhcmNoNjQucnBtCmVWcEVoTkZJbkN4a0J2U0oyb2dTS0dlZmxrZ2pJbUszNTEraFh4UStBTVVoS0FjSG1jRUVFZlBiYlVrTkNOVmNObWkwYXUvTG5LdmJWOGpWVTVyc0NRPT0K",
+      "url": "https://github.com/MinifyX/UwULock-Client/releases/download/v0.7.0-beta.16/UwULock-linux-arm64.rpm"
     },
     "linux-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRVW4ybkpRZE1mcXJqWGNqQkNiOWtoRUcwaVR2V2ZpSFZ6TGZxNy9Wbm1YYk4wTE11VlJLczVHcTZYQXRnWUFOclNRU3NRcTlkaUVGK3VtR0ZWZUVBY2FZbUduYkN1K1E0PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3Mzc4MDgzCWZpbGU6VXdVTG9jay1TZXR1cC0wLjcuMC1iZXRhLjEzLWxpbnV4LXg2NC5BcHBJbWFnZQpHWkJzNkhkczFqcWFzUXBMVG5CR1FyQUdzRjdHWFBTRmM0c2ZWNEdsNzFpaUQycHo1cXdwYlVzM1NpaTUvU05Oc2tWK1J0dGNpNmFKYSsxNkRZMkFEUT09Cg==",
-      "url": "https://github.com/MinifyX/UwULock-Client/releases/download/v0.7.0-beta.13/UwULock-update-linux-x64.AppImage"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRVW4ybkpRZE1mcW1vTzdrQnlFUCtGaVpCL2R1SmpuMWtJZlBnQ3cvNmZRVXRRMDhyMmtIRWdTb3dCSWR1NlR3SUkwNXJvZlZxOVRLNkZVKy9Uclp3Vk5JZmNNMlFxT3dFPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4NTMxODI0CWZpbGU6VXdVTG9jay1TZXR1cC0wLjcuMC1iZXRhLjE2LWxpbnV4LXg2NC5BcHBJbWFnZQpGMXlJQ1lNTlRON29UUU9peUZQUlBwVEtZd1AyOHZoMWxxdHV6OGdUc2Q1QTNveHhpNDdZb2tXeU8yUjdTcVEwUU1BVzhkSEVmZzR0Qi92YlpKeEFEZz09Cg==",
+      "url": "https://github.com/MinifyX/UwULock-Client/releases/download/v0.7.0-beta.16/UwULock-update-linux-x64.AppImage"
     }
   }
 }
