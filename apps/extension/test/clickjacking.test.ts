@@ -8,7 +8,7 @@
  */
 
 // @ts-expect-error jsdom's internals have no types.
-import { implSymbol } from 'jsdom/lib/jsdom/living/generated/utils.js';
+import { implForWrapper } from 'jsdom/lib/generated/idl/webidl2js-internals.js';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   createGuard,
@@ -20,7 +20,7 @@ import {
 } from '../src/content/ui';
 
 type Impl = { isTrusted: boolean; _dispatch: (event: unknown) => void };
-const impl = (value: object) => (value as Record<symbol, Impl>)[implSymbol as symbol]!;
+const impl = implForWrapper as (value: object) => Impl;
 
 function trusted<T extends Event>(event: T): T {
   impl(event).isTrusted = true;

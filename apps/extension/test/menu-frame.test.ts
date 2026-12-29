@@ -6,12 +6,12 @@
  */
 
 // @ts-expect-error jsdom's internals have no types.
-import { implSymbol } from 'jsdom/lib/jsdom/living/generated/utils.js';
+import { implForWrapper } from 'jsdom/lib/generated/idl/webidl2js-internals.js';
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { MenuMessage, MenuRequest } from '../src/shared/protocol';
 
 type Impl = { isTrusted: boolean; _dispatch: (event: unknown) => void };
-const impl = (value: object) => (value as Record<symbol, Impl>)[implSymbol as symbol]!;
+const impl = implForWrapper as (value: object) => Impl;
 function fire(target: EventTarget, event: Event) {
   impl(event).isTrusted = true;
   impl(target)._dispatch(impl(event));
